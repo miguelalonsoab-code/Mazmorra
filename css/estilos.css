@@ -452,3 +452,28 @@ button:focus-visible, .enemigo:focus-visible {
   .aviso-flotante { animation: llega 240ms ease-out; }
   @keyframes llega { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 }
+
+/* ---------------------------------------------------------------- 0.5: cooperativo */
+.cronica .t-compa { color: #9fc3e6; }
+.compa-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--veta);
+  border-left: 3px solid #9fc3e6;
+  border-radius: 3px;
+  background: var(--piedra);
+  font-size: 0.85rem;
+}
+.compa-panel .nombre { color: #9fc3e6; font-weight: 600; }
+.compa-panel .estados { grid-column: 1 / -1; font-size: 0.72rem; color: var(--oro); }
+.compa-panel .estados:empty { display: none; }
+.compa-panel.caido { opacity: 0.6; border-left-color: var(--granate); }
+.compa-panel.caido .estados { color: #ff8f93; }
+.compa-panel .flota { top: -6px; right: 30%; }
+.boton.clase.compa h3 { color: #9fc3e6; }
+.clase.compa .detalle { grid-column: 1 / -1; font-size: 0.8rem; color: var(--hueso-tenue); }
+.clase.compa h3 .tenue { font-family: inherit; font-size: 0.85rem; }

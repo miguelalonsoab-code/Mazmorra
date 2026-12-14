@@ -26,6 +26,13 @@
   let avisosVisibles = [];
   let relojAvisos = null;
   let sinVentajas = false;
+  let difElegida = 1;
+  function empezarPartida(compa) {
+    s = M.nuevaPartida(claseElegida, difElegida, false, sinVentajas, compa);
+    M.entrarPiso(s);
+    pantalla = "juego";
+    guardar();
+  }
 
   /* ------------------------------------------------------------ coleccion */
   function cargarColeccion() {
@@ -73,6 +80,8 @@
     else if (pantalla === "portada") html = UI.portada(textoGuardado(), !!instalador);
     else if (pantalla === "clase") html = UI.elegirClase();
     else if (pantalla === "dificultad") html = UI.elegirDificultad(claseElegida, sinVentajas);
+    else if (pantalla === "modo") html = UI.elegirModo(claseElegida);
+    else if (pantalla === "compa") html = UI.elegirCompa(claseElegida);
     else {
       switch (s.escena) {
         case "intro_piso": html = UI.introPiso(s); break;
@@ -113,7 +122,7 @@
   }
 
   /* Numeros que flotan sobre cada enemigo y sobre tu heroe: responden a tu accion */
-  function mostrarNumeros(antes, vidaAntes, critico) {
+  function mostrarNumeros(antes, vidaAntes, critico, compaAntes) {
     const tarjetas = app.querySelectorAll(".enemigo");
     antes.forEach((hp, i) => {
       const e = s.combate && s.combate.enemigos[i];
@@ -123,6 +132,8 @@
     });
     const heroe = app.querySelector(".heroe");
     if (heroe && s.vida !== vidaAntes) flotar(heroe, s.vida - vidaAntes);
+    const panel = app.querySelector(".compa-panel");
+    if (panel && s.compa && s.compa.vida !== compaAntes) flotar(panel, s.compa.vida - compaAntes);
     vibrar(critico, vidaAntes - s.vida);
     if (critico && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       app.classList.remove("sacude");
@@ -147,6 +158,7 @@
 
   function jugar(accion) {
     const vidaAntes = s.vida;
+    const compaAntes = s.compa ? s.compa.vida : 0;
     const hpAntes = s.combate ? s.combate.enemigos.map((e) => Math.max(0, e.hp)) : [];
     historial = historial.concat(nuevas);
     const r = M.accionJugador(s, accion, objetivo);
@@ -156,7 +168,7 @@
     if (r.fin === "derrota" && s.escena === "derrota") borrarGuardado();
     else guardar();
     dibujar(s.vida < vidaAntes);
-    if (s.combate || r.fin) mostrarNumeros(hpAntes, vidaAntes, r.log.some((l) => l.t === "crit"));
+    if (s.combate || r.fin) mostrarNumeros(hpAntes, vidaAntes, r.log.some((l) => l.t === "crit"), compaAntes);
     if (r.fin === "victoria" || r.fin === "victoria_final" || r.fin === "derrota") {
       // Se deja leer la cronica un momento antes de cambiar de pantalla
       bloquear(true);
@@ -172,12 +184,11 @@
     nueva() { pantalla = "clase"; },
     clase(v) { claseElegida = v; pantalla = "dificultad"; },
     sin_ventajas(v) { sinVentajas = v === "si"; },
-    dificultad(v) {
-      s = M.nuevaPartida(claseElegida, +v, false, sinVentajas);
-      M.entrarPiso(s);
-      pantalla = "juego";
-      guardar();
-    },
+    dificultad(v) { difElegida = +v; pantalla = "modo"; },
+    volver_dificultad() { pantalla = "dificultad"; },
+    modo(v) { if (v === "coop") pantalla = "compa"; else empezarPartida(null); },
+    modo_volver() { pantalla = "modo"; },
+    compa(v) { empezarPartida(v); },
     continuar() {
       s = leerGuardado();
       if (!s) return;

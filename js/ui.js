@@ -24,7 +24,8 @@
     Concentracion: "Concentración", Cinturon: "Cinturón", Titan: "Titán", Corazon: "Corazón", Agiles: "Ágiles",
     elites: "élites", elite: "élite", Elite: "Élite", maxima: "máxima", Energia: "Energía", Ira: "Ira",
     Igneo: "Ígneo", Lucidez: "Lucidez", Sabiduria: "Sabiduría", Regeneracion: "Regeneración",
-    pocion: "poción", Rapidas: "Rápidas", Cronicas: "Crónicas", Codice: "Códice", Abisal: "Abisal",
+    pocion: "poción", Rapidas: "Rápidas", baculo: "báculo", senala: "señala", haceis: "hacéis", Os: "Os", os: "os",
+    Tunel: "Túnel", compania: "compañía", atacara: "atacará", Companero: "Compañero", companero: "compañero", Seraphine: "Seraphine", Cronicas: "Crónicas", Codice: "Códice", Abisal: "Abisal",
     Excavacion: "Excavación", montana: "montaña", runico: "rúnico", supersticion: "superstición", dia: "día",
     Pagina: "Página", pagina: "página", heroe: "héroe", Matadragones: "Matadragones", Durgan: "Durgan", Devocion: "Devoción", Maxima: "Máxima", basicos: "básicos",
     sobrevivirias: "sobrevivirías", Cuidate: "Cuídate", ahi: "ahí", Bebela: "Bébela", Mimic: "Mímico",
@@ -81,7 +82,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.4.1 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.5 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
     </section>`;
   }
 
@@ -125,6 +126,55 @@
     </section>`;
   }
 
+  /* ------------------------------------------------------------ MODO Y COMPANERO */
+  function elegirModo(clase) {
+    return `<section class="relato">
+      <h2>¿Solo o acompañado?</h2>
+      <div class="pila">
+        ${boton("modo", "Solo", "La aventura de siempre", "principal", false, "solo")}
+        ${boton("modo", "Cooperativo", "Un compañero que controla el juego lucha a tu lado. Los enemigos tienen +60% de vida y +40% de ataque, y atacan a cualquiera de los dos", "", false, "coop")}
+        ${boton("volver_dificultad", "Volver")}
+      </div>
+    </section>`;
+  }
+
+  function elegirCompa(clase) {
+    const tarjetas = M.CLASES.map((k) => {
+      const info = M.COMPANEROS[k];
+      const nom = window.MD_DATOS.tablas["compa_nom_" + k];
+      return `<button class="boton clase compa" data-accion="compa" data-valor="${k}">
+        <h3>${esc(nom)} <span class="tenue">| ${NOMBRE_CLASE[k]}</span></h3>
+        <span class="rol">${esc(info.quien)}</span>
+        <span class="detalle"><span class="oro">${esc(info.hab)}:</span> ${esc(info.habTxt)}</span>
+        <span class="detalle"><span class="oro">${esc(info.def)}:</span> ${esc(info.defTxt)}</span>
+      </button>`;
+    }).join("");
+    return `<section class="relato">
+      <h2>Elige a tu compañero</h2>
+      <p class="cuerpo">Sube de nivel contigo y su equipo mejora con cada piso: no necesita que le compres nada.</p>
+      <div class="pila">${tarjetas}</div>
+      ${boton("modo_volver", "Volver")}
+    </section>`;
+  }
+
+  function compaHTML(s, golpeado) {
+    const k = s.compa;
+    if (!k) return "";
+    const est = [];
+    if (k.caido) est.push("Caído: dale una Poción desde Objetos");
+    if (k.provoca > 0) est.push(`Provocando ${k.provoca}`);
+    if (k.escudo > 0) est.push(`Escudo Arcano ${k.escudo}`);
+    if (k.marcaT > 0 && s.combate && s.combate.enemigos[k.marca]) est.push(`Marca: ${s.combate.enemigos[k.marca].nombre} ${k.marcaT}`);
+    if (k.furia > 0) est.push(`Furia ${k.furia}`);
+    if (!k.caido && k.defCd <= 0 && k.en >= window.MD_DATOS.tablas.cfg_coop_costo_def) est.push("Definitiva lista");
+    return `<section class="compa-panel${k.caido ? " caido" : ""}${golpeado ? " golpeado" : ""}" aria-label="Tu compañero">
+      <span class="nombre">${esc(k.nom)}</span>
+      <span class="medidor-compa">${medidor(k.vida, k.vidaMax)}</span>
+      <span class="cifra">${k.vida}/${k.vidaMax}</span>
+      <span class="estados">${esc(est.join(" | "))}</span>
+    </section>`;
+  }
+
   /* ------------------------------------------------------------ PISO */
   function introPiso(s) {
     const p = M.datosPiso(s);
@@ -135,6 +185,7 @@
       ${s.piso > 5 && M.tipoPiso(s) === 5 ? '<p class="aviso malo">Un rugido sube desde lo profundo: te espera un dragón.</p>' : ""}
       ${s.piso > 5 ? `<p class="cifra">Presión del Abismo: enemigos x${(M.presionAbismo(s.piso) / 100).toFixed(1)}${M.coleccion().records.length ? ` | tu récord: piso ${M.coleccion().records[0].piso}` : ""}</p>` : ""}
       ${s.sinVentajas ? '<p class="cifra">★ Partida sin ventajas</p>' : ""}
+      ${s.compa ? `<p class="cifra">Cooperativo con ${esc(s.compa.nom)}: los enemigos tienen +60% de vida y +40% de ataque.</p>` : ""}
       <p class="tenue">Te esperan ${s.hordasTotal} ${s.hordasTotal > 1 ? "hordas" : M.esFinal(s) ? "batalla final" : "batalla contra el dragón"}. Al terminar, Tobías tiene su puesto.</p>
       ${boton("salir_intro", "Entrar al combate", "", "principal")}
     </section>`;
@@ -252,6 +303,7 @@
       <section class="horda-lista" aria-label="Enemigos">${c.enemigos.map((e, k) => enemigoHTML(s, e, k, objetivo)).join("")}</section>
       ${cronicaHTML(historial, nuevas)}
       <div class="mando">
+      ${compaHTML(s)}
       ${heroeHTML(s, golpeado)}
       <nav class="acciones" aria-label="Acciones">
         ${boton("atacar", aturdido ? "Recuperarte" : "Atacar", aturdido ? "Estás aturdido" : `+${s.ganaAtk} de ${s.clase === "Berserker" ? "ira" : "energía"}`)}
@@ -270,6 +322,8 @@
       ${boton("usar", `Poción de Vida ×${s.pociones}`, "Recupera 50 de vida. Gasta tu turno.", "", s.pociones <= 0, "pocion")}
       ${boton("usar", `Elixir de Energía ×${s.elixires}`, "Llena tu energía. No gasta tu turno.", "", s.elixires <= 0, "elixir")}
       ${boton("usar", `Antídoto ×${s.antidotos}`, "Quita el veneno. Gasta tu turno.", "", s.antidotos <= 0 || !s.combate.venenoPj, "antidoto")}
+      ${s.compa ? boton("usar", `Poción para ${esc(s.compa.nom)}`, s.compa.caido ? "Lo levanta con 40% de vida. Gasta tu turno." : `Le cura la mitad de su vida [${s.compa.vida}/${s.compa.vidaMax}]. Gasta tu turno.`,
+        s.compa.caido ? "lista" : "", s.pociones <= 0 || (!s.compa.caido && s.compa.vida >= s.compa.vidaMax), "pocion_compa") : ""}
       ${activosHTML(s)}
       ${boton("cerrar", "Volver al combate")}
     </div></div>`;
@@ -317,6 +371,11 @@
       </table>
       <p class="cifra">${esc(i.pas1)}</p>
       <p class="cifra">${s.nivel >= 4 ? "" : "[nivel 4] "}${esc(i.pas2)}</p>
+      ${s.compa ? `<h3>Compañero</h3>
+      <p class="cifra">${esc(s.compa.nom)}, ${NOMBRE_CLASE[s.compa.clase]} | Vida ${s.compa.vida}/${s.compa.vidaMax} | Ataque ${s.compa.atk} | Defensa ${s.compa.def} | Crítico ${s.compa.crit}%</p>
+      <p class="cifra"><span class="oro">${esc(M.COMPANEROS[s.compa.clase].hab)}:</span> ${esc(M.COMPANEROS[s.compa.clase].habTxt)}</p>
+      <p class="cifra"><span class="oro">${esc(M.COMPANEROS[s.compa.clase].def)}:</span> ${esc(M.COMPANEROS[s.compa.clase].defTxt)}</p>
+      <p class="cifra">Te levanta con 25% de vida una vez por pelea si caes y él sigue en pie.</p>` : ""}
       <h3>Talentos</h3>
       ${[3, 5, 7].map((n) => {
         const k = s.talentos[n];
@@ -401,6 +460,7 @@
       ${extras.length ? `<div class="aviso pila" style="gap:4px">${extras.map((x) => `<span>${x}</span>`).join("")}</div>` : ""}
       ${guardian ? '<p class="cuerpo">Entre los restos de la bestia brilla una escama dorada. La próxima vez que caigas, te levantas con toda tu vida. Se rompe al usarse.</p>'
         : '<p class="cuerpo">Recuperas el aliento en el pasillo. No hay mercader hasta que limpies el piso: administra bien tus pociones.</p>'}
+      ${s.compa ? `<p class="cifra">${esc(s.compa.nom)}: ${s.compa.vida}/${s.compa.vidaMax} de vida. Se recupera un 20% después de cada pelea; descansando con Tobías, todo.</p>` : ""}
       ${estadoPiso(s)}
       ${mensaje ? `<p class="aviso">${esc(mensaje)}</p>` : ""}
       ${boton("pelear", `Seguir: horda ${s.horda + 1} de ${s.hordasTotal}`, "", "principal")}
@@ -692,6 +752,6 @@
   window.MD_UI = {
     portada, elegirClase, elegirDificultad, introPiso, contrato, guardian, evento, combate, hojaObjetos, hojaEquipo, hojaNivel, hojaTalento,
     entreHordas, cofre, tienda, taller, derrota, victoriaFinal, t,
-    hojaPagina, cronicas, codice, logros, avisos,
+    hojaPagina, cronicas, codice, logros, avisos, elegirModo, elegirCompa,
   };
 })();

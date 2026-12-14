@@ -18,6 +18,8 @@ with sync_playwright() as p:
     pag.screenshot(path="/tmp/cap_2_clases.png", full_page=True)
     pag.click("[data-valor=Paladin]")
     pag.click("[data-accion=dificultad][data-valor='1']")
+    pag.screenshot(path="/tmp/cap_3b_modo.png")
+    pag.click("[data-accion=modo][data-valor=solo]")
     pag.screenshot(path="/tmp/cap_3_piso.png")
     pag.click("text=Entrar al combate")
     pag.wait_for_timeout(300)

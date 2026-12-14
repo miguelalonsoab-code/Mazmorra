@@ -4,6 +4,13 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Qué tiene la versión 0.5
+
+- Modo cooperativo, como en el .bat v7.0: después de la dificultad eliges Solo o Cooperativo y un compañero (Aldric, Lysa, Vex, Seraphine o Ulfgar) que controla el juego.
+- El compañero sube de nivel contigo y mejora con cada piso. Tiene habilidad y definitiva propias, recibe ataques (45% de cada enemigo; siempre si Aldric provoca) y puede caer: lo levantas con una Poción desde Objetos.
+- Si caes y él sigue en pie, te levanta con 25% de vida una vez por pelea. Tus definitivas y el Martillo Sagrado también lo ayudan.
+- En cooperativo los enemigos tienen +60% de vida y +40% de ataque.
+
 ## Cambios de la versión 0.4.1 (igual que el .bat v7.0.2)
 
 - Presión del Abismo: desde el piso 6 la vida y el ataque enemigos suben 6% acumulado por piso, y las élites +5% cada 5 pisos.
