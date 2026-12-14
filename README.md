@@ -1,0 +1,112 @@
+# La Mazmorra del Dragón — versión web (PWA)
+
+Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigue siendo
+la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
+lore salen de ahí, así que el balance es el mismo en las dos versiones.
+
+## Cambios de la versión 0.4.1 (igual que el .bat v7.0.2)
+
+- Presión del Abismo: desde el piso 6 la vida y el ataque enemigos suben 6% acumulado por piso, y las élites +5% cada 5 pisos.
+- Sin ventajas: al elegir dificultad puedes jugar sin los premios de tus logros; el récord lleva ★.
+- La horda se cansa: desde el turno 8 las curaciones enemigas curan la mitad; desde el 12, nada.
+
+## Qué tiene la versión 0.4
+
+- Códice del Armero (110 objetos) y Bestiario (18 enemigos) que se llenan al encontrar cosas y se guardan entre partidas.
+- Crónicas de Valdren: las 15 páginas del Diario de Borin y las Notas de Thrain (las 11-15 solo en el Abismo).
+- Logros permanentes (Cazador de Hordas, Cazatesoros, Veterano, Matadragones, Archivista, Cazador de Bestias) y tus 5 mejores partidas.
+- El Abismo: después de Ashkar puedes seguir bajando sin fin; los tipos de piso se repiten y cada piso es más fuerte. Armas legendarias con segunda runa.
+- Resumen al final de cada piso, avisos de nuevas entradas y un interruptor para la vibración.
+- La colección se guarda aparte (`md_coleccion_v1`): borrar o perder una partida no la borra.
+
+## Lo que trajo la versión 0.3
+
+- Talentos en los niveles 3, 5 y 7 (dos opciones por clase, como en el .bat).
+- Corona Rúnica de Thrain (receta) y Fragmento de Runa (lo vende Tobías).
+- Tablón del Gremio: un contrato opcional por piso, con oro y un objeto extra.
+- Eventos de pasillo: Altar de Sangre, Fuente, Nell, Cofre solitario (o Mímico) y runas temporales.
+- La Cueva del Guardián en el piso 4 y su Escama, que te revive una vez.
+- Gorrash pelea solo, botín al azar por horda, oro por último golpe, Huesos Rotos y combo de sangrado del Guerrero.
+- El taller muestra cómo cambian tus estadísticas antes de comprar; el celular vibra en críticos y golpes fuertes.
+
+## Lo que trajo la versión 0.2
+
+- Runas en armas y armaduras (niveles I a V), legendarios de clase y sinergias.
+- Élites desde el piso 2 (Blindado, Vampírico, Furioso, Espinoso).
+- Anillos y collares, mochila de 6 objetos con pasivos y activos.
+- Taller de Tobías: piezas, 8 recetas con compra automática, vender, desarmar y grabar runas.
+- Cofres de 1 a 4 objetos, números de daño flotantes y sacudida en los críticos.
+
+## Lo que ya traía la versión 0.1
+
+- Las 5 clases con sus atributos, habilidad, definitiva (nivel 3) y pasivas (nivel 4).
+- Los 5 pisos: Galerías Bajas, Criptas del Olvido, Salones de Guerra (con Gorrash),
+  Ciudadela Caída y el Nido de Ashkar.
+- Enemigos con sus habilidades: chamanes que curan, arqueros que ignoran tu defensa,
+  slimes que se dividen, nigromantes, ladrones, bombas goblin, grito orco, veneno,
+  aturdimiento y el aliento del dragón.
+- Subida de nivel con punto a elegir, cofre al final de cada piso, tienda de Tobías
+  (pociones, elixir, antídoto, forja, descanso) y tres dificultades.
+- Se guarda sola en el celular y funciona sin internet una vez instalada.
+
+Todavía **no** tiene (llegan en las próximas fases): runas y encantamientos, accesorios,
+inventario de 6 objetos y recetas, talentos, eventos de pasillo, élites, Códice y
+Bestiario, el Abismo y el cooperativo.
+
+## Cómo probarla en tu computadora
+
+Los navegadores solo activan el modo app (service worker) desde un servidor, no al abrir
+el archivo con doble clic. Opciones:
+
+- **VS Code**: instala la extensión *Live Server*, abre la carpeta y pulsa *Go Live*.
+- **Python** (en tu casa): `python -m http.server 8000` dentro de la carpeta y abre
+  `http://localhost:8000`.
+
+Si la abres con doble clic también se juega, pero no se puede instalar.
+
+## Cómo ponerla en tu celular (GitHub Pages, gratis)
+
+1. Crea un repositorio en GitHub, por ejemplo `mazmorra-web`, y sube todo el contenido
+   de esta carpeta.
+2. En el repositorio: *Settings → Pages → Branch: main → / (root) → Save*.
+3. En un par de minutos queda en `https://TU-USUARIO.github.io/mazmorra-web/`.
+4. Ábrela en el celular:
+   - **Android (Chrome):** menú ⋮ → *Instalar app*, o el botón *Instalar en el
+     celular* de la portada.
+   - **iPhone (Safari):** botón Compartir → *Agregar a pantalla de inicio*.
+
+Cuando publiques una versión nueva, cambia el nombre de `CACHE` en `sw.js` (por ejemplo
+`mazmorra-web-0.2.0`) para que los celulares descarguen los archivos nuevos.
+
+## Cuando cambies el balance en el .bat
+
+```
+python herramientas/extraer_datos.py RUTA/mazmorra_rpg_v7_0_1.bat js/datos.js
+```
+
+El script lee las líneas `set "..."` de la configuración, los bloques de cada clase y de
+cada piso, los sprites ASCII, el lore (`::#`) y las páginas del Diario, y escribe
+`js/datos.js`. No edites `datos.js` a mano.
+
+## Estructura
+
+| Archivo | Qué hace |
+|---|---|
+| `index.html` | La página: solo carga los scripts. |
+| `css/estilos.css` | Diseño: piedra de las Fauces, sprites ASCII como brasas, botones grandes para el pulgar. |
+| `js/datos.js` | Datos generados desde el .bat. |
+| `js/motor.js` | Las reglas del juego, sin pantalla. Toda la partida es un objeto JSON. |
+| `js/ui.js` | Dibuja cada pantalla a partir del estado. |
+| `js/app.js` | Botones, guardado en el celular e instalación como app. |
+| `sw.js` | Guarda los archivos para jugar sin internet. |
+| `manifest.webmanifest` | Nombre, ícono y colores de la app instalada. |
+| `herramientas/extraer_datos.py` | Pasa los datos del .bat a `js/datos.js`. |
+| `pruebas/simular_motor.js` | Juega cientos de partidas sin pantalla: `node pruebas/simular_motor.js 300`. |
+| `pruebas/probar_navegador.py` | Prueba con Playwright en tamaño de celular. |
+
+El motor está separado de la pantalla a propósito: para el cooperativo online, el mismo
+`motor.js` podrá correr en el servidor y en los dos celulares.
+
+## Fuentes
+
+Grenze Gotisch y IBM Plex Mono, con licencia SIL Open Font License 1.1 (ver `fuentes/`).
