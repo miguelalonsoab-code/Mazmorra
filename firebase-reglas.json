@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "salas": {
+      "$codigo": {
+        ".read": "auth != null",
+        "anfitrion": {
+          ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+          ".validate": "$codigo.matches(/^[A-Z0-9]{4}$/)"
+        },
+        "info": {
+          ".write": "auth != null && root.child('salas').child($codigo).child('anfitrion').val() === auth.uid",
+          ".validate": "newData.hasChildren(['nombre', 'clase', 'dif', 'estado', 'version'])"
+        },
+        "estado": {
+          ".write": "auth != null && root.child('salas').child($codigo).child('anfitrion').val() === auth.uid",
+          ".validate": "newData.child('s').isString() && newData.child('s').val().length < 400000"
+        },
+        "invitado": {
+          ".write": "auth != null && root.child('salas').child($codigo).child('anfitrion').exists() && ((!data.exists() && newData.val() === auth.uid) || data.val() === auth.uid || root.child('salas').child($codigo).child('anfitrion').val() === auth.uid)"
+        },
+        "unido": {
+          ".write": "auth != null && root.child('salas').child($codigo).child('invitado').val() === auth.uid",
+          ".validate": "newData.child('nombre').isString() && newData.child('nombre').val().length <= 12 && newData.child('clase').isString()"
+        },
+        "accion": {
+          ".write": "auth != null && (root.child('salas').child($codigo).child('invitado').val() === auth.uid || root.child('salas').child($codigo).child('anfitrion').val() === auth.uid)"
+        },
+        "presencia": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    }
+  }
+}

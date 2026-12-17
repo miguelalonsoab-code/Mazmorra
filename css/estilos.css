@@ -480,3 +480,42 @@ button:focus-visible, .enemigo:focus-visible {
 
 /* ---------------------------------------------------------------- 0.6: pestana del companero en el taller */
 .pestanas:not(.categorias) { grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); }
+
+/* ---------------------------------------------------------------- 0.7: cooperativo online */
+.campo { display: grid; gap: 4px; }
+.campo span { font-size: 0.8rem; color: var(--hueso-tenue); }
+.campo input {
+  min-height: 48px;
+  padding: 0 var(--s3);
+  background: var(--basalto);
+  color: var(--hueso);
+  border: 1px solid var(--veta);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 1.05rem;
+}
+.campo input:focus-visible { outline: 2px solid var(--oro); outline-offset: 1px; border-color: var(--oro); }
+.campo input[data-campo=codigo] { text-transform: uppercase; letter-spacing: 0.3em; font-size: 1.4rem; text-align: center; }
+.codigo-sala {
+  margin: var(--s2) 0;
+  font-family: "Grenze Gotisch", serif;
+  font-size: 3.4rem;
+  letter-spacing: 0.25em;
+  text-align: center;
+  color: var(--oro);
+}
+.espera-turno {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3);
+  border: 1px dashed var(--veta);
+  border-radius: 3px;
+  background: var(--piedra);
+}
+.espera-turno p { margin: 0; }
+.boton.clase.elegida { border-color: var(--oro); background: #3a3426; }
+.compa-panel.yo { border-left-color: var(--oro); }
+.compa-panel.yo .nombre { color: var(--oro); }
+.compa-panel .medidor-compa.en .medidor { height: 6px; }
+.aviso-flotante.t-red { border-color: var(--granate); background: #34232a; }
+.aviso-flotante.t-vuelve { border-color: #9fc3e6; background: #1f2a36; }

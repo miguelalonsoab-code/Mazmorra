@@ -4,6 +4,23 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Qué tiene la versión 0.7: cooperativo online
+
+- **Cooperativo online por salas** (Firebase Realtime Database): uno crea la sala, elige héroe y dificultad; el otro entra con un código de 4 letras y juega como su compañero desde su propio celular.
+- El anfitrión corre la partida y la publica; el invitado juega su turno en cada pelea (atacar, habilidad, definitiva, poción). Fuera del combate decide el anfitrión.
+- Si el invitado se desconecta, la IA juega por él hasta que vuelva; el anfitrión también puede pedir que la IA juegue un turno.
+- El SDK de Firebase va incluido en `vendor/firebase/` y solo se carga al entrar al modo online.
+
+### Configurar Firebase (una sola vez)
+
+1. Crea el proyecto en https://console.firebase.google.com, registra una app **Web** y copia su `firebaseConfig`.
+2. Activa **Authentication → Método de acceso → Anónimo**.
+3. Crea una **Realtime Database** (modo bloqueado) y en la pestaña **Reglas** pega el contenido de `firebase-reglas.json` → **Publicar**.
+4. Pega tu `firebaseConfig` en `js/firebase-config.js` (`window.MD_FIREBASE_CONFIG = { ... };`) y sube la web a GitHub.
+5. En **Authentication → Configuración → Dominios autorizados**, agrega `tuusuario.github.io` si no está.
+
+Para probar sin Firebase: abre la web con `?red=local` en dos pestañas del mismo navegador.
+
 ## Qué tiene la versión 0.6 (igual que el .bat v7.1)
 
 - Relicario de la Orden: tus habilidades curan 30% más (no pociones ni robo de vida). Sale en cofres épicos y legendarios.

@@ -1,0 +1,3 @@
+Firebase JavaScript SDK 13.5.1 (versiones "compat", sin modulos), copiado del paquete npm "firebase".
+Licencia Apache 2.0: https://github.com/firebase/firebase-js-sdk/blob/main/LICENSE
+Se carga solo al entrar al cooperativo online [js/red.js].
