@@ -243,13 +243,15 @@
     seccion(v) { seccionTaller = v; mensajeTaller = ""; },
     forjar(v) {
       const k = +v;
-      const nombre = M.objeto(M.recetas()[k].res).nombre;
+      const nombre = M.objetoReceta(s, M.recetas()[k].res).nombre; // la Corona no es un objeto de mochila
       mensajeTaller = M.forjarReceta(s, k) || `Tobías martilla durante horas. Forjaste ${nombre}.`;
       guardar();
     },
     pieza(v) { mensajeTaller = M.comprarComponente(s, v) || `Compras ${M.objeto(v).nombre}.`; guardar(); },
     vender(v) { const r = M.venderObjeto(s, +v); mensajeTaller = r ? `Vendes ${r.nombre} por ${r.oro} de oro.` : ""; guardar(); },
     desarmar(v) { mensajeTaller = M.desarmarObjeto(s, +v) || "Tobías separa el combinado y te devuelve sus dos piezas."; guardar(); },
+    dar_compa(v) { mensajeTaller = M.darObjCompa(s, +v) || `${s.compa.nom} se guarda el objeto.`; guardar(); },
+    quitar_compa(v) { mensajeTaller = M.quitarObjCompa(s, +v) || "Recuperas el objeto: vuelve a tu mochila."; guardar(); },
     grabar(v) { mensajeTaller = M.grabarRuna(s, v) || `Tobías repasa la runa con su cincel: ${M.textoRuna(s[v].runa)}.`; guardar(); },
     comprar(v) {
       const error = M.comprar(s, v);

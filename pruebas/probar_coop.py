@@ -59,7 +59,21 @@ with sync_playwright() as p:
         if visible(pag, "[data-accion=cerrar_evento]"):
             clic(pag, "[data-accion=cerrar_evento]"); continue
         if visible(pag, "[data-accion=cofre]"):
+            if visible(pag, ".comparar") and "Para " in pag.locator(".comparar").first.inner_text() and "cofre_compa" not in fotos:
+                fotos.add("cofre_compa"); pag.screenshot(path="/tmp/coop_8_cofre_compa.png", full_page=True)
             clic(pag, "[data-accion=cofre]"); continue
+        if visible(pag, "[data-accion=avanzar]") and "taller" not in fotos:
+            fotos.add("taller")
+            clic(pag, "[data-accion=taller]")
+            clic(pag, "[data-accion=seccion][data-valor=compa]")
+            pag.screenshot(path="/tmp/coop_6_taller_compa.png", full_page=True)
+            if visible(pag, "[data-accion=dar_compa]:not([disabled])"):
+                clic(pag, "[data-accion=dar_compa]:not([disabled])")
+                pag.screenshot(path="/tmp/coop_7_dado.png", full_page=True)
+            clic(pag, "[data-accion=tienda]")
+            continue
+        if visible(pag, ".comparar") and "Para " in pag.locator(".comparar").first.inner_text() and "cofre_compa" not in fotos:
+            fotos.add("cofre_compa"); pag.screenshot(path="/tmp/coop_8_cofre_compa.png", full_page=True)
         if visible(pag, "[data-accion=avanzar]"):
             if visible(pag, "[data-accion=comprar][data-valor=descanso]:not([disabled])"):
                 clic(pag, "[data-accion=comprar][data-valor=descanso]")

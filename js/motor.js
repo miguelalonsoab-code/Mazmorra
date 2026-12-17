@@ -2,6 +2,7 @@
  * Las reglas copian las del .bat v7.0.1 y los numeros salen de js/datos.js,
  * que se genera desde el .bat con herramientas/extraer_datos.py.
  * Toda la partida vive en un objeto "estado" (s) que se puede guardar como JSON.
+ * 0.6: Relicario, Piedra del Eco, bolsa de runas, equipo del companero, mas cofres y Piedras [.bat v7.1].
  * 0.5: modo cooperativo con companero controlado por el juego [como el .bat v7.0].
  * 0.4.1: Presion del Abismo, modo Sin ventajas y La horda se cansa.
  * 0.4: Codice, Bestiario y Cronicas (se guardan entre partidas), logros, records y el Abismo.
@@ -19,7 +20,7 @@
   const div = (a, b) => Math.trunc(a / b);
   const elegir = (lista) => lista[azar(lista.length)];
 
-  const VERSION_ESTADO = 5;
+  const VERSION_ESTADO = 6;
   const CLASES = ["Guerrero", "Mago", "Picaro", "Paladin", "Berserker"];
 
   const INFO_CLASE = {
@@ -239,13 +240,14 @@
     // Logros permanentes [como :aplicar_logros del .bat]
     s.sinVentajas = sinVentajas;
     s.compa = null;
+    s.piedras = 0; // bolsa de runas: las Piedras Runicas no ocupan ranura
     if (vista) { recalcular(s); s.vida = s.vidaMax; s.energia = s.energiaMax; return s; }
     const L = sinVentajas ? {} : COL.logros;
     if (L.horda) s.bonusVida += 15;
     if (L.legendario) s.oro += 50;
     if (L.nivel) s.bonusAtk += 3;
     if (L.dragon) s.bonusDef += 3;
-    if (L.codice) s.inv[0] = { cod: "C_RUNA", cd: 0 };
+    if (L.codice) s.piedras = 1;
     if (compaClase) prepararCompa(s, compaClase);
     recalcular(s);
     s.vida = s.vidaMax;
@@ -259,29 +261,92 @@
   function prepararCompa(s, clase) {
     s.compa = { clase, nom: T["compa_nom_" + clase], vida: 1, en: 0, caido: false,
       provoca: 0, marca: -1, marcaT: 0, escudo: 0, furia: 0, defCd: 0 };
+    equipoCompaInicial(s);
   }
-  /* Como :calc_compa: mismas tablas de clase a tu nivel, con un equipo implicito que mejora con el piso */
+  /* v7.1: el companero empieza con un equipo basico [igual al que antes tenia en el piso 1] */
+  function equipoCompaInicial(s) {
+    const k = s.compa;
+    k.arma = { nombre: `${ARMA_COFRE[k.clase]} de ${k.nom}`, dano: 16 };
+    k.casco = { nombre: `Casco de ${k.nom}`, def: 1 };
+    k.pechera = { nombre: `Armadura de ${k.nom}`, def: 2 };
+    k.botas = { nombre: `Botas de ${k.nom}`, def: 2 };
+    k.obj = [null, null];
+  }
+  /* Partida cooperativa de la 0.5: equipo igual al que tenia en este piso */
+  function equipoCompaLegado(s) {
+    equipoCompaInicial(s);
+    s.compa.arma.dano = 13 + s.piso * 3;
+    s.compa.pechera.def = s.piso * 2;
+  }
+  /* Pasivos que le sirven al companero: estadisticas y efectos simples [no activos] */
+  const NO_SIRVE_COMPA = ["P_SOBRE", "P_RELOJ", "P_FOCO", "P_CLARO", "C_RUNA"];
+  function sirveCompa(cod) {
+    const o = objeto(cod);
+    return !!o && o.tipo !== "A" && !NO_SIRVE_COMPA.includes(cod);
+  }
+  function sumarObjetosCompa(k) {
+    const t = { fue: 0, agi: 0, int: 0, atk: 0, def: 0, vida: 0, crit: 0, robo: 0, regen: 0, reduc: 0, amp: 0, eco: 0 };
+    (k.obj || []).forEach((cod) => {
+      const o = cod && objeto(cod);
+      if (!o) return;
+      ["fue", "agi", "int", "atk", "def", "vida", "crit"].forEach((x) => { t[x] += o[x]; });
+      if (cod === "P_VAMP") t.robo += 12;
+      if (cod === "P_REGEN") t.regen += 5;
+      if (cod === "R_BALUARTE") t.reduc += 10;
+      if (cod === "P_RELICARIO") t.amp = cfg("relicario");
+      if (cod === "P_ECO") t.eco = cfg("eco");
+    });
+    return t;
+  }
+  function darObjCompa(s, i) {
+    const k = s.compa;
+    const slot = s.inv[i];
+    if (!k || !slot) return "Esa ranura de tu mochila esta vacia.";
+    const o = objeto(slot.cod);
+    if (!sirveCompa(slot.cod)) return `A ${k.nom} no le sirve ${o.nombre}: es un activo o un pasivo que solo funciona contigo.`;
+    const j = k.obj.findIndex((x) => !x);
+    if (j < 0) return `${k.nom} ya lleva 2 objetos: quitale uno primero.`;
+    k.obj[j] = slot.cod;
+    s.inv[i] = null;
+    recalcular(s);
+    return null;
+  }
+  function quitarObjCompa(s, j) {
+    const k = s.compa;
+    if (!k || !k.obj[j]) return "Esa ranura esta vacia.";
+    const i = hueco(s);
+    if (i < 0) return "Tu mochila esta llena: vende algo primero.";
+    s.inv[i] = { cod: k.obj[j], cd: 0 };
+    k.obj[j] = null;
+    recalcular(s);
+    return null;
+  }
+  /* Como :calc_compa: mismas tablas de clase a tu nivel; v7.1: su equipo es el que le das */
   function calcCompa(s) {
     const k = s.compa;
     if (!k) return;
+    if (!k.arma) equipoCompaLegado(s);
+    const co = sumarObjetosCompa(k);
+    k.efectos = co;
     const a = T["attr_" + k.clase].split(" ");
     const n = s.nivel - 1;
-    const fue = +a[0] + div(n * +a[1], 10);
-    const agi = +a[2] + div(n * +a[3], 10);
-    const int = +a[4] + div(n * +a[5], 10);
+    const fue = +a[0] + div(n * +a[1], 10) + co.fue;
+    const agi = +a[2] + div(n * +a[3], 10) + co.agi;
+    const int = +a[4] + div(n * +a[5], 10) + co.int;
     const b = T["base6_" + k.clase].split(" ").map(Number);
     const p = { FUE: fue, AGI: agi, INT: int }[a[6]];
     k.int = int;
-    k.vidaMax = b[0] + fue * cfg("vida_por_fue") + s.piso * cfg("coop_vida_piso");
-    k.atk = div((b[1] + p + 13 + s.piso * 3) * cfg("coop_poder"), 100);
-    k.def = b[2] + div(agi, cfg("def_por_agi")) + 3 + s.piso * 2;
-    k.crit = b[4] + div(agi, cfg("crit_por_agi"));
+    k.vidaMax = b[0] + fue * cfg("vida_por_fue") + s.piso * cfg("coop_vida_piso") + co.vida;
+    k.atk = div((b[1] + p + k.arma.dano + co.atk) * cfg("coop_poder"), 100);
+    k.def = b[2] + div(agi, cfg("def_por_agi")) + k.casco.def + k.pechera.def + k.botas.def + co.def;
+    k.crit = b[4] + div(agi, cfg("crit_por_agi")) + co.crit;
     k.enMax = k.clase === "Berserker" ? 100 : b[3] + int * cfg("en_por_int");
     k.gana = cfg("engana_" + k.clase) + 5;
     if (k.vida > k.vidaMax) k.vida = k.vidaMax;
     if (k.en > k.enMax) k.en = k.enMax;
   }
   const compaActivo = (s) => s.compa && !s.compa.caido;
+  const ampCompa = (s, n) => (s.compa.efectos && s.compa.efectos.amp ? div(n * (100 + s.compa.efectos.amp), 100) : n);
   function curarCompa(s, n) {
     const k = s.compa;
     if (!k || k.caido) return 0;
@@ -319,6 +384,12 @@
     if (crit) d *= 2;
     const r = danar(s, e, d, log, "compa");
     log.push({ t: "compa", m: `${s.compa.nom} golpea a ${e.nombre}${crit ? " con un critico" : ""}: ${r} de dano.`, obj: s.combate.enemigos.indexOf(e) });
+    const ef = s.compa.efectos || {};
+    if (ef.robo) curarCompa(s, Math.max(1, div(r * ef.robo, 100)));
+    if (ef.eco && pct(ef.eco)) {
+      log.push({ t: "bien", m: `Piedra del Eco: el golpe de ${s.compa.nom} resuena por la galeria.` });
+      aturdirHorda(s, 1, false, log);
+    }
     return r;
   }
   function compaArea(s, mult, log) {
@@ -342,6 +413,7 @@
     const k = s.compa;
     const c = s.combate;
     if (!k || k.caido || !vivos(s).length) return;
+    if (k.efectos && k.efectos.regen) curarCompa(s, k.efectos.regen);
     if (k.defCd > 0) k.defCd -= 1;
     if (k.provoca > 0) k.provoca -= 1;
     if (k.marcaT > 0) k.marcaT -= 1;
@@ -395,18 +467,18 @@
         if (k.en >= costoHab && (pj < 50 || pc < 50)) {
           k.en -= costoHab;
           if (pj <= pc) {
-            const n = div(s.vidaMax * 25, 100);
+            const n = ampCompa(s, div(s.vidaMax * 25, 100));
             s.vida = Math.min(s.vidaMax, s.vida + n);
             log.push({ t: "compa", m: `${nom} te envuelve en Luz Sanadora: recuperas ${n} HP.` });
           } else {
-            const n = curarCompa(s, div(k.vidaMax * 25, 100));
+            const n = curarCompa(s, ampCompa(s, div(k.vidaMax * 25, 100)));
             log.push({ t: "compa", m: `${nom} reza en voz baja: Luz Sanadora. Se cura ${n} HP.` });
           }
         } else if (compaDefLista(s)) {
           compaGastaDef(s);
           const d = compaArea(s, 110, log);
-          s.vida = Math.min(s.vidaMax, s.vida + div(s.vidaMax * 15, 100));
-          curarCompa(s, div(k.vidaMax * 15, 100));
+          s.vida = Math.min(s.vidaMax, s.vida + ampCompa(s, div(s.vidaMax * 15, 100)));
+          curarCompa(s, ampCompa(s, div(k.vidaMax * 15, 100)));
           log.push({ t: "compa", m: `${nom} clava su martillo en el suelo: Juicio del Alba, ${d} a toda la horda y os cura a los dos.` });
         } else compaAtacar(s, log);
         break;
@@ -415,7 +487,7 @@
         if (compaDefLista(s)) {
           compaGastaDef(s);
           const d = compaArea(s, 130, log);
-          const n = curarCompa(s, div(k.vidaMax * 20, 100));
+          const n = curarCompa(s, ampCompa(s, div(k.vidaMax * 20, 100)));
           log.push({ t: "compa", m: `${nom} se lanza contra todos: Sed de Sangre, ${d} a toda la horda. Recupera ${n} HP.` });
         } else if (k.furia <= 0 && k.en >= costoHab && s.energia < div(s.energiaMax, 2)) {
           k.en -= costoHab;
@@ -548,7 +620,13 @@
       if (s.registroPiso) Object.assign(s.registroPiso, { oro: s.registroPiso.oro || 0, enemigos: s.registroPiso.enemigos || 0 });
       s.version = 4;
     }
-    s.version = 5;
+    if (s.version < 6) {
+      // Piedras de la mochila a la bolsa; companero de la 0.5 con el equipo que tenia en este piso
+      s.piedras = s.piedras || 0;
+      s.inv = s.inv.map((x) => { if (x && x.cod === "C_RUNA") { s.piedras += 1; return null; } return x; });
+      if (s.compa && !s.compa.arma) equipoCompaLegado(s);
+    }
+    s.version = 6;
     recalcular(s);
     descubrirEquipo(s);
     return s;
@@ -556,7 +634,7 @@
 
   /* ------------------------------------------------------------ ESTADISTICAS */
   function sumarObjetos(s) {
-    const t = { fue: 0, agi: 0, int: 0, atk: 0, def: 0, vida: 0, crit: 0, robo: 0, regen: 0, reduc: 0, sobre: 0, reloj: 0, foco: 0, claro: 0 };
+    const t = { fue: 0, agi: 0, int: 0, atk: 0, def: 0, vida: 0, crit: 0, robo: 0, regen: 0, reduc: 0, sobre: 0, reloj: 0, foco: 0, claro: 0, amp: 0, eco: 0 };
     s.inv.forEach((slot) => {
       if (!slot) return;
       const o = objeto(slot.cod);
@@ -569,6 +647,8 @@
       if (o.cod === "P_RELOJ" || o.cod === "A_CLEPSIDRA") t.reloj = 1;
       if (o.cod === "P_FOCO") t.foco = 1;
       if (o.cod === "P_CLARO" || o.cod === "A_CAMPANARIO") t.claro = 1;
+      if (o.cod === "P_RELICARIO") t.amp = cfg("relicario"); // no se suma con otro igual
+      if (o.cod === "P_ECO") t.eco = cfg("eco");
     });
     return t;
   }
@@ -920,6 +1000,9 @@
     }
   }
 
+  /* Relicario de la Orden: tus habilidades curan +cfg_relicario % [no pociones ni robo de vida] */
+  const amplificar = (s, n) => (s.itm && s.itm.amp ? div(n * (100 + s.itm.amp), 100) : n);
+
   function curar(s, n, log, origen) {
     const antes = s.vida;
     s.vida = Math.min(s.vidaMax, s.vida + n);
@@ -938,14 +1021,19 @@
   /* Efectos de las runas del arma despues de un golpe directo [ataque, contraataque, habilidad de un objetivo] */
   function efectosArma(s, e, d, log, opciones = {}) {
     const c = s.combate;
+    // Piedra del Eco: si el arma ya aturde [Escarcha o Atronador], solo sube esa runa
+    if (s.itm.eco && !tieneRuna(s, "ESCAR") && !tieneRuna(s, "TRUENO") && pct(s.itm.eco)) {
+      log.push({ t: "bien", m: "Piedra del Eco: el golpe resuena por toda la galeria." });
+      aturdirHorda(s, 1, false, log);
+    }
     runas(s).forEach((r) => {
       const v = r.val;
       switch (r.cod) {
         case "SANG": if (e.hp > 0) { e.sang = 3; c.sangVal = Math.max(c.sangVal, v); log.push({ t: "bien", m: `${e.nombre} sangra ${v} por turno.` }); } break;
         case "VIDA": case "VAMP": curar(s, Math.max(1, div(d * Math.min(v, cfg("robo_max") - (c.sed > 0 ? cfg("sed") : 0)), 100)), log, "Robo de vida"); break;
         case "IGNEO": if (pct(v)) { c.veneno = Math.max(c.veneno, 2); log.push({ t: "bien", m: "Igneo: la horda arde 2 turnos." }); } break;
-        case "ESCAR": if (pct(v)) { log.push({ t: "bien", m: "Escarcha: el hielo se extiende." }); aturdirHorda(s, 1, false, log); } break;
-        case "TRUENO": if (pct(v)) { log.push({ t: "bien", m: "Atronador: el golpe retumba como un derrumbe." }); aturdirHorda(s, 1, false, log); } break;
+        case "ESCAR": if (pct(Math.min(v + s.itm.eco, cfg("tope_aturdir")))) { log.push({ t: "bien", m: "Escarcha: el hielo se extiende." }); aturdirHorda(s, 1, false, log); } break;
+        case "TRUENO": if (pct(Math.min(v + s.itm.eco, cfg("tope_aturdir")))) { log.push({ t: "bien", m: "Atronador: el golpe retumba como un derrumbe." }); aturdirHorda(s, 1, false, log); } break;
         case "ARCANO": ganarEnergia(s, v); log.push({ t: "bien", m: `Arcano: recuperas ${v} de energia.` }); break;
         case "CONSAG": curar(s, v, log, "Consagrado"); break;
         case "LEG_Guerrero": {
@@ -1043,7 +1131,7 @@
       golpeDirecto(s, e, log);
       efectosArma(s, e, r, log);
       if (s.tal.robo) curar(s, Math.max(1, div(r * s.tal.robo, 100)), log, "Robo de vida");
-      if (c.sed > 0) curar(s, div(r * cfg("sed"), 100), log, "Sed de Sangre");
+      if (c.sed > 0) curar(s, amplificar(s, div(r * cfg("sed"), 100)), log, "Sed de Sangre");
     } else if (accion === "habilidad") {
       if (!puedeHabilidad(s)) return { log: [{ t: "info", m: "No puedes usar tu habilidad ahora." }], sinTurno: true };
       habilidad(s, objetivo(), log);
@@ -1110,7 +1198,7 @@
         if (otros.length) { otros.forEach((x) => danar(s, x, div(d, 2), log, "area")); log.push({ t: "combo", m: `Fragmento: el golpe alcanza al resto por ${div(d, 2)}.` }); }
       }
       efectosArma(s, e, r, log);
-      if (c.sed > 0) curar(s, div(r * cfg("sed"), 100), log, "Sed de Sangre");
+      if (c.sed > 0) curar(s, amplificar(s, div(r * cfg("sed"), 100)), log, "Sed de Sangre");
       return;
     }
     s.energia -= s.costoHab;
@@ -1121,6 +1209,7 @@
       if (tieneRuna(s, "LEG_Paladin")) cura *= 2;
       if (c.aturdido > 0) { cura *= 2; log.push({ t: "combo", m: "Combo: la luz castiga al enemigo indefenso, curacion doble." }); }
       log.unshift({ t: "yo", m: `Martillo Sagrado: golpeas a ${e.nombre} por ${r}.` });
+      cura = amplificar(s, cura);
       curar(s, cura, log, "Martillo Sagrado");
       duoMartillo(s, cura, log);
       if (s.fragmento) { log.push({ t: "combo", m: "Fragmento: el martillo retumba sobre toda la horda." }); aturdirHorda(s, 1, false, log); }
@@ -1159,7 +1248,7 @@
       const d = modDef(s, furia(s, s.ataque));
       danarTodos(s, d, log);
       log.unshift({ t: "yo", m: `Grito de Guerra: golpeas a toda la horda por ${d}. Tu dano sube x1.5 durante ${c.furia - 1} turnos.` });
-      if (s.corona) curar(s, div(s.vidaMax * 20, 100), log, "Corona Runica");
+      if (s.corona) curar(s, amplificar(s, div(s.vidaMax * 20, 100)), log, "Corona Runica");
     } else if (k === "Mago") {
       const d = modDef(s, div(s.ataque, 2));
       danarTodos(s, d, log);
@@ -1172,6 +1261,7 @@
       if (tieneRuna(s, "LEG_Paladin")) cura *= 2;
       log.unshift({ t: "yo", m: `Juicio Divino: la luz cae sobre la horda por ${d}.` });
       if (s.corona) aturdirHorda(s, 1, true, log);
+      cura = amplificar(s, cura);
       curar(s, cura, log, "Juicio Divino");
     } else if (k === "Berserker") {
       c.sed = s.corona ? 6 : 4;
@@ -1429,6 +1519,7 @@
       let dc = cFis > 0 ? Math.max(2, cFis - s.compa.def) : 0;
       dc += cArq;
       if (s.compa.provoca > 0) dc = div(dc * 70, 100);
+      if (s.compa.efectos && s.compa.efectos.reduc) dc = div(dc * (100 - s.compa.efectos.reduc), 100);
       if (dc > 0) golpearCompa(s, dc, log, `${s.compa.nom} recibe {d} de dano.`);
     }
     // Elites vampiricas se curan con lo que golpean
@@ -1579,8 +1670,13 @@
     }
     const piedra = c.enemigos.some((e) => e.tipo === "J") || c.extra === "guardian" || (c.extra === "mimic" && pct(cfg("prob_runa_mimic")));
     if (piedra) {
-      const d = darObjeto(s, "C_RUNA");
-      s.recompensa.runa = d.vendido ? `Piedra Runica [mochila llena: Tobias te la compra por ${d.vendido}]` : "Piedra Runica";
+      darObjeto(s, "C_RUNA");
+      s.recompensa.runa = `Piedra Runica [va a tu bolsa: tienes ${s.piedras}]`;
+    }
+    // v7.1: cada dragon del Abismo deja una Piedra Runica segura
+    if (pd(s) === 5 && s.piso > 5) {
+      darObjeto(s, "C_RUNA");
+      s.recompensa.runa = `Piedra Runica [va a tu bolsa: tienes ${s.piedras}]`;
     }
     if (c.extra === "guardian") { s.escama = true; descubrir("REL_ESCAMA"); }
     if (c.enemigos.some((e) => e.tipo === "J") || c.extra === "guardian") encontrarPagina(s);
@@ -1672,6 +1768,7 @@
     const o = objeto(cod);
     const i = hueco(s);
     descubrir("OBJ_" + cod);
+    if (cod === "C_RUNA") { s.piedras += 1; return { bolsa: true, nombre: o.nombre }; }
     if (i < 0) { const v = div(o.precio, 2); s.oro += v; return { vendido: v, nombre: o.nombre }; }
     s.inv[i] = { cod, cd: 0 };
     recalcular(s);
@@ -1704,7 +1801,9 @@
   function estadoReceta(s, r) {
     const comps = componentesTienda();
     const usados = new Set();
+    let bolsa = s.piedras || 0;
     const piezas = [r.c1, r.c2].map((cod) => {
+      if (cod === "C_RUNA" && bolsa > 0) { bolsa -= 1; return { cod, ranura: -1, bolsa: true, estado: "tienes", precio: 0 }; }
       const i = s.inv.findIndex((x, k) => x && x.cod === cod && !usados.has(k));
       if (i >= 0) { usados.add(i); return { cod, ranura: i, estado: "tienes", precio: 0 }; }
       if (comps.includes(cod)) return { cod, ranura: -1, estado: "compra", precio: precio(s, objeto(cod).precio) };
@@ -1725,6 +1824,7 @@
     if (s.oro < e.total) return `Te falta oro: la receta completa cuesta ${e.total}.`;
     if (e.sinLugar) return "Tu mochila esta llena: vende algo para hacer lugar.";
     s.oro -= e.total;
+    s.piedras -= e.piezas.filter((p) => p.bolsa).length;
     const ranuras = e.piezas.filter((p) => p.ranura >= 0).map((p) => p.ranura);
     ranuras.forEach((i) => { s.inv[i] = null; });
     if (r.res === "CORONA") { s.corona = true; descubrir("REL_CORONA"); recalcular(s); return null; }
@@ -1757,9 +1857,8 @@
   }
   function grabarRuna(s, pieza) {
     if (!puedeGrabar(s, pieza)) return "Esa pieza no tiene una runa que se pueda mejorar.";
-    const i = s.inv.findIndex((x) => x && x.cod === "C_RUNA");
-    if (i < 0) return "Sin Piedra Runica no hay runa, muchacho.";
-    s.inv[i] = null;
+    if (!s.piedras) return "Sin Piedra Runica no hay runa, muchacho.";
+    s.piedras -= 1;
     const r = s[pieza].runa;
     r.niv += 1;
     r.val = valorRuna(r.cod, r.niv, s.piso);
@@ -1797,6 +1896,18 @@
       return { clase: "consumible", que: "oro", cant: (8 + s.piso * 4) * (rz.tier + 1), rz };
     }
     const tipo = azar(6);
+    if (tipo <= 3 && s.compa && pct(50)) {
+      // v7.1: en el cooperativo, la mitad del equipo es para la clase de tu companero [sin runas]
+      const pieza = ["arma", "casco", "pechera", "botas"][tipo];
+      const k = s.compa;
+      let item;
+      if (pieza === "arma") item = { nombre: `${ARMA_COFRE[k.clase]} ${rz.nombre}`, dano: 8 + 3 * s.piso + rz.bono };
+      else {
+        const nom = { casco: "Casco", pechera: "Armadura", botas: "Botas" }[pieza];
+        item = { nombre: `${nom} ${rz.nombre} de ${k.clase}`, def: (pieza === "pechera" ? 2 : 1) + s.piso + div(rz.bono, 2) };
+      }
+      return { clase: "equipo", paraCompa: true, pieza, item, rz, desguace: 10 + s.piso * 5 + rz.bono * 2 };
+    }
     if (tipo <= 3) {
       const pieza = ["arma", "casco", "pechera", "botas"][tipo];
       let item;
@@ -1830,6 +1941,10 @@
     n += extraItems;
     const auto = [];
     const cola = [];
+    if (origen === "piso" && pct(cfg("prob_piedra_cofre"))) {
+      darObjeto(s, "C_RUNA");
+      auto.push(`Una Piedra Runica: va a tu bolsa [tienes ${s.piedras}].`);
+    }
     for (let i = 0; i < n; i++) {
       const it = itemCofre(s);
       if (it.clase === "consumible") {
@@ -1839,9 +1954,12 @@
       } else if (it.clase === "inventario") {
         // (descubrir lo hace darObjeto)
         const d = darObjeto(s, it.cod);
-        auto.push(d.vendido ? `${d.nombre} [mochila llena: Tobias te lo compra por ${d.vendido} de oro].` : `${d.nombre} va a tu mochila.`);
+        auto.push(d.bolsa ? `${d.nombre}: va a tu bolsa [tienes ${s.piedras}].`
+          : d.vendido ? `${d.nombre} [mochila llena: Tobias te lo compra por ${d.vendido} de oro].` : `${d.nombre} va a tu mochila.`);
       } else {
-        if (it.clase === "equipo") {
+        if (it.clase === "equipo" && it.paraCompa) {
+          // sin Codice: es equipo de la clase de tu companero
+        } else if (it.clase === "equipo") {
           const k = it.pieza === "arma" ? (it.item.runa.cod.startsWith("LEG_") ? "ENC_LEG_" + s.clase : "AC_" + s.clase)
             : { casco: "CC_", pechera: "PC_", botas: "BC_" }[it.pieza] + s.clase;
           descubrir(k);
@@ -1856,7 +1974,8 @@
     const cf = s.cofre;
     const it = cf.cola.shift();
     if (it) {
-      if (equipar) { s[it.pieza] = it.item; recalcular(s); }
+      if (equipar && it.paraCompa) { s.compa[it.pieza] = it.item; recalcular(s); }
+      else if (equipar) { s[it.pieza] = it.item; recalcular(s); }
       else s.oro += it.desguace;
     }
     cf.auto = [];
@@ -1865,7 +1984,8 @@
 
   /* ------------------------------------------------------------ EVENTOS DE PASILLO */
   function crearEvento(s) {
-    const tipo = ["altar", "fuente", "nell", "cofre", "runa"][azar(5)];
+    // v7.1: el Cofre solitario sale el doble que los demas eventos
+    const tipo = ["altar", "fuente", "nell", "cofre", "runa", "cofre"][azar(6)];
     const ev = { tipo, hecho: false, resultado: "" };
     if (tipo === "altar") ev.costo = div(s.vidaMax * cfg("altar_costo"), 100);
     if (tipo === "nell") {
@@ -2000,7 +2120,7 @@
     talento, talentoPendiente, elegirTalento, salirIntro, decidirContrato, decidirGuardian, textoContrato,
     resolverEvento, comprarNell, cerrarEvento, pocionPasillo, comprarFragmento, compararObjeto, compararReceta, objetoReceta,
     usarColeccion, coleccion: () => COL, contarColeccion, LOGROS, descubrir, encontrarPagina, registrarRecord,
-    descenderAbismo, terminarPartida, presionAbismo, COMPANEROS, tipoPiso: pd, esFinal,
+    descenderAbismo, terminarPartida, presionAbismo, COMPANEROS, sirveCompa, darObjCompa, quitarObjCompa, tipoPiso: pd, esFinal,
     nuevaPartida, migrar, recalcular, atributos, precios, datosPiso, entrarPiso, nuevaHorda, vivos,
     accionJugador, puedeHabilidad, puedeDefinitiva, costoSalvaje, habilidadNecesitaObjetivo, definitivaNecesitaObjetivo,
     opcionesPunto, elegirPunto, resolverCofre, comprar, avanzarPiso,

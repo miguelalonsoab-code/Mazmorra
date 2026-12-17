@@ -24,7 +24,7 @@
     Concentracion: "Concentración", Cinturon: "Cinturón", Titan: "Titán", Corazon: "Corazón", Agiles: "Ágiles",
     elites: "élites", elite: "élite", Elite: "Élite", maxima: "máxima", Energia: "Energía", Ira: "Ira",
     Igneo: "Ígneo", Lucidez: "Lucidez", Sabiduria: "Sabiduría", Regeneracion: "Regeneración",
-    pocion: "poción", Rapidas: "Rápidas", baculo: "báculo", senala: "señala", haceis: "hacéis", Os: "Os", os: "os",
+    pocion: "poción", Rapidas: "Rápidas", galeria: "galería", quitale: "quítale", baculo: "báculo", senala: "señala", haceis: "hacéis", Os: "Os", os: "os",
     Tunel: "Túnel", compania: "compañía", atacara: "atacará", Companero: "Compañero", companero: "compañero", Seraphine: "Seraphine", Cronicas: "Crónicas", Codice: "Códice", Abisal: "Abisal",
     Excavacion: "Excavación", montana: "montaña", runico: "rúnico", supersticion: "superstición", dia: "día",
     Pagina: "Página", pagina: "página", heroe: "héroe", Matadragones: "Matadragones", Durgan: "Durgan", Devocion: "Devoción", Maxima: "Máxima", basicos: "básicos",
@@ -82,7 +82,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.5 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.6 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
     </section>`;
   }
 
@@ -346,7 +346,18 @@
       const o = M.objeto(slot.cod);
       return `<tr><td>${i + 1}. ${esc(o.nombre)}<span class="cifra" style="display:block">${esc(o.desc)}</span></td><td>${{ C: "pieza", P: "pasivo", A: "activo", R: "combinado" }[o.tipo]}</td></tr>`;
     }).join("");
-    return `<table class="tabla-equipo">${filas}</table>`;
+    return `<table class="tabla-equipo">${filas}<tr><td>Bolsa de runas: ${s.piedras || 0} Piedra${s.piedras === 1 ? "" : "s"} Rúnica${s.piedras === 1 ? "" : "s"}</td><td class="tenue">no ocupan ranura</td></tr></table>`;
+  }
+
+  /* Equipo y objetos del companero [hoja de Equipo y taller] */
+  function equipoCompaHTML(s) {
+    const k = s.compa;
+    const fila = (p, u) => `<tr><td>${esc(k[p].nombre)}</td><td>+${p === "arma" ? k[p].dano : k[p].def} ${u}</td></tr>`;
+    const obj = k.obj.map((cod, j) => {
+      const o = cod && M.objeto(cod);
+      return `<tr><td>Objeto ${j + 1}: ${o ? esc(o.nombre) : '<span class="tenue">vacío</span>'}${o ? `<span class="cifra" style="display:block">${esc(o.desc)}</span>` : ""}</td><td>${o ? "pasivo" : ""}</td></tr>`;
+    }).join("");
+    return `<table class="tabla-equipo">${fila("arma", "ataque")}${fila("casco", "defensa")}${fila("pechera", "defensa")}${fila("botas", "defensa")}${obj}</table>`;
   }
 
   function lineaRuna(r) { return r && r.cod !== "NADA" ? `<span class="cifra runa" style="display:block">${esc(M.textoRuna(r))}</span>` : ""; }
@@ -375,7 +386,9 @@
       <p class="cifra">${esc(s.compa.nom)}, ${NOMBRE_CLASE[s.compa.clase]} | Vida ${s.compa.vida}/${s.compa.vidaMax} | Ataque ${s.compa.atk} | Defensa ${s.compa.def} | Crítico ${s.compa.crit}%</p>
       <p class="cifra"><span class="oro">${esc(M.COMPANEROS[s.compa.clase].hab)}:</span> ${esc(M.COMPANEROS[s.compa.clase].habTxt)}</p>
       <p class="cifra"><span class="oro">${esc(M.COMPANEROS[s.compa.clase].def)}:</span> ${esc(M.COMPANEROS[s.compa.clase].defTxt)}</p>
-      <p class="cifra">Te levanta con 25% de vida una vez por pelea si caes y él sigue en pie.</p>` : ""}
+      <p class="cifra">Te levanta con 25% de vida una vez por pelea si caes y él sigue en pie.</p>
+      ${equipoCompaHTML(s)}
+      <p class="cifra">Su equipo sale de los cofres; sus 2 objetos se los das en el Taller de Tobías.</p>` : ""}
       <h3>Talentos</h3>
       ${[3, 5, 7].map((n) => {
         const k = s.talentos[n];
@@ -514,6 +527,21 @@
     let decision = "";
     if (!it) {
       decision = boton("cofre", cf.volver === "tienda" ? "Seguir hacia Tobías" : "Volver al pasillo", "", "principal", false, "seguir");
+    } else if (it.clase === "equipo" && it.paraCompa) {
+      const k = s.compa;
+      const actual = k[it.pieza];
+      const esArma = it.pieza === "arma";
+      const vN = esArma ? it.item.dano : it.item.def;
+      const vA = esArma ? actual.dano : actual.def;
+      const u = esArma ? "ataque" : "defensa";
+      const dif = vN - vA;
+      decision = `<div class="comparar">
+          <div class="nuevo"><span class="etiqueta">Para ${esc(k.nom)} [${esc(it.rz.nombre)}]</span><p>${esc(it.item.nombre)}</p><p class="${dif > 0 ? "mejor" : "peor"}">+${vN} ${u}</p></div>
+          <div><span class="etiqueta">Lleva</span><p>${esc(actual.nombre)}</p><p>+${vA} ${u}</p></div>
+        </div>
+        <p class="cifra">Es de su clase: tú no puedes usarlo. El equipo de tu compañero no trae runas.</p>
+        ${boton("cofre", `Dárselo a ${esc(k.nom)}`, dif >= 0 ? `+${dif} de ${u}` : `${dif} de ${u}`, dif > 0 ? "principal" : "", false, "equipar")}
+        ${boton("cofre", `Desguazar por ${it.desguace} de oro`, "Tobías te lo compra en piezas", dif > 0 ? "" : "principal", false, "desguazar")}`;
     } else if (it.clase === "equipo") {
       const actual = s[it.pieza];
       const esArma = it.pieza === "arma";
@@ -585,9 +613,19 @@
     return `<br><span class="cambios">${lista.map((c) => `${esc(c.nombre)} ${c.antes} → <b class="${c.despues > c.antes ? "sube" : "baja"}">${c.despues}</b>`).join(" | ")}</span>`;
   }
 
+  /* Cambio de estadisticas del companero si le das el objeto de la ranura i */
+  function compararDar(s, i) {
+    const k = s.compa;
+    const copia = JSON.parse(JSON.stringify(s));
+    M.darObjCompa(copia, i);
+    return [["vidaMax", "Vida"], ["atk", "Ataque"], ["def", "Defensa"], ["crit", "Crítico"]]
+      .filter(([x]) => copia.compa[x] !== k[x]).map(([x, n]) => ({ nombre: n, antes: k[x], despues: copia.compa[x] }));
+  }
+
   /* ------------------------------------------------------------ TALLER DE TOBIAS */
   function taller(s, seccion, mensaje) {
     const tabs = [["recetas", "Recetas"], ["componentes", "Piezas"], ["mochila", "Mochila"], ["runas", "Runas"]]
+      .concat(s.compa ? [["compa", esc(s.compa.nom)]] : [])
       .map(([id, txt]) => `<button class="pestana${seccion === id ? " activa" : ""}" data-accion="seccion" data-valor="${id}" aria-pressed="${seccion === id}">${txt}</button>`).join("");
     let cuerpo = "";
     if (seccion === "recetas") {
@@ -595,7 +633,7 @@
         M.recetas().map((r, k) => {
           const e = M.estadoReceta(s, r);
           const o = M.objetoReceta(s, r.res);
-          const piezas = e.piezas.map((p) => `${esc(M.objeto(p.cod).nombre)} ${p.estado === "tienes" ? "[la tienes]" : p.estado === "compra" ? `[se compra: ${p.precio}]` : "[falta, sale de cofres]"}`).join(" + ");
+          const piezas = e.piezas.map((p) => `${esc(M.objeto(p.cod).nombre)} ${p.bolsa ? "[en tu bolsa]" : p.estado === "tienes" ? "[la tienes]" : p.estado === "compra" ? `[se compra: ${p.precio}]` : "[falta, sale de cofres]"}`).join(" + ");
           const estado = e.yaTiene ? "ya la tienes" : e.falta ? "falta una pieza" : s.oro < e.total ? `te faltan ${e.total - s.oro} de oro` : e.sinLugar ? "mochila llena" : "lista";
           return boton("forjar", `${esc(o.nombre)} | ${e.total} oro`, `${esc(o.desc)}${cambiosHTML(M.compararReceta(s, k))}<br>${piezas} + forja ${e.oroForja}<br><span class="oro">${estado}</span>`, estado === "lista" ? "lista" : "", estado !== "lista", k);
         }).join("");
@@ -616,10 +654,23 @@
           ${comb ? boton("desarmar", `Desarmar ${esc(o.nombre)} | ${pd} oro`, "Te devuelve sus dos piezas", "", s.oro < pd, i) : ""}
         </div>`;
       }).join("");
+    } else if (seccion === "compa" && s.compa) {
+      const k = s.compa;
+      const libres = k.obj.filter((x) => !x).length;
+      cuerpo = `<p class="cifra">${esc(k.nom)} lleva 2 objetos pasivos. Le sirven sus estadísticas y estos efectos: Colmillo Vampírico, Corazón Latente, Baluarte Enano, Relicario de la Orden y Piedra del Eco. No usa activos ni los pasivos que solo funcionan contigo.</p>
+        ${equipoCompaHTML(s)}
+        ${k.obj.map((cod, j) => cod ? boton("quitar_compa", `Quitarle ${esc(M.objeto(cod).nombre)}`, "Vuelve a tu mochila", "", !s.inv.some((x) => !x), j) : "").join("")}
+        <h3>Darle de tu mochila</h3>` +
+        (s.inv.some(Boolean) ? s.inv.map((slot, i) => {
+          if (!slot) return "";
+          const o = M.objeto(slot.cod);
+          const sirve = M.sirveCompa(slot.cod);
+          return boton("dar_compa", `${esc(o.nombre)}`, sirve ? (libres ? `${esc(o.desc)}${cambiosHTML(compararDar(s, i))}` : `${esc(k.nom)} ya lleva 2 objetos`) : "No le sirve: es un activo o solo funciona contigo", "", !sirve || !libres, i);
+        }).join("") : '<p class="cifra">Tu mochila está vacía.</p>');
     } else {
-      const piedras = s.inv.filter((x) => x && x.cod === "C_RUNA").length;
+      const piedras = s.piedras || 0;
       cuerpo = `<p class="tobias">"Tráeme una Piedra Rúnica y repaso la runa de tu pieza. Cada pasada la sube un nivel, hasta el V. Oro no quiero."</p>
-        <p class="cifra">Piedras Rúnicas en tu mochila: ${piedras}. Las sueltan Gorrash y los cofres épicos.</p>` +
+        <p class="cifra">Piedras Rúnicas en tu bolsa: ${piedras}. Las sueltan Gorrash, el Guardián, los dragones del Abismo, los cofres de cada piso [a veces] y los cofres épicos.</p>` +
         ["arma", "casco", "pechera", "botas"].map((p) => {
           const r = s[p].runa;
           const ok = M.puedeGrabar(s, p);

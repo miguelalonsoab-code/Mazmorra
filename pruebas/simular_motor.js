@@ -44,7 +44,8 @@ function jugar(clase, dif, abismo = false, conLogros = false) {
       const it = s.cofre.cola[0];
       if (!it) { M.resolverCofre(s, false); continue; }
       let mejor;
-      if (it.clase === "equipo") mejor = it.pieza === "arma" ? it.item.dano >= s.arma.dano : it.item.def >= s[it.pieza].def;
+      const dueno = it.paraCompa ? s.compa : s;
+      if (it.clase === "equipo") mejor = it.pieza === "arma" ? it.item.dano >= dueno.arma.dano : it.item.def >= dueno[it.pieza].def;
       else mejor = !s[it.pieza] || it.item.tier >= s[it.pieza].tier;
       M.resolverCofre(s, mejor);
     } else if (s.escena === "tienda") {

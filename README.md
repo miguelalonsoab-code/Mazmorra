@@ -4,6 +4,15 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Qué tiene la versión 0.6 (igual que el .bat v7.1)
+
+- Relicario de la Orden: tus habilidades curan 30% más (no pociones ni robo de vida). Sale en cofres épicos y legendarios.
+- Piedra del Eco: +10% de aturdir a la horda al golpear; si tu arma tiene Escarcha o Atronador, sube esa runa (tope 40%).
+- Bolsa de runas: las Piedras Rúnicas ya no ocupan ranura de la mochila.
+- Equipo del compañero: arma y armaduras propias desde los cofres (la mitad del equipo es para su clase, sin runas) y 2 ranuras de pasivos que le das en el Taller de Tobías.
+- Más cofres entre hordas (el Cofre solitario sale el doble) y más Piedras Rúnicas (20% en el cofre de cada piso, una segura por cada dragón del Abismo).
+- Arreglo 0.5.1: la Corona Rúnica ya se puede forjar.
+
 ## Qué tiene la versión 0.5
 
 - Modo cooperativo, como en el .bat v7.0: después de la dificultad eliges Solo o Cooperativo y un compañero (Aldric, Lysa, Vex, Seraphine o Ulfgar) que controla el juego.

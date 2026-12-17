@@ -477,3 +477,6 @@ button:focus-visible, .enemigo:focus-visible {
 .boton.clase.compa h3 { color: #9fc3e6; }
 .clase.compa .detalle { grid-column: 1 / -1; font-size: 0.8rem; color: var(--hueso-tenue); }
 .clase.compa h3 .tenue { font-family: inherit; font-size: 0.85rem; }
+
+/* ---------------------------------------------------------------- 0.6: pestana del companero en el taller */
+.pestanas:not(.categorias) { grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); }

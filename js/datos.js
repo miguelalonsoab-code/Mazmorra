@@ -1,6 +1,6 @@
 // Generado por herramientas/extraer_datos.py desde el juego .bat. No editar a mano.
 window.MD_DATOS = {
- "version_bat": "v7.0.2",
+ "version_bat": "v7.1",
  "tablas": {
   "cfg_bono_esquiva": 10,
   "cfg_inmune_aturdir": 2,
@@ -96,7 +96,11 @@ window.MD_DATOS = {
   "itmd_C_ATK": "+4 Ataque",
   "itmd_C_DEF": "+3 Defensa",
   "itmd_C_VIDA": "+30 Vida maxima",
-  "itmd_C_RUNA": "Componente de la Corona Runica de Thrain",
+  "itmd_C_RUNA": "Va a tu bolsa de runas [no ocupa ranura]. Para la Corona y para grabar runas",
+  "itm_P_RELICARIO": "0 0 3 0 0 20 0 170 P Relicario de la Orden",
+  "itm_P_ECO": "0 3 0 0 0 0 0 160 P Piedra del Eco",
+  "itmd_P_RELICARIO": "+3 INT +20 Vida. Tus habilidades curan 30% mas [no pociones ni robo de vida]",
+  "itmd_P_ECO": "+3 AGI. +10% de aturdir a la horda al golpear [sube Escarcha y Atronador, tope 40%]",
   "itmd_P_VAMP": "+2 FUE. Tus ataques basicos roban 12% de vida",
   "itmd_P_CRIT": "+4 ATK y +12% de critico",
   "itmd_P_REGEN": "+20 Vida. Recuperas 5 HP en cada turno enemigo",
@@ -139,8 +143,8 @@ window.MD_DATOS = {
   "comp_5": "C_DEF",
   "comp_6": "C_VIDA",
   "lista_obj_0": "C_FUE C_AGI C_INT C_ATK C_DEF C_VIDA",
-  "lista_obj_2": "C_FUE C_AGI C_INT C_ATK C_DEF C_VIDA C_RUNA P_VAMP P_CRIT P_REGEN P_SOBRE P_RELOJ P_FOCO P_CLARO A_INMUNE A_CALIZ A_BOMBA A_PURGA A_SILENCIO A_DESARME A_ESPEJO A_TAMBOR",
-  "lista_obj_3": "C_RUNA P_VAMP P_CRIT P_REGEN P_SOBRE P_RELOJ P_FOCO P_CLARO A_INMUNE A_CALIZ A_BOMBA A_PURGA A_SILENCIO A_DESARME A_ESPEJO A_TAMBOR R_TITAN R_HOJA R_CETRO R_BALUARTE A_CAMPANARIO A_CLEPSIDRA A_GARRA A_REINA",
+  "lista_obj_2": "C_FUE C_AGI C_INT C_ATK C_DEF C_VIDA C_RUNA P_VAMP P_CRIT P_REGEN P_SOBRE P_RELOJ P_FOCO P_CLARO P_RELICARIO P_ECO A_INMUNE A_CALIZ A_BOMBA A_PURGA A_SILENCIO A_DESARME A_ESPEJO A_TAMBOR",
+  "lista_obj_3": "C_RUNA P_VAMP P_CRIT P_REGEN P_SOBRE P_RELOJ P_FOCO P_CLARO P_RELICARIO P_ECO A_INMUNE A_CALIZ A_BOMBA A_PURGA A_SILENCIO A_DESARME A_ESPEJO A_TAMBOR R_TITAN R_HOJA R_CETRO R_BALUARTE A_CAMPANARIO A_CLEPSIDRA A_GARRA A_REINA",
   "rec_1": "R_TITAN C_FUE C_VIDA 60",
   "rec_2": "R_HOJA C_ATK C_AGI 70",
   "rec_3": "R_CETRO C_INT C_ATK 70",
@@ -359,6 +363,10 @@ window.MD_DATOS = {
   "cfg_elite_abismo": 5,
   "cfg_cansancio_mitad": 8,
   "cfg_cansancio_total": 12,
+  "cfg_relicario": 30,
+  "cfg_eco": 10,
+  "cfg_tope_aturdir": 40,
+  "cfg_prob_piedra_cofre": 20,
   "encn_SANG": "4 7 10 13 16",
   "encn_VIDA": "10 20 25 30 35",
   "encn_ROMPE": "20 40 50 60 70",
@@ -1864,6 +1872,26 @@ window.MD_DATOS = {
     "ver su tristeza. Ahora el espejo devuelve casi todo."
    ],
    "fuente": "Nell, aprendiz de Tobias"
+  },
+  "OBJ_P_RELICARIO": {
+   "nombre": "Relicario de la Orden",
+   "texto": [
+    "Una cajita de plata con un hueso de la primera",
+    "paladina del Alba. Dicen que reza sola cuando",
+    "alguien sangra cerca. A quien lo lleva, la luz",
+    "le responde con mas fuerza."
+   ],
+   "fuente": "Juramento de la Orden del Alba"
+  },
+  "OBJ_P_ECO": {
+   "nombre": "Piedra del Eco",
+   "texto": [
+    "Los mineros de Valdren la usaban para hablar entre",
+    "galerias: un golpe en la roca y la piedra lo repite",
+    "tres veces. En combate, el eco aturde a quien lo",
+    "oye demasiado cerca."
+   ],
+   "fuente": "Dicho de los mineros"
   }
  },
  "paginas": {
