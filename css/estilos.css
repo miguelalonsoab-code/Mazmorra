@@ -9,6 +9,19 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../fuentes/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../fuentes/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+/* IBM Plex Mono queda solo para los sprites ASCII, que necesitan letra de ancho fijo */
+@font-face {
   font-family: "IBM Plex Mono";
   src: url("../fuentes/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
   font-weight: 400;
@@ -27,14 +40,15 @@
   --piedra-alta: #343d48;
   --veta: #46505c;
   --hueso: #e7ddc7;
-  --hueso-tenue: #a99f8c;
+  --hueso-tenue: #bcb29f;
   --oro: #e2a43b;
   --brasa: #f0b45c;
   --granate: #b5383e;
   --verdin: #4e9f95;
   --morado: #9b7fc4;
   --titulo: "Grenze Gotisch", "Palatino Linotype", Georgia, serif;
-  --texto: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --texto: "Atkinson Hyperlegible", system-ui, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -51,8 +65,9 @@ html, body {
   background: var(--basalto);
   color: var(--hueso);
   font-family: var(--texto);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -115,7 +130,7 @@ button {
   background: var(--oro);
   color: #2a1d08;
   border-color: #b57f22;
-  font-weight: 600;
+  font-weight: 700;
 }
 .boton.principal:hover { background: var(--brasa); }
 .boton.principal .detalle { color: #5a3f12; }
@@ -138,16 +153,17 @@ button:focus-visible, .enemigo:focus-visible {
 }
 .portada pre {
   margin: 0;
+  font-family: var(--mono);
   font-size: 0.9rem;
   line-height: 1.15;
 }
 .portada .lema { max-width: 34ch; color: var(--hueso-tenue); }
-.version { font-size: 0.75rem; color: var(--hueso-tenue); }
+.version { font-size: 0.82rem; color: var(--hueso-tenue); }
 
 /* ---------------------------------------------------------------- sprites ASCII: el corazon visual */
 .sprite {
   margin: 0;
-  font-family: var(--texto);
+  font-family: var(--mono);
   font-size: 0.82rem;
   line-height: 1.1;
   white-space: pre;
@@ -171,7 +187,7 @@ button:focus-visible, .enemigo:focus-visible {
 .clase h3 { grid-column: 1 / -1; }
 .clase .rol { grid-column: 1 / -1; color: var(--hueso-tenue); font-size: 0.85rem; }
 .clase .numeros { grid-column: 1 / -1; font-size: 0.8rem; color: var(--hueso-tenue); display: flex; flex-wrap: wrap; gap: 2px var(--s4); }
-.clase .numeros b { color: var(--hueso); font-weight: 600; }
+.clase .numeros b { color: var(--hueso); font-weight: 700; }
 
 /* ---------------------------------------------------------------- barra superior del combate */
 .barra-piso {
@@ -202,13 +218,13 @@ button:focus-visible, .enemigo:focus-visible {
 .enemigo.objetivo { background: #3a3426; border-color: var(--oro); box-shadow: inset 0 0 0 1px var(--oro); }
 .enemigo.caido { opacity: 0.35; }
 .enemigo.caido .sprite { color: var(--hueso-tenue); text-shadow: none; animation: none; }
-.enemigo .nombre { font-weight: 600; }
-.enemigo .etiquetas { font-size: 0.75rem; color: var(--hueso-tenue); }
+.enemigo .nombre { font-weight: 700; }
+.enemigo .etiquetas { font-size: 0.82rem; color: var(--hueso-tenue); }
 .enemigo .marca-objetivo {
   position: absolute;
   top: var(--s2);
   right: var(--s3);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--oro);
 }
 
@@ -227,7 +243,7 @@ button:focus-visible, .enemigo:focus-visible {
 }
 .medidor.energia > span { background: var(--verdin); }
 .medidor.xp > span { background: var(--oro); }
-.cifra { font-size: 0.78rem; color: var(--hueso-tenue); }
+.cifra { font-size: 0.85rem; color: var(--hueso-tenue); }
 
 /* ---------------------------------------------------------------- cronica del combate */
 .cronica {
@@ -248,7 +264,7 @@ button:focus-visible, .enemigo:focus-visible {
 .cronica .t-crit, .cronica .t-combo, .cronica .t-oro { color: var(--oro); }
 .cronica .t-dano, .cronica .t-malo { color: #e0787c; }
 .cronica .t-bien { color: #8cc9bf; }
-.cronica .t-jefe { color: var(--brasa); font-weight: 600; }
+.cronica .t-jefe { color: var(--brasa); font-weight: 700; }
 .cronica .t-muerte { color: var(--hueso-tenue); font-style: italic; }
 .cronica .separador { border-top: 1px dashed var(--veta); margin: var(--s1) 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -268,7 +284,7 @@ button:focus-visible, .enemigo:focus-visible {
 .heroe .cabeza h3 { font-size: 1.2rem; }
 .heroe .barras { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
 .heroe .barras .cifra { display: block; margin-bottom: 2px; }
-.heroe .estados { font-size: 0.75rem; color: var(--oro); }
+.heroe .estados { font-size: 0.82rem; color: var(--oro); }
 .heroe .estados:empty { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .heroe.golpeado { animation: golpe 380ms ease; }
@@ -338,7 +354,7 @@ button:focus-visible, .enemigo:focus-visible {
 .comparar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
 .comparar > div { padding: var(--s3); background: var(--piedra); border: 1px solid var(--veta); }
 .comparar .nuevo { border-color: var(--oro); }
-.comparar .etiqueta { font-size: 0.75rem; color: var(--hueso-tenue); }
+.comparar .etiqueta { font-size: 0.82rem; color: var(--hueso-tenue); }
 .mejor { color: #8cc9bf; }
 .peor { color: #e0787c; }
 
@@ -376,7 +392,7 @@ button:focus-visible, .enemigo:focus-visible {
   position: absolute;
   right: var(--s4);
   top: 30%;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.15rem;
   pointer-events: none;
   text-shadow: 0 1px 0 #000;
@@ -468,8 +484,8 @@ button:focus-visible, .enemigo:focus-visible {
   background: var(--piedra);
   font-size: 0.85rem;
 }
-.compa-panel .nombre { color: #9fc3e6; font-weight: 600; }
-.compa-panel .estados { grid-column: 1 / -1; font-size: 0.72rem; color: var(--oro); }
+.compa-panel .nombre { color: #9fc3e6; font-weight: 700; }
+.compa-panel .estados { grid-column: 1 / -1; font-size: 0.8rem; color: var(--oro); }
 .compa-panel .estados:empty { display: none; }
 .compa-panel.caido { opacity: 0.6; border-left-color: var(--granate); }
 .compa-panel.caido .estados { color: #ff8f93; }
@@ -580,7 +596,7 @@ body[data-abismo="1"]::after {
 /* Chips de estado: horda arriba de la cronica, sangrado en cada enemigo */
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   line-height: 1.35;
   padding: 2px 6px;
   border: 1px solid var(--veta);
@@ -588,7 +604,7 @@ body[data-abismo="1"]::after {
   color: var(--hueso-tenue);
   background: #1f252c;
 }
-.chip b { font-weight: 600; }
+.chip b { font-weight: 700; }
 .ch-veneno { color: #a9d68f; border-color: #5f8f4a; background: #1f2b1d; }
 .ch-fuego { color: #f3b27a; border-color: #b0662f; background: #33241a; }
 .ch-sangrado { color: #f1a0a0; border-color: #9a3a3e; background: #33201f; }
@@ -626,3 +642,26 @@ body[data-abismo="1"]::after {
   .sprite .cae { display: inline-block; animation: cae 900ms ease-in forwards; animation-delay: calc(var(--k) * 40ms); }
   @keyframes cae { to { transform: translateY(38px) rotate(40deg); opacity: 0; } }
 }
+
+/* ---------------------------------------------------------------- 0.9: Don + 3 activas + pasiva + definitiva */
+.acciones .boton { min-height: 50px; }
+.acciones .boton .rango {
+  display: inline-block;
+  min-width: 1.3em;
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid var(--veta);
+  border-radius: 3px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--oro);
+}
+.acciones .boton.habil { border-left: 3px solid #6f5a2c; }
+.acciones .boton.habil.lista { border-color: var(--oro); }
+.kit { margin: 0; display: grid; gap: 2px 0; }
+.kit dt { font-weight: 700; margin-top: var(--s2); }
+.kit dt:first-child { margin-top: 0; }
+.kit dd { margin: 0; color: var(--hueso-tenue); font-size: 0.92rem; }
+.flota.fx-luz { color: #f6e3a1; font-size: 1rem; }
+.kit dt .tenue { font-weight: 400; }

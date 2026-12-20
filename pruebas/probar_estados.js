@@ -54,4 +54,4 @@ ok(c.venAcum === 3, "con un jefe el veneno no pasa de x3 [" + c.venAcum + "]");
 const viejo = JSON.parse(JSON.stringify(pelea("Picaro"))); viejo.version = 6; viejo.combate.veneno = 2; viejo.combate.venenoPj = 2;
 delete viejo.combate.venAcum; viejo.combate.enemigos[0].sang = 3;
 const m = M.migrar(viejo);
-ok(m.combate.venAcum === 1 && m.combate.venPjAcum === 1 && m.combate.enemigos[0].sang === 1 && m.version === 7, "migracion de partidas guardadas a la version 7");
+ok(m.combate.venAcum === 1 && m.combate.venPjAcum === 1 && m.combate.enemigos[0].sang === 1 && m.version >= 7, "migracion de partidas guardadas a la version 7 o mayor");

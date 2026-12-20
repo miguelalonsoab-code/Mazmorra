@@ -11,6 +11,32 @@ const usoObjetos = {};
 const GUARDIAN = 0.5;
 const stats = { atascadas: 0, guardian: 0, corona: 0, frag: 0, eventos: {} };
 
+/* v8.0: cuando usa la IA las activas 2 y 3 */
+const SIN_NUEVAS = !!(process.env && process.env.NOA);
+const nv = (s) => M.vivos(s).length;
+function usarA2(s) {
+  const k = s.clase, n = nv(s);
+  if (k === "Paladin") return s.vida < s.vidaMax * 0.5 || (s.compa && !s.compa.caido && s.compa.vida < s.compa.vidaMax * 0.4);
+  if (k === "Berserker") return s.vida > s.vidaMax * 0.6 && n >= 2;
+  if (k === "Picaro") return s.combate.venAcum > 0 || n === 1;
+  return n === 1 || !M.puedeHabilidad(s);
+}
+function usarA3(s) {
+  const k = s.clase, n = nv(s);
+  if (k === "Guerrero") return s.vida < s.vidaMax * 0.5 && n >= 2;
+  if (k === "Mago") return M.vivos(s).some((e) => e.tipo === "C");
+  if (k === "Picaro") return s.vida < s.vidaMax * 0.5 && n >= 2;
+  if (k === "Paladin") return n >= 2;
+  return n >= 2 && s.energia < s.costoDef;
+}
+/* Orden en que la IA gasta los puntos: definitiva, habilidad principal, activa 2, pasiva, activa 3 */
+const ORDEN_PUNTOS = SIN_NUEVAS ? ["def", "hab", "pas", "attr"] : ["def", "hab", "pas", "a2", "a3", "attr"];
+function gastarPunto(s) {
+  const ops = M.opcionesPunto(s).filter((o) => o.ok);
+  const o = ORDEN_PUNTOS.map((id) => ops.find((x) => x.id === id)).find(Boolean) || ops.find((x) => x.id === "attr") || ops[0];
+  M.elegirPunto(s, o.id);
+}
+
 function jugar(clase, dif, abismo = false, conLogros = false) {
   if (!conLogros) M.usarColeccion(null);
   const s = M.nuevaPartida(clase, dif);
@@ -33,13 +59,15 @@ function jugar(clase, dif, abismo = false, conLogros = false) {
       if (s.vida < s.vidaMax * 0.35 && s.pociones > 0) a = "pocion";
       else if (activo >= 0 && M.vivos(s).length >= 2) { a = "activo:" + activo; usoObjetos[s.inv[activo].cod] = (usoObjetos[s.inv[activo].cod] || 0) + 1; }
       else if (M.puedeDefinitiva(s)) a = "definitiva";
+      else if (!SIN_NUEVAS && !(process.env && process.env.NOA3) && M.puedeHab3 && M.puedeHab3(s) && usarA3(s)) a = "hab3";
+      else if (!SIN_NUEVAS && !(process.env && process.env.NOA2) && M.puedeHab2 && M.puedeHab2(s) && usarA2(s)) a = "hab2";
       else if (M.puedeHabilidad(s) && (s.clase !== "Berserker" || s.vida > s.vidaMax * 0.5)) a = "habilidad";
       if (s.piso === 5 && s.combate.cargando) a = "esquivar";
       const r = M.accionJugador(s, a, 0);
       if (r.fin === "derrota") return { gana: false, piso: s.piso, nivel: s.nivel };
       if (!s.combate && s.escena === "combate") throw new Error("combate sin estado");
       if (r.fin === "victoria_final") { if (!abismo) return { gana: true, piso: 5, nivel: s.nivel }; M.descenderAbismo(s); continue; }
-      while (s.puntosPendientes > 0) M.elegirPunto(s, M.opcionesPunto(s).find((o) => o.ok).id);
+      while (s.puntosPendientes > 0) gastarPunto(s);
     } else if (s.escena === "cofre") {
       const it = s.cofre.cola[0];
       if (!it) { M.resolverCofre(s, false); continue; }
@@ -49,7 +77,7 @@ function jugar(clase, dif, abismo = false, conLogros = false) {
       else mejor = !s[it.pieza] || it.item.tier >= s[it.pieza].tier;
       M.resolverCofre(s, mejor);
     } else if (s.escena === "tienda") {
-      while (s.puntosPendientes > 0) M.elegirPunto(s, M.opcionesPunto(s).find((o) => o.ok).id);
+      while (s.puntosPendientes > 0) gastarPunto(s);
       M.comprar(s, "descanso");
       const rs = M.recetas();
       for (let k = 0; k < rs.length; k++) if (!M.forjarReceta(s, k)) { if (rs[k].res === "CORONA") stats.corona++; break; }

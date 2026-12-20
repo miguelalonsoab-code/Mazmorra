@@ -4,6 +4,20 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.9 (igual que el .bat v8.0): Don, 3 activas, pasiva y definitiva
+
+- Cada clase tiene un **Don** activo desde el nivel 1, **3 activas** (la de siempre más dos nuevas con recarga), una **pasiva** con 3 rangos y la **definitiva** con 3 rangos.
+- Los puntos de nivel suben esos rangos: Activa 1 en los niveles 1/3/5/7, Activa 2 en 2/4/6/8, Activa 3 en 3/5/7/9, Pasiva en 2/4/6 y Definitiva en 3/6/9. Además, cada nivel da +1 a Fuerza, Agilidad e Inteligencia.
+- Talentos nuevos en los niveles 3, 5 y 7, pensados para las piezas nuevas.
+- Las partidas guardadas antes de esta versión devuelven todos los puntos y los talentos para repartirlos de nuevo.
+- Pantalla de combate: Atacar y Esquivar arriba, las 3 activas y la definitiva en 2x2 con su rango y recarga, y Objetos y Equipo abajo.
+- Las salas online son de la versión 0.9.
+
+## Versión 0.8.1: letra más legible
+
+- El texto pasa a **Atkinson Hyperlegible** (16 px), una letra diseñada para leerse fácil. La letra gótica queda solo en los títulos y la monoespaciada solo en los sprites ASCII.
+- Textos pequeños un poco más grandes y el gris de los textos secundarios más claro.
+
 ## Qué tiene la versión 0.8 (igual que el .bat v7.2): estados acumulables y efectos
 
 - **Veneno** (Pícaro) y **fuego** (Mago) ahora van por separado y se acumulan: veneno 3 de daño por acumulación, hasta x5, dura 4 turnos; fuego 5 por acumulación, hasta x3, dura 2 turnos.

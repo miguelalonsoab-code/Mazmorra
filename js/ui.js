@@ -83,7 +83,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.8 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.9 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
     </section>`;
   }
 
@@ -96,6 +96,7 @@
         <h3>${NOMBRE_CLASE[c]}</h3>
         <span class="rol">${esc(i.rol)}</span>
         <span class="numeros"><span>Vida <b>${s.vidaMax}</b></span><span>Ataque <b>${s.ataque}</b></span><span>Defensa <b>${s.defensa}</b></span><span>${c === "Berserker" ? "Ira" : "Energía"} <b>${s.energiaMax}</b></span></span>
+        <span class="detalle"><span class="oro">Don, ${esc(i.don)}:</span> ${esc(i.donTxt)}</span>
         <span class="detalle">${esc(i.hab)}: ${esc(i.habTxt)}</span>
       </button>`;
     }).join("");
@@ -106,15 +107,25 @@
     </section>`;
   }
 
+  /* Las 6 piezas de cada clase: Don, 3 activas, pasiva y definitiva */
+  function kitHTML(i, s) {
+    const r = (campo, max) => (s ? ` <span class="tenue">rango ${s[campo]}/${max}</span>` : "");
+    return `<dl class="kit">
+      <dt><span class="oro">Don</span> ${esc(i.don)}</dt><dd>${esc(i.donTxt)}</dd>
+      <dt><span class="oro">Activa 1</span> ${esc(i.hab)}${r("habR", 4)}</dt><dd>${esc(i.habTxt)}</dd>
+      <dt><span class="oro">Activa 2</span> ${esc(i.a2)}${s ? r("a2R", 4) : ' <span class="tenue">desde el nivel 2</span>'}</dt><dd>${esc(i.a2Txt)}</dd>
+      <dt><span class="oro">Activa 3</span> ${esc(i.a3)}${s ? r("a3R", 4) : ' <span class="tenue">desde el nivel 3</span>'}</dt><dd>${esc(i.a3Txt)}</dd>
+      <dt><span class="oro">Pasiva</span> ${esc(i.pas)}${r("pasR", 3)}</dt><dd>${esc(i.pasTxt)}</dd>
+      <dt><span class="oro">Definitiva</span> ${esc(i.def)}${s ? r("defR", 3) : ' <span class="tenue">desde el nivel 3</span>'}</dt><dd>${esc(i.defTxt)}</dd>
+    </dl>`;
+  }
+
   function elegirDificultad(clase, sinVentajas) {
     const i = M.INFO_CLASE[clase];
     return `<section class="relato">
       <h2>${NOMBRE_CLASE[clase]}</h2>
       <div class="cuerpo pila">
-        <p><span class="oro">Habilidad:</span> ${esc(i.hab)}. ${esc(i.habTxt)}</p>
-        <p><span class="oro">Definitiva [nivel 3]:</span> ${esc(i.def)}. ${esc(i.defTxt)}</p>
-        <p><span class="oro">Pasiva:</span> ${esc(i.pas1)}</p>
-        <p><span class="oro">Pasiva [nivel 4]:</span> ${esc(i.pas2)}</p>
+        ${kitHTML(i)}
       </div>
       <div class="pila">
         ${Object.keys(M.coleccion().logros).length ? boton("sin_ventajas", `Sin ventajas: ${sinVentajas ? "sí" : "no"}`,
@@ -444,12 +455,7 @@
     const p = M.datosPiso(s);
     const i = M.INFO_CLASE[s.clase];
     const aturdido = c.pjAturdido;
-    const habCosto = s.clase === "Berserker" ? `cuesta ${M.costoSalvaje(s)} de vida` : `${s.costoHab} de energía`;
-    let defDetalle;
-    if (s.nivel < 3) defDetalle = "se desbloquea en el nivel 3";
-    else if (c.defCd > 0) defDetalle = `lista en ${c.defCd} turno${c.defCd > 1 ? "s" : ""}`;
-    else if (s.energia < s.costoDef) defDetalle = `${s.costoDef} de ${s.clase === "Berserker" ? "ira" : "energía"}`;
-    else defDetalle = "lista";
+    const habs = M.habilidades(s);
     const consumibles = s.pociones + s.elixires + s.antidotos;
     return `<header class="barra-piso">
         <h2>${esc(p.piso_nombre)}</h2>
@@ -467,10 +473,10 @@
         ${boton("equipo", "Equipo", "tus estadísticas")}
       </div>` : `<nav class="acciones" aria-label="Acciones">
         ${boton("atacar", aturdido ? "Recuperarte" : "Atacar", aturdido ? "Estás aturdido" : `+${s.ganaAtk} de ${s.clase === "Berserker" ? "ira" : "energía"}`)}
-        ${boton("habilidad", esc(i.hab), habCosto, M.puedeHabilidad(s) ? "" : "", !M.puedeHabilidad(s) || aturdido)}
-        ${boton("definitiva", esc(i.def), defDetalle, M.puedeDefinitiva(s) ? "lista" : "", !M.puedeDefinitiva(s) || aturdido)}
+        ${boton("esquivar", "Esquivar", `${Math.round((1 - 1 / s.probEsquiva) * 100)}% y contraataque`, "", aturdido)}
+        ${habs.map((h) => boton(h.accion, `${esc(h.nombre)}${h.rango ? ` <span class="rango">${h.rango}</span>` : ""}`,
+          esc(h.estado), `habil${h.accion === "definitiva" && h.ok ? " lista" : ""}`, !h.ok || aturdido)).join("")}
         ${boton("objetos", "Objetos", `${consumibles} en la mochila`, "", aturdido)}
-        ${boton("esquivar", "Esquivar", `${Math.round((1 - 1 / s.probEsquiva) * 100)}% | contraataque`, "", aturdido)}
         ${boton("equipo", "Equipo", "tus estadísticas")}
       </nav>`}
       </div>`;
@@ -538,10 +544,9 @@
         <tr><td>Anillo: ${s.anillo ? esc(s.anillo.nombre) : '<span class="tenue">ninguno</span>'}</td><td>${s.anillo ? esc(M.textoAccesorio(s.anillo)) : ""}</td></tr>
         <tr><td>Collar: ${s.collar ? esc(s.collar.nombre) : '<span class="tenue">ninguno</span>'}</td><td>${s.collar ? esc(M.textoAccesorio(s.collar)) : ""}</td></tr>
         <tr><td>Crítico</td><td>${s.critico}%</td></tr>
-        <tr><td>${esc(i.hab)} | ${esc(i.def)}</td><td>rango ${s.habR} | ${s.defR}</td></tr>
       </table>
-      <p class="cifra">${esc(i.pas1)}</p>
-      <p class="cifra">${s.nivel >= 4 ? "" : "[nivel 4] "}${esc(i.pas2)}</p>
+      <h3>Habilidades</h3>
+      ${kitHTML(i, s)}
       ${s.compa ? `<h3>Compañero</h3>
       <p class="cifra">${esc(s.compa.nom)}, ${NOMBRE_CLASE[s.compa.clase]} | Vida ${s.compa.vida}/${s.compa.vidaMax} | Ataque ${s.compa.atk} | Defensa ${s.compa.def} | Crítico ${s.compa.crit}%</p>
       <p class="cifra"><span class="oro">${esc(M.COMPANEROS[s.compa.clase].hab)}:</span> ${esc(M.COMPANEROS[s.compa.clase].habTxt)}</p>
@@ -601,8 +606,7 @@
       <h3>Nivel ${s.nivel}</h3>
       <p class="cifra">Tus atributos crecen solos. Elige en qué gastar tu punto${s.puntosPendientes > 1 ? ` [te quedan ${s.puntosPendientes}]` : ""}.</p>
       ${s.nivel === 3 ? `<p class="aviso">Desbloqueas tu definitiva: ${esc(M.INFO_CLASE[s.clase].def)}.</p>` : ""}
-      ${s.nivel === 4 ? `<p class="aviso">Nueva pasiva: ${esc(M.INFO_CLASE[s.clase].pas2)}</p>` : ""}
-      ${ops.map((o) => boton("punto", esc(o.txt), o.ok ? "" : "todavía no", "", !o.ok, o.id)).join("")}
+      ${ops.map((o) => boton("punto", esc(o.txt), o.id === "attr" ? "" : o.rango >= o.max ? "completa" : o.ok ? `rango ${o.rango} de ${o.max}` : `desde el nivel ${o.nivel}`, "", !o.ok, o.id)).join("")}
     </div></div>`;
   }
 

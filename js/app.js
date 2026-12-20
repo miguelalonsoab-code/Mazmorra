@@ -29,7 +29,7 @@
   let difElegida = 1;
 
   /* ------------------------------------------------------------ COOPERATIVO ONLINE [estado de la sesion] */
-  const VERSION_RED = "0.8";
+  const VERSION_RED = "0.9";
   let red = null;               // transporte [MD_RED]
   let uid = null;
   let sala = null;              // { codigo, rol: anfitrion | invitado, ... }
@@ -364,6 +364,8 @@
     objetivo(v) { if (pantalla === "juego_inv") objetivoInv = +v; else objetivo = +v; },
     atacar() { jugar("atacar"); return true; },
     habilidad() { jugar("habilidad"); return true; },
+    hab2() { jugar("hab2"); return true; },
+    hab3() { jugar("hab3"); return true; },
     definitiva() { jugar("definitiva"); return true; },
     esquivar() { jugar("esquivar"); return true; },
     usar(v) { jugar(v); return true; },
