@@ -1,6 +1,6 @@
 /* Service worker: guarda el juego en el celular para que funcione sin internet.
  * Al publicar una version nueva, cambia CACHE para que los celulares la descarguen. */
-const CACHE = "mazmorra-web-0.7.1";
+const CACHE = "mazmorra-web-0.8";
 const ARCHIVOS = [
   "./",
   "index.html",

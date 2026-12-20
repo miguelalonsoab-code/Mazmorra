@@ -519,3 +519,110 @@ button:focus-visible, .enemigo:focus-visible {
 .compa-panel .medidor-compa.en .medidor { height: 6px; }
 .aviso-flotante.t-red { border-color: var(--granate); background: #34232a; }
 .aviso-flotante.t-vuelve { border-color: #9fc3e6; background: #1f2a36; }
+
+/* ---------------------------------------------------------------- 0.8: estados acumulables, golpes y ambiente */
+#app { position: relative; z-index: 1; }
+
+/* Cada piso tiene su luz; el Abismo suma una niebla morada desde abajo */
+body[data-zona] {
+  background:
+    radial-gradient(110% 55% at 50% -12%, var(--luz-zona) 0%, transparent 62%),
+    radial-gradient(90% 50% at 110% 110%, var(--sombra-zona) 0%, transparent 55%),
+    var(--basalto);
+  background-attachment: fixed;
+}
+body[data-zona="1"] { --luz-zona: rgba(226, 164, 59, 0.2); --sombra-zona: #241f22; }
+body[data-zona="2"] { --luz-zona: rgba(110, 180, 170, 0.18); --sombra-zona: #1b2428; }
+body[data-zona="3"] { --luz-zona: rgba(196, 84, 54, 0.22); --sombra-zona: #2a1d1b; }
+body[data-zona="4"] { --luz-zona: rgba(140, 110, 196, 0.2); --sombra-zona: #211d2b; }
+body[data-zona="5"] { --luz-zona: rgba(240, 104, 48, 0.32); --sombra-zona: #2e1913; }
+body[data-abismo="1"]::after {
+  content: "";
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 45vh;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(110, 70, 160, 0.2), transparent);
+  z-index: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-zona]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(70% 35% at 50% -6%, var(--luz-zona), transparent 70%);
+    animation: antorcha 5s ease-in-out infinite alternate;
+    z-index: 0;
+  }
+  @keyframes antorcha { 0% { opacity: 0.35; } 40% { opacity: 0.75; } 55% { opacity: 0.5; } 100% { opacity: 0.85; } }
+}
+
+/* Color propio por familia de enemigo; el brillo toma el color del sprite */
+.sprite { text-shadow: 0 0 6px color-mix(in srgb, currentColor 45%, transparent), 0 0 18px color-mix(in srgb, currentColor 18%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes brasa {
+    0%, 100% { text-shadow: 0 0 6px color-mix(in srgb, currentColor 45%, transparent), 0 0 18px color-mix(in srgb, currentColor 18%, transparent); }
+    50% { text-shadow: 0 0 9px color-mix(in srgb, currentColor 65%, transparent), 0 0 26px color-mix(in srgb, currentColor 30%, transparent); }
+  }
+}
+.en-goblin .sprite { color: #c0c86e; }
+.en-slime .sprite { color: #8fd16f; }
+.en-hueso .sprite { color: #e8dfc8; }
+.en-nigro .sprite { color: #bb98e2; }
+.en-orco .sprite { color: #e48c5c; }
+.en-ladron .sprite { color: #e8b84f; }
+.en-caballero .sprite { color: #a9bed2; }
+.en-mimic .sprite { color: #dcaa5c; }
+.en-guardian .sprite { color: #7fc4b8; }
+.en-dragon .sprite { color: #ff8a4c; }
+
+/* Chips de estado: horda arriba de la cronica, sangrado en cada enemigo */
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip {
+  font-size: 0.72rem;
+  line-height: 1.35;
+  padding: 2px 6px;
+  border: 1px solid var(--veta);
+  border-radius: 3px;
+  color: var(--hueso-tenue);
+  background: #1f252c;
+}
+.chip b { font-weight: 600; }
+.ch-veneno { color: #a9d68f; border-color: #5f8f4a; background: #1f2b1d; }
+.ch-fuego { color: #f3b27a; border-color: #b0662f; background: #33241a; }
+.ch-sangrado { color: #f1a0a0; border-color: #9a3a3e; background: #33201f; }
+.ch-hielo { color: #a9d9ee; border-color: #4f8aa3; background: #18282f; }
+.ch-aturdido { color: #e9d48a; border-color: #8f7a35; background: #2c2818; }
+.ch-silencio { color: #c6b2e6; border-color: #6d5a93; background: #241f2f; }
+.horda-estados { margin-top: calc(-1 * var(--s2)); }
+
+/* La barra deja un rastro claro que se vacia despues del golpe */
+.medidor > span { z-index: 1; }
+.medidor > .rastro {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #e9d3a6;
+  transition: width 600ms ease 320ms;
+}
+
+/* Un numero por golpe, de colores segun el origen; si hay varios, se reparten a lo ancho */
+.flota { right: calc(var(--s4) + var(--orden, 0) * 46px); }
+.flota.fx-golpe { color: #fff3dc; }
+.flota.fx-crit { color: var(--brasa); font-size: 1.55rem; }
+.flota.fx-compa { color: #9fc3e6; }
+.flota.fx-veneno { color: #a9d68f; font-size: 1rem; }
+.flota.fx-fuego { color: #ffb36b; font-size: 1rem; }
+.flota.fx-sangrado { color: #ff8585; font-size: 1rem; }
+.flota.fx-estado { color: var(--hueso-tenue); font-size: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .flota { animation-delay: calc(var(--orden, 0) * 140ms); animation-fill-mode: both; }
+  .enemigo.golpeado { animation: tiembla 300ms ease; }
+  .enemigo.golpeado .sprite { animation: destello 320ms ease; }
+  .enemigo.caido.golpeado { animation: tiembla 300ms ease, apaga 1.3s ease forwards; }
+  @keyframes tiembla { 0%, 100% { transform: none; } 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+  @keyframes destello { 0%, 45% { color: #ff6b6b; } }
+  @keyframes apaga { 0%, 60% { opacity: 1; } 100% { opacity: 0.35; } }
+  .sprite .cae { display: inline-block; animation: cae 900ms ease-in forwards; animation-delay: calc(var(--k) * 40ms); }
+  @keyframes cae { to { transform: translateY(38px) rotate(40deg); opacity: 0; } }
+}

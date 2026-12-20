@@ -16,12 +16,14 @@
   const D = window.MD_DATOS;
   const T = D.tablas;
   const cfg = (n) => T["cfg_" + n];
+  /* Tipo del golpe que se anota para la pantalla [veneno, fuego, sangrado]; null = segun el origen */
+  let fxTipo = null;
   const azar = (n) => Math.floor(Math.random() * n);
   const pct = (p) => azar(100) < p;
   const div = (a, b) => Math.trunc(a / b);
   const elegir = (lista) => lista[azar(lista.length)];
 
-  const VERSION_ESTADO = 6;
+  const VERSION_ESTADO = 7;
   const CLASES = ["Guerrero", "Mago", "Picaro", "Paladin", "Berserker"];
 
   const INFO_CLASE = {
@@ -34,14 +36,14 @@
     },
     Mago: {
       rol: "Fragil, pero quema hordas enteras.",
-      hab: "Meteoros", habTxt: "Dano a toda la horda y la quema 3 turnos.",
-      def: "Congelar", defTxt: "Dano a toda la horda y pierde 2 turnos.",
+      hab: "Meteoros", habTxt: "Dano a toda la horda y le suma fuego, que se acumula.",
+      def: "Congelar", defTxt: "Dano a toda la horda, pierde 2 turnos y queda hecha hielo.",
       pas1: "Mente Arcana: +10 de energia cada turno.",
       pas2: "Escudo de Mana: tu energia absorbe el 25% del dano.",
     },
     Picaro: {
       rol: "Criticos, veneno y oro.",
-      hab: "Danza de Dagas", habTxt: "Dano a toda la horda, la envenena y robas oro.",
+      hab: "Danza de Dagas", habTxt: "Dano a toda la horda, veneno que se acumula y robas oro.",
       def: "Asesinato", defTxt: "Mata al objetivo si tiene menos del 30% de vida; si no, dano x2.",
       pas1: "Golpe Furtivo: tu primer golpe de cada horda es critico.",
       pas2: "Evasion Instintiva: 15% de evitar un ataque por completo.",
@@ -183,9 +185,9 @@
     const v = r.val;
     const n = r.niv ? ` ${["", "I", "II", "III", "IV", "V"][r.niv]}` : "";
     const txt = {
-      SANG: `sangrado ${v} por turno, 3 turnos`, VIDA: `robas ${v}% del dano como vida`, VAMP: `robas ${v}% del dano como vida`,
+      SANG: `sangrado ${v} por acumulacion, se acumula al golpear seguido`, VIDA: `robas ${v}% del dano como vida`, VAMP: `robas ${v}% del dano como vida`,
       ROMPE: `+${v}% de dano contra elites y anula Blindado`, IGNEO: `${v}% de quemar a la horda`,
-      ESCAR: `${v}% de aturdir a la horda`, ARCANO: `+${v} de energia por golpe`, LETAL: `+${v}% de critico`,
+      ESCAR: `${v}% de escarchar a la horda`, ARCANO: `+${v} de energia por golpe`, LETAL: `+${v}% de critico`,
       CODICIA: `+${v}% de oro`, CONSAG: `te cura ${v} HP por golpe`, TRUENO: `${v}% de aturdir a la horda`,
       EJECUT: `+${v}% de dano a enemigos con menos del 30% de vida`, DESARMA: `${v}% de que el objetivo no ataque su proximo turno`,
       MUDEZ: `${v}% de que la horda no use habilidades`, PRISA: `${v}% de recargar 1 turno tu definitiva`,
@@ -446,8 +448,8 @@
         if (compaDefLista(s)) {
           compaGastaDef(s);
           const d = compaArea(s, 130, log);
-          if (c.veneno < 2) c.veneno = 2;
-          log.push({ t: "compa", m: `${nom} alza su baculo: Lluvia de Meteoros, ${d} a toda la horda, que arde 2 turnos.` });
+          quemarHorda(s, 1, cfg("dur_quemado"), log);
+          log.push({ t: "compa", m: `${nom} alza su baculo: Lluvia de Meteoros, ${d} a toda la horda, que arde x${c.queAcum}.` });
         } else if (k.escudo <= 0 && k.en >= costoHab && s.vida < div(s.vidaMax * 60, 100)) {
           k.en -= costoHab;
           k.escudo = 20 + k.int * 3 + s.piso * 4;
@@ -535,6 +537,7 @@
     const k = s.compa;
     if (!c || !c.esperaCompa) return { log: [{ t: "info", m: "No es el turno de tu companero." }], sinTurno: true };
     const log = [];
+    s.fx = [];
     const nom = k.nom;
     const enemigo = () => {
       const e = c.enemigos[+valor];
@@ -577,8 +580,8 @@
         log.push({ t: "compa", m: `${nom} gira con su espada: Torbellino de Acero, ${d} a toda la horda.` });
       } else if (k.clase === "Mago") {
         const d = compaArea(s, 130, log);
-        if (c.veneno < 2) c.veneno = 2;
-        log.push({ t: "compa", m: `${nom} alza su baculo: Lluvia de Meteoros, ${d} a toda la horda, que arde 2 turnos.` });
+        quemarHorda(s, 1, cfg("dur_quemado"), log);
+        log.push({ t: "compa", m: `${nom} alza su baculo: Lluvia de Meteoros, ${d} a toda la horda, que arde x${c.queAcum}.` });
       } else if (k.clase === "Picaro") {
         const e = enemigo();
         log.push({ t: "compa", m: `${nom} desaparece entre las sombras: Asesinato.` });
@@ -737,7 +740,14 @@
       s.inv = s.inv.map((x) => { if (x && x.cod === "C_RUNA") { s.piedras += 1; return null; } return x; });
       if (s.compa && !s.compa.arma) equipoCompaLegado(s);
     }
-    s.version = 6;
+    if (s.version < 7 && s.combate) {
+      const c = s.combate;
+      c.venAcum = c.veneno > 0 ? 1 : 0;
+      c.quemado = 0; c.queAcum = 0; c.hielo = 0; c.hieloF = 0; c.hieloRoto = 0;
+      c.venPjAcum = c.venenoPj > 0 ? 1 : 0;
+      c.enemigos.forEach((e) => { e.sang = e.sang > 0 ? 1 : 0; e.sangF = 0; });
+    }
+    s.version = 7;
     recalcular(s);
     descubrirEquipo(s);
     return s;
@@ -949,7 +959,7 @@
     else e = { tipo: p.esp2_tipo, nombre: p.esp2_nom, hp: p.esp2_hp, atk: p.esp2_atk, spr: p.esp2_spr };
     e.max = div(e.hp * m, 100);
     e.atk = div(e.atk * m, 100);
-    Object.assign(e, { estados: { apunta: 0, guardia: 0 }, dividido: false, revivido: false, turnos: 0, botin: 0, desarme: 0, sang: 0, afijo: null });
+    Object.assign(e, { estados: { apunta: 0, guardia: 0 }, dividido: false, revivido: false, turnos: 0, botin: 0, desarme: 0, sang: 0, sangF: 0, afijo: null });
     // Elites: desde el piso 2, nunca el dragon
     const eliteAbismo = s.piso > 5 ? div(s.piso - 1, 5) * cfg("elite_abismo") : 0;
     if (permitirElite && s.piso >= 2 && pd(s) < 5 && pct(cfg("prob_elite") + multDif(s).elite + eliteAbismo)) {
@@ -971,7 +981,7 @@
     const solo = (tipo, nombre, spr, pv, pa) => {
       const hp = div(div(p.hp_base * m, 100) * pv, 100);
       return { tipo, nombre, hp, max: hp, atk: div(div(p.atk_base * m, 100) * pa, 100), spr,
-        estados: { apunta: 0, guardia: 0 }, turnos: 0, desarme: 0, sang: 0, afijo: null };
+        estados: { apunta: 0, guardia: 0 }, turnos: 0, desarme: 0, sang: 0, sangF: 0, afijo: null };
     };
     if (extra === "mimic") {
       enemigos.push(solo("X", "Mimic", "M", cfg("mimic_vida"), cfg("mimic_atk")));
@@ -983,7 +993,7 @@
       const m = multDif(s).enemigo;
       const hp = div(p.hp_base * m, 100);
       enemigos.push({ tipo: "D", nombre: s.piso > 5 ? "Dragon del Abismo" : "Ashkar, el Dragon", hp, max: hp, atk: div(p.atk_base * m, 100), spr: "D",
-        estados: {}, turnos: 0, desarme: 0, sang: 0, afijo: null });
+        estados: {}, turnos: 0, desarme: 0, sang: 0, sangF: 0, afijo: null });
       log.push({ t: "jefe", m: s.piso > 5 ? "Otro carcelero despierta bajo la grieta. Es mas viejo que Ashkar." : "Ashkar abre los ojos. La grieta entera tiembla bajo sus garras." });
     } else {
       const cant = azar(3) + 1;
@@ -1009,7 +1019,8 @@
     if (elites) log.push({ t: "info", m: `Cuidado: ${elites === 1 ? "hay una elite" : `hay ${elites} elites`} en la horda.` });
     s.combate = {
       enemigos, cant: enemigos.length, elites, turno: 0,
-      furia: 0, sed: 0, defCd: 0, veneno: 0, aturdido: 0, inmuneAturdir: 0,
+      furia: 0, sed: 0, defCd: 0, veneno: 0, venAcum: 0, quemado: 0, queAcum: 0, aturdido: 0, inmuneAturdir: 0,
+      hielo: 0, hieloF: 0, hieloRoto: 0, venPjAcum: 0,
       venenoPj: 0, pjAturdido: 0, aturdirCd: 0, golpeFurtivo: 1, egida: 1, bastion: 1,
       gritoCont: 0, gritoTurnos: 0, turnoJefe: 0, cargando: 0, furiaDragon: 0,
       hordaSil: 0, sangVal: 0, pjInmune: 0, espejo: 0, golpesBasicos: 0,
@@ -1055,6 +1066,7 @@
     c.golpeFurtivo = 0;
     if (pct(prob)) {
       c.fueCrit = 1;
+      s.fxCrit = 1;
       const x = tieneRuna(s, "LEG_Picaro") ? 3 : 2;
       log.push({ t: "crit", m: x === 3 ? "Critico de Sombra Eterna: dano x3." : "Golpe critico." });
       return d * x;
@@ -1069,6 +1081,7 @@
     if (e.estados && e.estados.guardia && origen !== "estado") d = div(d, 2);
     if (k && k.marcaT > 0 && s.combate && s.combate.enemigos[k.marca] === e && origen !== "estado") d = div(d * (100 + cfg("coop_marca")), 100);
     if (origen !== "estado" && origen !== "compa" && valorDe(s, "EJECUT") && div(e.hp * 100, e.max) < 30) d = div(d * (100 + valorDe(s, "EJECUT")), 100);
+    if (origen !== "estado" && origen !== "compa" && s.combate && s.combate.hieloRoto === 1) d = div(d * (100 + cfg("hielo_bono")), 100);
     if (e.afijo) {
       const rompe = origen === "compa" ? 0 : valorDe(s, "ROMPE");
       if (rompe) d = div(d * (100 + rompe), 100);
@@ -1081,6 +1094,10 @@
       const reb = Math.max(1, div(d * cfg("espinoso_rebote"), 100));
       s.vida -= reb;
       log.push({ t: "malo", m: `Las espinas de ${e.nombre} te devuelven ${reb} de dano.` });
+    }
+    if (s.fx && d > 0) {
+      const t = fxTipo || (origen === "compa" ? "compa" : origen === "estado" ? "estado" : s.fxCrit ? "crit" : "golpe");
+      s.fx.push({ i: s.combate ? s.combate.enemigos.indexOf(e) : -1, d, t });
     }
     if (e.hp === 0) alMorir(s, e, log);
     return d;
@@ -1100,7 +1117,7 @@
       if (vivos(s).length < 3) {
         const mitad = Math.max(1, div(e.max, 2));
         c.enemigos.push({ tipo: "L", nombre: "Slime pequeno", hp: mitad, max: mitad, atk: Math.max(1, div(e.atk, 2)), spr: "LS",
-          estados: { apunta: 0, guardia: 0 }, dividido: true, turnos: 0, desarme: 0, sang: 0, afijo: null });
+          estados: { apunta: 0, guardia: 0 }, dividido: true, turnos: 0, desarme: 0, sang: 0, sangF: 0, afijo: null });
         log.push({ t: "enemigo", m: "El Slime se parte en dos." });
       }
     }
@@ -1121,6 +1138,44 @@
   }
   function ganarEnergia(s, n) { s.energia = Math.min(s.energiaMax, s.energia + n); }
 
+  /* Estados acumulables: si en la horda hay un jefe, los topes quedan a la mitad */
+  const hayJefe = (s) => vivos(s).some(esJefe);
+  const topeHorda = (s, nombre) => (hayJefe(s) ? div(cfg("tope_" + nombre) + 1, 2) : cfg("tope_" + nombre));
+  const topeSangrado = (e) => (esJefe(e) ? div(cfg("tope_sangrado") + 1, 2) : cfg("tope_sangrado"));
+  function envenenarHorda(s, n, log, texto) {
+    const c = s.combate;
+    c.venAcum = Math.min(topeHorda(s, "veneno"), c.venAcum + n);
+    c.veneno = cfg("dur_veneno");
+    if (texto) log.push({ t: "bien", m: texto.replace("{n}", c.venAcum).replace("{d}", c.venAcum * cfg("dano_veneno")) });
+  }
+  function quemarHorda(s, n, turnos, log, texto) {
+    const c = s.combate;
+    c.queAcum = Math.min(topeHorda(s, "quemado"), c.queAcum + n);
+    c.quemado = Math.max(c.quemado, turnos);
+    if (texto) log.push({ t: "bien", m: texto.replace("{n}", c.queAcum).replace("{d}", c.queAcum * cfg("dano_quemado")) });
+  }
+  function sangrar(s, e, valor, n) {
+    const c = s.combate;
+    if (e.hp <= 0) return;
+    e.sang = Math.min(topeSangrado(e), (e.sang || 0) + n);
+    e.sangF = 1;
+    c.sangVal = Math.max(c.sangVal, valor);
+  }
+  /* Hecho hielo: la horda pierde un turno y tu proximo golpe hace mas dano */
+  function hechaHielo(s, log) {
+    const c = s.combate;
+    c.hielo = 0; c.hieloF = 0; c.hieloRoto = 2;
+    log.push({ t: "bien", m: `La horda queda hecha hielo: tu proximo golpe hace +${cfg("hielo_bono")}%.` });
+  }
+  function escarchar(s, n, log) {
+    const c = s.combate;
+    if (pd(s) === 5) { log.push({ t: "info", m: "El calor de Ashkar derrite la escarcha." }); return; }
+    c.hielo = Math.min(topeHorda(s, "hielo"), c.hielo + n);
+    c.hieloF = 1;
+    if (c.hielo >= cfg("tope_hielo")) { hechaHielo(s, log); aturdirHorda(s, 1, true, log); }
+    else log.push({ t: "bien", m: `Escarcha x${c.hielo}: la horda pega ${c.hielo * cfg("hielo_red")}% menos.` });
+  }
+
   function aturdirHorda(s, turnos, forzar, log) {
     const c = s.combate;
     if (pd(s) === 5 && c.furiaDragon) { log.push({ t: "info", m: "El dragon enfurecido no se deja aturdir." }); return; }
@@ -1140,10 +1195,10 @@
     runas(s).forEach((r) => {
       const v = r.val;
       switch (r.cod) {
-        case "SANG": if (e.hp > 0) { e.sang = 3; c.sangVal = Math.max(c.sangVal, v); log.push({ t: "bien", m: `${e.nombre} sangra ${v} por turno.` }); } break;
+        case "SANG": if (e.hp > 0) { sangrar(s, e, v, 1); log.push({ t: "bien", m: `${e.nombre} sangra x${e.sang}: ${c.sangVal * e.sang} por turno.` }); } break;
         case "VIDA": case "VAMP": curar(s, Math.max(1, div(d * Math.min(v, cfg("robo_max") - (c.sed > 0 ? cfg("sed") : 0)), 100)), log, "Robo de vida"); break;
-        case "IGNEO": if (pct(v)) { c.veneno = Math.max(c.veneno, 2); log.push({ t: "bien", m: "Igneo: la horda arde 2 turnos." }); } break;
-        case "ESCAR": if (pct(Math.min(v + s.itm.eco, cfg("tope_aturdir")))) { log.push({ t: "bien", m: "Escarcha: el hielo se extiende." }); aturdirHorda(s, 1, false, log); } break;
+        case "IGNEO": if (pct(v)) quemarHorda(s, 1, cfg("dur_quemado"), log, "Igneo: la horda arde x{n}, {d} por turno."); break;
+        case "ESCAR": if (pct(Math.min(v + s.itm.eco, cfg("tope_aturdir")))) escarchar(s, 1, log); break;
         case "TRUENO": if (pct(Math.min(v + s.itm.eco, cfg("tope_aturdir")))) { log.push({ t: "bien", m: "Atronador: el golpe retumba como un derrumbe." }); aturdirHorda(s, 1, false, log); } break;
         case "ARCANO": ganarEnergia(s, v); log.push({ t: "bien", m: `Arcano: recuperas ${v} de energia.` }); break;
         case "CONSAG": curar(s, v, log, "Consagrado"); break;
@@ -1162,7 +1217,7 @@
         }
         case "MUDEZ": {
           let p = v;
-          if (s.clase === "Mago" && c.veneno > 0) p *= 2;
+          if (s.clase === "Mago" && c.queAcum > 0) p *= 2;
           if (s.clase === "Paladin" && opciones.martillo) p *= 2;
           if (pct(p)) { c.hordaSil = Math.max(c.hordaSil, 1); log.push({ t: "bien", m: "Mudez: la horda no podra usar habilidades su proximo turno." }); }
           break;
@@ -1192,8 +1247,7 @@
   }
   function sangrarHorda(s, valor, log, texto) {
     const c = s.combate;
-    vivos(s).forEach((e) => { e.sang = 3; });
-    c.sangVal = Math.max(c.sangVal, valor);
+    vivos(s).forEach((e) => sangrar(s, e, valor, 1));
     log.push({ t: "combo", m: texto.replace("{v}", c.sangVal) });
   }
 
@@ -1217,6 +1271,8 @@
   function accionJugador(s, accion, idx) {
     const c = s.combate;
     const log = [];
+    s.fx = [];
+    s.fxCrit = 0;
     if (c.esperaCompa) return { log: [{ t: "info", m: `Espera: es el turno de ${s.compa.nom}.` }], sinTurno: true };
     if (c.pjAturdido && accion !== "pasar") {
       c.pjAturdido = 0;
@@ -1268,7 +1324,7 @@
     } else if (accion === "antidoto") {
       if (s.antidotos <= 0) return { log: [{ t: "info", m: "No tienes antidotos." }], sinTurno: true };
       s.antidotos -= 1;
-      c.venenoPj = 0;
+      c.venenoPj = 0; c.venPjAcum = 0;
       log.push({ t: "bien", m: "Bebes el Antidoto: el veneno desaparece." });
     } else if (accion.startsWith("activo:")) {
       const r = usarActivo(s, +accion.split(":")[1], objetivo(), log);
@@ -1333,22 +1389,22 @@
       danarTodos(s, d, log);
       log.unshift({ t: "yo", m: `Torbellino: golpeas a toda la horda por ${d}.` });
       aturdirHorda(s, 1, false, log);
-      if (c.furia > 0 || s.fragmento) sangrarHorda(s, cfg("combo_sangrado"), log, "Combo: el Torbellino desgarra a la horda, que sangra {v} por turno.");
+      if (c.furia > 0 || s.fragmento) sangrarHorda(s, cfg("combo_sangrado"), log, "Combo: el Torbellino desgarra a la horda, que sangra {v} por acumulacion.");
     } else if (k === "Mago") {
       let d = modHab(s, furia(s, s.ataque + 8));
       if (c.aturdido > 0) { d = div(d * (100 + cfg("combo_meteoros")), 100); log.push({ t: "combo", m: "Combo: los meteoros caen sobre una horda indefensa." }); }
       danarTodos(s, d, log);
-      c.veneno = s.fragmento ? 4 : 3;
-      log.unshift({ t: "yo", m: `Lluvia de Meteoros: ${d} de dano a toda la horda, que arde ${c.veneno} turnos.` });
+      quemarHorda(s, s.fragmento ? 3 : 2, cfg("dur_quemado") + (s.fragmento ? 1 : 0), log);
+      log.unshift({ t: "yo", m: `Lluvia de Meteoros: ${d} de dano a toda la horda, que arde x${c.queAcum}: ${c.queAcum * cfg("dano_quemado")} por turno.` });
       if (tieneRuna(s, "LEG_Mago")) { danarTodos(s, d, log); log.push({ t: "crit", m: "Cataclismo: una segunda lluvia de meteoros cae sobre la horda." }); }
     } else if (k === "Picaro") {
       const d = modHab(s, furia(s, s.ataque - 2));
       const robo = 15 * vivos(s).length;
       danarTodos(s, d, log);
-      c.veneno = 3;
+      envenenarHorda(s, 2, log);
       s.oro += robo;
-      log.unshift({ t: "yo", m: `Danza de Dagas: ${d} a toda la horda, la envenenas y robas ${robo} de oro.` });
-      if (s.fragmento) sangrarHorda(s, 4 + s.piso, log, "Fragmento: tus dagas abren heridas, la horda sangra {v} por turno.");
+      log.unshift({ t: "yo", m: `Danza de Dagas: ${d} a toda la horda, veneno x${c.venAcum} [${c.venAcum * cfg("dano_veneno")} por turno] y robas ${robo} de oro.` });
+      if (s.fragmento) sangrarHorda(s, 4 + s.piso, log, "Fragmento: tus dagas abren heridas, la horda sangra {v} por acumulacion.");
     }
   }
 
@@ -1366,6 +1422,7 @@
       danarTodos(s, d, log);
       log.unshift({ t: "yo", m: `Congelar: ${d} de dano a toda la horda.` });
       aturdirHorda(s, s.corona ? 3 : 2, true, log);
+      if (pd(s) !== 5 && !hayJefe(s)) hechaHielo(s, log);
     } else if (k === "Paladin") {
       const d = modDef(s, furia(s, s.ataque));
       danarTodos(s, d, log);
@@ -1382,7 +1439,7 @@
       log.unshift({ t: "yo", m: `Sed de Sangre: golpeas a toda la horda por ${d}. Te curas el 40% de tu dano durante 3 turnos.` });
     } else if (k === "Picaro") {
       let umbral = pd(s) === 5 || e.tipo === "J" || e.tipo === "W" ? 15 : 30;
-      if (c.veneno > 0) { umbral += cfg("combo_asesinato"); log.push({ t: "combo", m: "Combo: el veneno debilita a tu presa." }); }
+      if (c.venAcum > 0) { umbral += cfg("combo_asesinato"); log.push({ t: "combo", m: "Combo: el veneno debilita a tu presa." }); }
       if (s.corona) umbral += 15;
       if (div(e.hp * 100, e.max) < umbral) {
         e.hp = 0;
@@ -1414,7 +1471,7 @@
         log.unshift({ t: "yo", m: `Lanzas el Barril de Polvora: ${d} de dano a toda la horda.` });
         break;
       }
-      case "A_PURGA": c.venenoPj = 0; ganarEnergia(s, 30); log.push({ t: "yo", m: "Frasco de Purificacion: el veneno desaparece y recuperas 30 de energia." }); break;
+      case "A_PURGA": c.venenoPj = 0; c.venPjAcum = 0; ganarEnergia(s, 30); log.push({ t: "yo", m: "Frasco de Purificacion: el veneno desaparece y recuperas 30 de energia." }); break;
       case "A_SILENCIO": case "A_CAMPANARIO": {
         const t = o.cod === "A_SILENCIO" ? (jefeVivo ? 1 : cfg("sil_turnos")) : (jefeVivo ? 2 : 3);
         c.hordaSil = Math.max(c.hordaSil, t);
@@ -1482,16 +1539,39 @@
         log.push({ t: "jefe", m: `Ashkar ruge enfurecido: su ataque sube a ${d.atk} y ya no puede ser aturdido.` });
       }
     }
-    // Sangrado de cada enemigo
-    let hubo = false;
-    vivos(s).forEach((e) => { if (e.sang > 0) { danar(s, e, c.sangVal, log, "estado"); e.sang -= 1; hubo = true; } });
-    if (hubo) log.push({ t: "bien", m: `Sangrado: ${c.sangVal} de dano a quien sangra.` });
-    // Veneno o fuego sobre la horda
-    if (c.veneno > 0 && vivos(s).length) {
+    // Sangrado de cada enemigo: si no lo golpeaste este turno, pierde una acumulacion
+    let hubo = 0;
+    fxTipo = "sangrado";
+    vivos(s).forEach((e) => {
+      if (e.sang > 0) {
+        hubo += danar(s, e, c.sangVal * e.sang, log, "estado");
+        if (e.sangF) e.sangF = 0; else e.sang -= 1;
+      }
+    });
+    fxTipo = null;
+    if (hubo) log.push({ t: "bien", m: `Sangrado: la horda pierde ${hubo} HP en total.` });
+    // Veneno y quemado sobre la horda, cada uno con sus acumulaciones
+    if (c.veneno > 0 && c.venAcum > 0 && vivos(s).length) {
+      const d = cfg("dano_veneno") * c.venAcum;
+      fxTipo = "veneno";
+      vivos(s).forEach((e) => danar(s, e, d, log, "estado"));
+      fxTipo = null;
+      log.push({ t: "bien", m: `Veneno x${c.venAcum}: ${d} de dano a cada enemigo.` });
       c.veneno -= 1;
-      vivos(s).forEach((e) => danar(s, e, cfg("dano_veneno"), log, "estado"));
-      log.push({ t: "bien", m: `Veneno y fuego: ${cfg("dano_veneno")} de dano a cada enemigo.` });
+      if (c.veneno === 0) c.venAcum = 0;
     }
+    if (c.quemado > 0 && c.queAcum > 0 && vivos(s).length) {
+      const d = cfg("dano_quemado") * c.queAcum;
+      fxTipo = "fuego";
+      vivos(s).forEach((e) => danar(s, e, d, log, "estado"));
+      fxTipo = null;
+      log.push({ t: "bien", m: `Fuego x${c.queAcum}: ${d} de dano a cada enemigo.` });
+      c.quemado -= 1;
+      if (c.quemado === 0) c.queAcum = 0;
+    }
+    // La escarcha baja si no la renuevas; el hielo roto dura tu siguiente accion
+    if (c.hieloF) c.hieloF = 0; else if (c.hielo > 0) c.hielo -= 1;
+    if (c.hieloRoto > 0) c.hieloRoto -= 1;
     if (!vivos(s).length) return victoria(s, log);
     if (c.runaTurnos > 0) {
       if (c.runa === "REGEN") {
@@ -1534,9 +1614,12 @@
     if (s.itm.regen && s.vida < s.vidaMax) curar(s, s.itm.regen, log, "Corazon Latente");
     if (armadura(s, "pechera", "REGEN") && s.vida < s.vidaMax) curar(s, armadura(s, "pechera", "REGEN"), log, "Regeneracion");
     if (c.venenoPj > 0) {
+      const n = Math.max(1, c.venPjAcum || 0);
+      const d = cfg("veneno_jugador") * n;
       c.venenoPj -= 1;
-      s.vida -= cfg("veneno_jugador");
-      log.push({ t: "malo", m: `El veneno te quita ${cfg("veneno_jugador")} HP.`, pj: cfg("veneno_jugador") });
+      if (c.venenoPj === 0) c.venPjAcum = 0;
+      s.vida -= d;
+      log.push({ t: "malo", m: `El veneno x${n} te quita ${d} HP.`, pj: d });
     }
   }
 
@@ -1635,6 +1718,11 @@
       if (fase === cfg("grito_ciclo") - 1) log.push({ t: "enemigo", m: "Los Orcos se golpean el pecho: el proximo turno gritaran." });
       if (fase === 0) { c.gritoTurnos = cfg("grito_turnos"); log.push({ t: "enemigo", m: "GRITO DE GUERRA ORCO: pegan 30% mas fuerte 2 turnos." }); }
     }
+    // Escarcha: cada acumulacion resta dano a toda la horda
+    if (c.hielo > 0) {
+      const f = 100 - c.hielo * cfg("hielo_red");
+      fis = div(fis * f, 100); arq = div(arq * f, 100); cFis = div(cFis * f, 100); cArq = div(cArq * f, 100);
+    }
     let dano = 0;
     if (fis > 0) dano = Math.max(2, fis - s.defensa);
     dano += arq + bomba;
@@ -1661,7 +1749,13 @@
         const cura = curaCham;
         vivos(s).forEach((e) => { e.hp = Math.min(e.max, e.hp + cura); });
         log.push({ t: "enemigo", m: `El Chaman cura ${cura} HP a cada enemigo.` });
-        if (c.veneno > 0 && pct(cfg("prob_limpiar"))) { c.veneno = 0; log.push({ t: "enemigo", m: "El Chaman purifica a la horda: el veneno desaparece." }); }
+        if ((c.venAcum > 0 || c.queAcum > 0) && pct(cfg("prob_limpiar"))) {
+          const q = cfg("chaman_limpia");
+          c.venAcum = Math.max(0, c.venAcum - q); c.queAcum = Math.max(0, c.queAcum - q);
+          if (!c.venAcum) c.veneno = 0;
+          if (!c.queAcum) c.quemado = 0;
+          log.push({ t: "enemigo", m: `El Chaman purifica a la horda: quita ${q} acumulaciones de veneno y de fuego.` });
+        }
       }
       c.enemigos.filter((e) => e.hp > 0 && e.tipo === "N").forEach(() => {
         const muerto = c.enemigos.find((e) => e.hp <= 0 && !e.revivido && e.tipo !== "N" && e.tipo !== "R");
@@ -1684,9 +1778,13 @@
         }
       }
       const inmuneVeneno = armadura(s, "botas", "INMUNE") || s.itm.claro;
-      if (p.hab_piso === "V" && nBase && c.venenoPj <= 0 && pct(cfg("prob_envenenar"))) {
+      if (p.hab_piso === "V" && nBase && pct(cfg("prob_envenenar"))) {
         if (inmuneVeneno) log.push({ t: "info", m: `Un ${p.tipo_en} intenta envenenarte, pero estas protegido.` });
-        else { c.venenoPj = 3; log.push({ t: "malo", m: `Un ${p.tipo_en} te envenena: pierdes ${cfg("veneno_jugador")} HP por turno durante 3 turnos.` }); }
+        else {
+          c.venPjAcum = Math.min(cfg("tope_veneno_pj"), (c.venPjAcum || 0) + 1);
+          c.venenoPj = 3;
+          log.push({ t: "malo", m: `Un ${p.tipo_en} te envenena [x${c.venPjAcum}]: pierdes ${c.venPjAcum * cfg("veneno_jugador")} HP por turno durante 3 turnos.` });
+        }
       }
       if (p.hab_piso === "T" && nBase) {
         if (c.aturdirCd > 0) c.aturdirCd -= 1;
@@ -2252,6 +2350,7 @@
     opcionesPunto, elegirPunto, resolverCofre, comprar, avanzarPiso,
     objeto, recetas, componentesTienda, estadoReceta, forjarReceta, desarmarObjeto, venderObjeto, comprarComponente,
     puedeGrabar, grabarRuna, valorRuna, textoRuna, textoAccesorio, darObjeto,
+    cfg,
     sprite: (cod) => [1, 2, 3].map((i) => T[`spr_${cod}_${i}`]).filter((l) => l !== undefined),
   };
 })();

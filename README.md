@@ -4,6 +4,19 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Qué tiene la versión 0.8 (igual que el .bat v7.2): estados acumulables y efectos
+
+- **Veneno** (Pícaro) y **fuego** (Mago) ahora van por separado y se acumulan: veneno 3 de daño por acumulación, hasta x5, dura 4 turnos; fuego 5 por acumulación, hasta x3, dura 2 turnos.
+- **Sangrado** en cada enemigo: cada golpe suma una acumulación (hasta x3) y el daño por acumulación es el de la fuente (runa, combo o fragmento). Si dejas de golpearlo, baja una por turno.
+- **Escarcha** (runa del báculo): cada acumulación resta 15% al daño de la horda. Con x3 queda **hecha hielo**: pierde un turno y tu siguiente golpe hace +50%. **Congelar** la deja hecha hielo directamente. Ashkar derrite la escarcha.
+- Con un **jefe** en la horda los topes quedan a la mitad y no se puede congelar del todo.
+- El **Chamán** quita 2 acumulaciones de veneno y fuego, no todo.
+- El **veneno de los enemigos sobre ti** también se acumula (hasta x3). El antídoto lo quita todo.
+- Pantalla: chips con los estados de la horda y del sangrado, un número por golpe con su color (dorado si es crítico, verde veneno, naranja fuego, rojo sangrado), el enemigo tiembla al recibir un golpe, la barra deja un rastro claro, el sprite se desarma al morir y cada familia de enemigos tiene su color.
+- El fondo cambia de luz con cada piso y el Abismo suma una niebla morada.
+- Los avisos del Códice y del Bestiario esperan a que termine la pelea y se juntan en uno.
+- Las salas online son de la versión 0.8: los dos jugadores tienen que estar actualizados.
+
 ## Qué tiene la versión 0.7: cooperativo online
 
 - **Cooperativo online por salas** (Firebase Realtime Database): uno crea la sala, elige héroe y dificultad; el otro entra con un código de 4 letras y juega como su compañero desde su propio celular.

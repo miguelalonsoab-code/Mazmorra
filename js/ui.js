@@ -83,7 +83,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.7.1 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.8 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
     </section>`;
   }
 
@@ -244,6 +244,7 @@
       </header>
       ${banner}
       <section class="horda-lista" aria-label="Enemigos">${c.enemigos.map((e, i) => enemigoHTML(s, e, i, r.objetivo)).join("")}</section>
+      ${hordaEstadosHTML(s)}
       ${cronicaHTML(r.historial, [])}
       <div class="mando">
       ${heroeHTML(s, false).replace(`<h3>${NOMBRE_CLASE[s.clase]}</h3>`, `<h3>${esc(r.anfitrion)} | ${NOMBRE_CLASE[s.clase]}</h3>`).replace('aria-label="Tu héroe"', 'aria-label="Tu compañero"')}
@@ -359,6 +360,26 @@
     return l.length ? l : ["  ?  "];
   }
 
+  /* Familia de cada sprite: le da su color en pantalla */
+  const FAMILIA = { G: "goblin", GC: "goblin", L: "slime", LS: "slime", S: "hueso", SA: "hueso", N: "nigro", O: "orco", OC: "orco",
+    RO: "orco", R: "ladron", K: "caballero", KA: "caballero", M: "mimic", W: "guardian", D: "dragon" };
+
+  /* Estados de toda la horda, con sus acumulaciones */
+  function hordaEstadosHTML(s) {
+    const c = s.combate;
+    if (!c) return "";
+    const ch = [];
+    if (c.venAcum > 0 && c.veneno > 0) ch.push(["veneno", `Veneno x${c.venAcum}`, `${c.venAcum * M.cfg("dano_veneno")} por turno, ${c.veneno} turno${c.veneno > 1 ? "s" : ""}`]);
+    if (c.queAcum > 0 && c.quemado > 0) ch.push(["fuego", `Fuego x${c.queAcum}`, `${c.queAcum * M.cfg("dano_quemado")} por turno, ${c.quemado} turno${c.quemado > 1 ? "s" : ""}`]);
+    if (c.hielo > 0) ch.push(["hielo", `Escarcha x${c.hielo}`, `pega ${c.hielo * M.cfg("hielo_red")}% menos`]);
+    if (c.hieloRoto === 1) ch.push(["hielo", "Hecha hielo", `tu próximo golpe +${M.cfg("hielo_bono")}%`]);
+    if (c.aturdido > 0) ch.push(["aturdido", "Aturdida", `pierde ${c.aturdido} turno${c.aturdido > 1 ? "s" : ""}`]);
+    if (c.hordaSil > 0) ch.push(["silencio", "Silenciada", "sin habilidades"]);
+    if (!ch.length) return "";
+    return `<div class="chips horda-estados" aria-label="Estados de la horda">${ch.map(([k, t, d]) =>
+      `<span class="chip ch-${k}"><b>${esc(t)}</b> ${esc(d)}</span>`).join("")}</div>`;
+  }
+
   function enemigoHTML(s, e, i, objetivo) {
     const caido = e.hp <= 0;
     const etq = [];
@@ -370,14 +391,16 @@
     if (e.tipo === "J") etq.push("llama refuerzos");
     if (e.afijo) etq.push(M.AFIJOS[e.afijo].txt);
     if (e.desarme > 0) etq.push("desarmado");
-    if (e.sang > 0) etq.push(`sangra ${e.sang}`);
-    return `<button class="enemigo${caido ? " caido" : ""}${i === objetivo && !caido ? " objetivo" : ""}" data-accion="objetivo" data-valor="${i}"${caido ? " disabled" : ""} aria-label="${esc(e.nombre)}, ${Math.max(0, e.hp)} de ${e.max} de vida">
+    const sangra = e.sang > 0 && !caido && s.combate
+      ? `<span class="chips"><span class="chip ch-sangrado"><b>Sangra x${e.sang}</b> ${s.combate.sangVal * e.sang} por turno</span></span>` : "";
+    return `<button class="enemigo en-${FAMILIA[e.spr] || "otro"}${caido ? " caido" : ""}${i === objetivo && !caido ? " objetivo" : ""}" data-accion="objetivo" data-valor="${i}"${caido ? " disabled" : ""} aria-label="${esc(e.nombre)}, ${Math.max(0, e.hp)} de ${e.max} de vida">
       ${pre(spriteDe(e), !caido)}
       <div class="pila" style="gap:4px">
         <span class="nombre">${esc(e.nombre)}</span>
         ${medidor(e.hp, e.max)}
         <span class="cifra">${Math.max(0, e.hp)} / ${e.max}</span>
         ${etq.length && !caido ? `<span class="etiquetas">${esc(etq.join(" | "))}</span>` : ""}
+        ${sangra}
       </div>
       ${i === objetivo && !caido ? '<span class="marca-objetivo">objetivo</span>' : ""}
     </button>`;
@@ -396,12 +419,9 @@
     if (c) {
       if (c.furia > 0) est.push(`Furia ${c.furia}`);
       if (c.sed > 0) est.push(`Sed de Sangre ${c.sed}`);
-      if (c.venenoPj > 0) est.push(`Envenenado ${c.venenoPj}`);
+      if (c.venenoPj > 0) est.push(`Envenenado x${Math.max(1, c.venPjAcum || 0)}: ${Math.max(1, c.venPjAcum || 0) * M.cfg("veneno_jugador")} por turno, ${c.venenoPj} turno${c.venenoPj > 1 ? "s" : ""}`);
       if (c.pjAturdido) est.push("Aturdido: pierdes este turno");
-      if (c.aturdido > 0) est.push(`Horda aturdida ${c.aturdido}`);
-      if (c.veneno > 0) est.push(`Horda ardiendo ${c.veneno}`);
       if (c.cargando) est.push("¡Ashkar va a escupir fuego: esquiva!");
-      if (c.hordaSil > 0) est.push(`Horda silenciada ${c.hordaSil}`);
       if (c.pjInmune) est.push("Capa del Juramento");
       if (c.espejo) est.push("Espejo listo");
       if (c.runaTurnos > 0) est.push(`Runa ${{ DOBLE: "de daño doble", REGEN: "de regeneración" }[c.runa]} ${c.runaTurnos}`);
@@ -436,6 +456,7 @@
         <span class="horda">${M.esFinal(s) ? "batalla final" : s.combate.extra ? "pelea extra" : `${s.piso > 5 ? `abismo ${s.piso} | ` : ""}horda ${s.horda} de ${s.hordasTotal}`}</span>
       </header>
       <section class="horda-lista" aria-label="Enemigos">${c.enemigos.map((e, k) => enemigoHTML(s, e, k, objetivo)).join("")}</section>
+      ${hordaEstadosHTML(s)}
       ${cronicaHTML(historial, nuevas)}
       <div class="mando">
       ${compaHTML(s)}
@@ -904,7 +925,16 @@
   function avisos(lista) {
     if (!lista.length) return "";
     const pre = { codice: "Nuevo en el Códice", bestiario: "Nuevo en el Bestiario", logro: "", red: "", vuelve: "" };
-    return `<div class="avisos" role="status">${lista.slice(-3).map((a) => `<div class="aviso-flotante t-${a.tipo}">${pre[a.tipo] ? `${pre[a.tipo]}: ` : ""}${esc(a.txt)}</div>`).join("")}</div>`;
+    const juntos = [];
+    lista.forEach((a) => {
+      const previo = (a.tipo === "codice" || a.tipo === "bestiario") && juntos.find((x) => x.tipo === a.tipo);
+      if (previo) previo.nombres.push(a.txt); else juntos.push({ ...a, nombres: [a.txt] });
+    });
+    juntos.forEach((a) => {
+      const n = a.nombres;
+      a.txt = n.length > 3 ? `${n.slice(0, 2).join(", ")} y ${n.length - 2} más` : n.join(", ");
+    });
+    return `<div class="avisos" role="status">${juntos.slice(-2).map((a) => `<div class="aviso-flotante t-${a.tipo}">${pre[a.tipo] ? `${pre[a.tipo]}: ` : ""}${esc(a.txt)}</div>`).join("")}</div>`;
   }
 
   /* ------------------------------------------------------------ FINALES */

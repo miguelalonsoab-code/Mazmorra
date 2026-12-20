@@ -29,7 +29,7 @@
   let difElegida = 1;
 
   /* ------------------------------------------------------------ COOPERATIVO ONLINE [estado de la sesion] */
-  const VERSION_RED = "0.7";
+  const VERSION_RED = "0.8";
   let red = null;               // transporte [MD_RED]
   let uid = null;
   let sala = null;              // { codigo, rol: anfitrion | invitado, ... }
@@ -58,6 +58,7 @@
     M.usarColeccion(c);
   }
   /* Aviso pequeno arriba que se va solo [Codice, logros, desconexiones] */
+  let avisosEnEspera = [];
   function avisar(tipo, txt) {
     avisosVisibles = avisosVisibles.concat([{ tipo, txt }]).slice(-3);
     clearTimeout(relojAvisos);
@@ -65,9 +66,16 @@
   }
   function guardarColeccion() {
     const col = M.coleccion();
-    if (col.recientes.length) {
-      avisosVisibles = avisosVisibles.concat(col.recientes).slice(-3);
-      col.recientes = [];
+    const peleando = pantalla === "juego" && s && s.escena === "combate";
+    if (col.recientes.length) { avisosEnEspera = avisosEnEspera.concat(col.recientes); col.recientes = []; }
+    const deColeccion = (x) => x.tipo === "codice" || x.tipo === "bestiario";
+    if (peleando && avisosVisibles.some(deColeccion)) {
+      avisosEnEspera = avisosVisibles.filter(deColeccion).concat(avisosEnEspera);
+      avisosVisibles = avisosVisibles.filter((x) => !deColeccion(x));
+    }
+    if (avisosEnEspera.length && !peleando) {
+      avisosVisibles = avisosVisibles.concat(avisosEnEspera).slice(-6);
+      avisosEnEspera = [];
       clearTimeout(relojAvisos);
       relojAvisos = setTimeout(() => { avisosVisibles = []; const el = document.querySelector(".avisos"); if (el) el.remove(); }, 3200);
     }
@@ -135,11 +143,22 @@
       else if (hoja === "equipo") html += UI.hojaEquipo(s);
     }
     app.innerHTML = html + UI.avisos(avisosVisibles);
+    ponerZona();
     publicar();
     const cr = document.getElementById("cronica");
     if (cr) cr.scrollTop = cr.scrollHeight;
     const foco = app.querySelector(".hoja .boton:not([disabled])") || null;
     if (foco && hoja) foco.focus({ preventScroll: true });
+  }
+
+  /* El fondo cambia con la profundidad: cada piso tiene su luz y el Abismo su niebla */
+  function ponerZona() {
+    const base = pantalla === "juego_inv" ? estadoInv : pantalla === "juego" ? s : null;
+    const b = document.body;
+    if (base && base.piso) {
+      b.dataset.zona = String(M.tipoPiso(base));
+      b.dataset.abismo = base.piso > 5 ? "1" : "0";
+    } else { delete b.dataset.zona; delete b.dataset.abismo; }
   }
 
   /* ------------------------------------------------------------ combate */
@@ -155,16 +174,28 @@
   }
 
   /* Numeros que flotan sobre cada enemigo y sobre tu heroe: responden a tu accion */
-  function mostrarNumeros(antes, vidaAntes, critico, compaAntes) {
+  function mostrarNumeros(antes, vidaAntes, critico, compaAntes, maxAntes) {
     const tarjetas = app.querySelectorAll(".enemigo");
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const porEnemigo = {};
+    (s.fx || []).forEach((f) => { if (f.i >= 0) (porEnemigo[f.i] = porEnemigo[f.i] || []).push(f); });
     antes.forEach((hp, i) => {
       const e = s.combate && s.combate.enemigos[i];
       const ahora = e ? Math.max(0, e.hp) : 0;
-      const dif = ahora - hp;
-      if (dif && tarjetas[i]) flotar(tarjetas[i], dif);
+      const t = tarjetas[i];
+      if (!t) return;
+      const golpes = porEnemigo[i];
+      if (golpes && golpes.length) golpes.slice(0, 5).forEach((f, k) => flotar(t, -f.d, f.t, k));
+      else if (ahora !== hp) flotar(t, ahora - hp);
+      if (ahora < hp) {
+        rastro(t.querySelector(".medidor"), hp, ahora, (e && e.max) || maxAntes[i] || 1);
+        if (!quieto) { t.classList.remove("golpeado"); void t.offsetWidth; t.classList.add("golpeado"); }
+        if (ahora === 0 && hp > 0 && !quieto) desarmar(t.querySelector(".sprite"));
+      }
     });
     const heroe = app.querySelector(".heroe");
     if (heroe && s.vida !== vidaAntes) flotar(heroe, s.vida - vidaAntes);
+    if (heroe && s.vida < vidaAntes) rastro(heroe.querySelector(".medidor"), vidaAntes, Math.max(0, s.vida), s.vidaMax);
     const panel = app.querySelector(".compa-panel");
     if (panel && s.compa && s.compa.vida !== compaAntes) flotar(panel, s.compa.vida - compaAntes);
     vibrar(critico, vidaAntes - s.vida);
@@ -180,13 +211,39 @@
     if (perdida > s.vidaMax * 0.2) navigator.vibrate([90, 50, 140]);
     else if (critico) navigator.vibrate(35);
   }
-  function flotar(el, n) {
+  /* La barra baja de golpe y deja una franja clara que se vacia despues */
+  function rastro(medidor, antes, ahora, max) {
+    if (!medidor) return;
+    const r = document.createElement("i");
+    r.className = "rastro";
+    r.style.width = `${Math.max(0, Math.min(100, (antes / max) * 100))}%`;
+    medidor.prepend(r);
+    requestAnimationFrame(() => requestAnimationFrame(() => { r.style.width = `${Math.max(0, (ahora / max) * 100)}%`; }));
+    setTimeout(() => r.remove(), 1400);
+  }
+  /* Al morir, los caracteres del sprite se caen */
+  function desarmar(pre) {
+    if (!pre) return;
+    const txt = pre.textContent;
+    pre.textContent = "";
+    let k = 0;
+    for (const ch of txt) {
+      if (ch === "\n" || ch === " ") { pre.append(ch); continue; }
+      const sp = document.createElement("span");
+      sp.className = "cae";
+      sp.style.setProperty("--k", String(k++ % 9));
+      sp.textContent = ch;
+      pre.append(sp);
+    }
+  }
+  function flotar(el, n, tipo = "", orden = 0) {
     const f = document.createElement("span");
-    f.className = "flota " + (n < 0 ? "pierde" : "gana");
+    f.className = "flota " + (n < 0 ? "pierde" : "gana") + (tipo ? ` fx-${tipo}` : "");
+    if (orden) { f.style.setProperty("--orden", String(orden)); }
     f.textContent = n < 0 ? String(n) : "+" + n;
     f.setAttribute("aria-hidden", "true");
     el.appendChild(f);
-    setTimeout(() => f.remove(), 1100);
+    setTimeout(() => f.remove(), 1100 + orden * 140);
   }
 
   function jugar(accion) { procesar(() => M.accionJugador(s, accion, objetivo)); }
@@ -197,6 +254,7 @@
     const vidaAntes = s.vida;
     const compaAntes = s.compa ? s.compa.vida : 0;
     const hpAntes = s.combate ? s.combate.enemigos.map((e) => Math.max(0, e.hp)) : [];
+    const maxAntes = s.combate ? s.combate.enemigos.map((e) => e.max) : [];
     historial = historial.concat(nuevas);
     const r = hacer();
     nuevas = r.log;
@@ -205,7 +263,7 @@
     if (r.fin === "derrota" && s.escena === "derrota") borrarGuardado();
     else guardar();
     dibujar(s.vida < vidaAntes);
-    if (s.combate || r.fin) mostrarNumeros(hpAntes, vidaAntes, r.log.some((l) => l.t === "crit"), compaAntes);
+    if (s.combate || r.fin) mostrarNumeros(hpAntes, vidaAntes, r.log.some((l) => l.t === "crit"), compaAntes, maxAntes);
     if (r.fin === "victoria" || r.fin === "victoria_final" || r.fin === "derrota") {
       // Se deja leer la cronica un momento antes de cambiar de pantalla
       bloquear(true);

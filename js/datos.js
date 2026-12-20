@@ -1,6 +1,6 @@
 // Generado por herramientas/extraer_datos.py desde el juego .bat. No editar a mano.
 window.MD_DATOS = {
- "version_bat": "v7.1",
+ "version_bat": "v7.2",
  "tablas": {
   "cfg_bono_esquiva": 10,
   "cfg_inmune_aturdir": 2,
@@ -14,7 +14,18 @@ window.MD_DATOS = {
   "cfg_descanso_por_piso": 25,
   "cfg_forja_base": 60,
   "cfg_forja_incremento": 40,
-  "cfg_dano_veneno": 6,
+  "cfg_dano_veneno": 3,
+  "cfg_tope_veneno": 5,
+  "cfg_dur_veneno": 4,
+  "cfg_dano_quemado": 5,
+  "cfg_tope_quemado": 3,
+  "cfg_dur_quemado": 2,
+  "cfg_tope_sangrado": 3,
+  "cfg_hielo_red": 15,
+  "cfg_tope_hielo": 3,
+  "cfg_hielo_bono": 50,
+  "cfg_tope_veneno_pj": 3,
+  "cfg_chaman_limpia": 2,
   "cfg_prob_especial": 35,
   "cfg_veneno_jugador": 5,
   "cfg_prob_envenenar": 25,
