@@ -19,6 +19,8 @@ function usarA2(s) {
   if (k === "Paladin") return s.vida < s.vidaMax * 0.5 || (s.compa && !s.compa.caido && s.compa.vida < s.compa.vidaMax * 0.4);
   if (k === "Berserker") return s.vida > s.vidaMax * 0.6 && n >= 2;
   if (k === "Picaro") return s.combate.venAcum > 0 || n === 1;
+  if (k === "Nigromante") return s.vida < s.vidaMax * 0.7 || n === 1;
+  if (k === "Alquimista") return !(s.combate.breb && s.combate.breb.t > 0) || (s.compa && !s.compa.caido && !(s.combate.brebC && s.combate.brebC.t > 0));
   return n === 1 || !M.puedeHabilidad(s);
 }
 function usarA3(s) {
@@ -27,14 +29,53 @@ function usarA3(s) {
   if (k === "Mago") return M.vivos(s).some((e) => e.tipo === "C");
   if (k === "Picaro") return s.vida < s.vidaMax * 0.5 && n >= 2;
   if (k === "Paladin") return n >= 2;
+  if (k === "Nigromante") return s.combate.espectros.length > 0 && (s.combate.espectros[0].t <= 1 || s.combate.espectros[0].hp < s.combate.espectros[0].max * 0.35);
+  if (k === "Alquimista") return M.acumHorda(s) >= 3 || M.vivos(s).some((e) => e.hp <= M.danoCatal(s));
   return n >= 2 && s.energia < s.costoDef;
 }
 /* Orden en que la IA gasta los puntos: definitiva, habilidad principal, activa 2, pasiva, activa 3 */
 const ORDEN_PUNTOS = SIN_NUEVAS ? ["def", "hab", "pas", "attr"] : ["def", "hab", "pas", "a2", "a3", "attr"];
 function gastarPunto(s) {
   const ops = M.opcionesPunto(s).filter((o) => o.ok);
-  const o = ORDEN_PUNTOS.map((id) => ops.find((x) => x.id === id)).find(Boolean) || ops.find((x) => x.id === "attr") || ops[0];
+  const orden = s.clase === "Alquimista" && !SIN_NUEVAS ? ["def", "a3", "hab", "pas", "a2", "attr"]
+    : s.clase === "Nigromante" && !SIN_NUEVAS ? ["def", "hab", "a3", "pas", "a2", "attr"] : ORDEN_PUNTOS;
+  const o = orden.map((id) => ops.find((x) => x.id === id)).find(Boolean) || ops.find((x) => x.id === "attr") || ops[0];
   M.elegirPunto(s, o.id);
+}
+
+/* v8.2: el Nigromante elige alma, guarda la definitiva para cuando tiene almas */
+function nigromante(s, a) {
+  const c = s.combate;
+  const jefe = M.vivos(s).some((e) => ["J", "W", "D"].includes(e.tipo));
+  if (a === "definitiva" && s.almas.length < Math.min(2, M.maxAlmas(s)) && !jefe && M.vivos(s).length < 3) a = M.puedeHabilidad(s) && !c.espectros.length ? "habilidad" : "atacar";
+  if (a === "atacar" && !c.espectros.length && M.puedeHabilidad(s)) a = "habilidad";
+  if (a === "habilidad" && c.espectros.length >= (s.tal.legion ? 2 : 1) && c.espectros[0].t > 1) a = "atacar";
+  if (a !== "habilidad") return a;
+  const pref = s.vida < s.vidaMax * 0.5 ? ["C3", "C1", "N4", "N2", "B4"] : jefe ? ["J", "W", "X", "A4", "A2", "B3", "B4"] : M.vivos(s).length >= 3 ? ["B1", "B3", "J", "A4", "A2"] : ["J", "X", "A4", "A2", "B3", "B4", "N4"];
+  for (const k of pref) { const i = s.almas.indexOf(k); if (i >= 0) return "habilidad:" + i; }
+  return s.almas.length >= M.maxAlmas(s) ? "habilidad:0" : "habilidad:ESQ";
+}
+
+/* v8.1: el Alquimista elige el estado del Frasco y el brebaje */
+function alquimista(s, a) {
+  const c = s.combate;
+  if (c.pocCampo > 0 && s.vida < s.vidaMax * 0.5) return "campo";
+  if (c.pocCampo > 0 && s.compa && !s.compa.caido && s.compa.vida < s.compa.vidaMax * 0.35) return "campo_compa";
+  if (a === "habilidad") {
+    if (!(c.veneno > 0 && c.venAcum > 0)) return "habilidad:VEN";
+    if (!(c.quemado > 0 && c.queAcum > 0)) return "habilidad:FUE";
+    return M.tipoPiso(s) === 5 ? "habilidad:VEN" : "habilidad:ESC";
+  }
+  if (a === "hab2") {
+    const yoSin = !(c.breb && c.breb.t > 0);
+    const dest = s.compa && !s.compa.caido && !(c.brebC && c.brebC.t > 0) && !yoSin ? "compa" : "yo";
+    let t = "FURIA";
+    if (dest === "yo" && s.vida < s.vidaMax * 0.5) t = s.a2R >= 1 ? "PIEL" : "FURIA";
+    else if (dest === "yo" && s.a2R >= 3) t = "HALCON";
+    if (dest === "compa" && s.a2R >= 2) t = "PRESTEZA";
+    return `hab2:${t}:${dest}`;
+  }
+  return a;
 }
 
 function jugar(clase, dif, abismo = false, conLogros = false) {
@@ -62,6 +103,8 @@ function jugar(clase, dif, abismo = false, conLogros = false) {
       else if (!SIN_NUEVAS && !(process.env && process.env.NOA3) && M.puedeHab3 && M.puedeHab3(s) && usarA3(s)) a = "hab3";
       else if (!SIN_NUEVAS && !(process.env && process.env.NOA2) && M.puedeHab2 && M.puedeHab2(s) && usarA2(s)) a = "hab2";
       else if (M.puedeHabilidad(s) && (s.clase !== "Berserker" || s.vida > s.vidaMax * 0.5)) a = "habilidad";
+      if (s.clase === "Alquimista") a = alquimista(s, a);
+      if (s.clase === "Nigromante") a = nigromante(s, a);
       if (s.piso === 5 && s.combate.cargando) a = "esquivar";
       const r = M.accionJugador(s, a, 0);
       if (r.fin === "derrota") return { gana: false, piso: s.piso, nivel: s.nivel };
@@ -106,7 +149,7 @@ for (const dif of [1, 2, 3]) for (const c of M.CLASES) {
   console.log(`  Abismo ${M.DIFICULTAD[dif].nombre.padEnd(9)} ${c.padEnd(10)} piso mediano ${pisos[pisos.length >> 1]}  maximo ${pisos[pisos.length - 1]}`);
 }
 M.usarColeccion(null);
-for (let i = 0; i < 40; i++) jugar(M.CLASES[i % 5], 2, true, true);
+for (let i = 0; i < 40; i++) jugar(M.CLASES[i % M.CLASES.length], 2, true, true);
 const col = M.contarColeccion();
 console.log(`Coleccion: codice ${col.codice}/${col.codiceTotal}, bestiario ${col.bes}/${col.besTotal}, paginas ${col.paginas}/15, logros ${Object.keys(M.coleccion().logros).join(",")}, records ${JSON.stringify(M.coleccion().records)}`);
 console.log("Peleas sin fin [curacion > dano]:", stats.atascadas);

@@ -25,6 +25,8 @@ with sync_playwright() as p:
     pag.on("pageerror", lambda e: errores.append(str(e)))
     pag.on("console", lambda m: errores.append(m.text) if m.type == "error" else None)
     pag.goto(URL)
+    pag.evaluate("localStorage.setItem('md_coleccion_v1', JSON.stringify({ajustes:{vibrar:false,toque:true}}))")
+    pag.reload()
     pag.wait_for_timeout(500)
     pag.click("[data-accion=nueva]")
     pag.click("[data-accion=clase][data-valor=Mago]")
@@ -100,9 +102,9 @@ with sync_playwright() as p:
                 else:
                     clic(pag, ".hoja [data-accion=cerrar]")
                 pag.wait_for_timeout(200); continue
-            if visible(pag, "[data-accion=definitiva]:not([disabled])"):
+            if visible(pag, "[data-accion=definitiva]:not([disabled]):not([aria-disabled])"):
                 clic(pag, "[data-accion=definitiva]")
-            elif visible(pag, "[data-accion=habilidad]:not([disabled])"):
+            elif visible(pag, "[data-accion=habilidad]:not([disabled]):not([aria-disabled])"):
                 clic(pag, "[data-accion=habilidad]")
             elif visible(pag, "[data-accion=atacar]:not([disabled])"):
                 clic(pag, "[data-accion=atacar]")

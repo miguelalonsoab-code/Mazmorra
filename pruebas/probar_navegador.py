@@ -12,6 +12,8 @@ with sync_playwright() as p:
     pag.on("console", lambda m: m.type == "error" and errores.append(m.text))
     pag.on("pageerror", lambda e: errores.append(str(e)))
     pag.goto(URL)
+    pag.evaluate("localStorage.setItem('md_coleccion_v1', JSON.stringify({ajustes:{vibrar:false,toque:true}}))")
+    pag.reload()
     pag.wait_for_timeout(800)
     pag.screenshot(path="/tmp/cap_1_portada.png")
     pag.click("text=Nueva partida")
@@ -88,7 +90,7 @@ with sync_playwright() as p:
             pag.click("[data-accion=avanzar]"); continue
         if pag.locator("text=Caíste en las Fauces").count() or pag.locator("text=Ashkar ha caído").count():
             pag.screenshot(path="/tmp/cap_8_final.png"); break
-        if pag.locator("[data-accion=habilidad]:not([disabled])").count() and turnos % 3 == 0:
+        if pag.locator("[data-accion=habilidad]:not([disabled]):not([aria-disabled])").count() and turnos % 3 == 0:
             pag.click("[data-accion=habilidad]")
         elif pag.locator("[data-accion=atacar]:not([disabled])").count():
             pag.click("[data-accion=atacar]")

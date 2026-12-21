@@ -4,6 +4,27 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.11 (igual que el .bat v8.2): el Nigromante y la descripción de cada habilidad
+
+- **Descripciones:** al tocar una habilidad se abre una hoja con lo que hace, su rango, costo, recarga y el botón Usar. Si la habilidad no se puede usar (recargando, sin aprender, sin energía), tocarla explica por qué. Con **Usar con un toque** activado, tocar la usa directamente y mantenerla presionada muestra la hoja.
+- Clase nueva, la séptima: **Nigromante**.
+  - Don **Saco de Almas**: cada enemigo que muere te deja su alma (hasta 3). Se quedan entre hordas y pisos.
+  - **Levantar Alma**: eliges un alma y su espectro pelea 3 turnos con la habilidad de ese enemigo (bombas del Goblin, cura del Chamán, tiro doble del Arquero, guardia del Caballero, Gorrash, el Guardián, el Mimic...). El espectro tiene vida y la horda también lo ataca.
+  - **Drenar Vida**, **Estallido de Huesos** (el espectro explota sobre la horda), **Cosecha** (cada muerte te cura y te da energía) y **Marea de Almas** (todas las almas a la vez).
+- Compañero nuevo: **Corvin**, que levanta espectros.
+- Las salas online son de la versión 0.11.
+
+## Versión 0.10 (igual que el .bat v8.1): el Alquimista
+
+- Clase nueva, la sexta: **Alquimista**, de apoyo y estados.
+  - Don **Bolsillo de Nell**: una Poción de Campo por pelea (cura 35% a ti o a tu compañero, en Objetos).
+  - **Frasco**: daño a toda la horda y eliges Ácido (veneno), Brasa (fuego) o Escarcha.
+  - **Brebaje**: no gasta tu turno. Mejora a ti o a tu compañero 3 turnos. Los 6 brebajes se desbloquean con los rangos: Furia Embotellada, Piel de Piedra y Tónico Vital (rango 1), Presteza (rango 2, golpeas 2 o 3 veces), Ojo de Halcón (3) y Claridad (4).
+  - **Catalizador**: detona todas las acumulaciones de veneno, fuego y escarcha de la horda y las gasta. El botón muestra cuánto daño hará.
+  - **Destilación** (pasiva): tus pociones curan más. **Gran Mezcla** (definitiva): daño a la horda con veneno x2, fuego x2 y escarcha.
+- Compañera nueva para el cooperativo: **Ilse**, que te da brebajes y detona los estados.
+- 9 entradas nuevas en el Códice (Arsenal del Alquimista). Nell reconoce su mandil y le regala una poción una vez por partida.
+
 ## Versión 0.9 (igual que el .bat v8.0): Don, 3 activas, pasiva y definitiva
 
 - Cada clase tiene un **Don** activo desde el nivel 1, **3 activas** (la de siempre más dos nuevas con recarga), una **pasiva** con 3 rangos y la **definitiva** con 3 rangos.
@@ -11,7 +32,6 @@ lore salen de ahí, así que el balance es el mismo en las dos versiones.
 - Talentos nuevos en los niveles 3, 5 y 7, pensados para las piezas nuevas.
 - Las partidas guardadas antes de esta versión devuelven todos los puntos y los talentos para repartirlos de nuevo.
 - Pantalla de combate: Atacar y Esquivar arriba, las 3 activas y la definitiva en 2x2 con su rango y recarga, y Objetos y Equipo abajo.
-- Las salas online son de la versión 0.9.
 
 ## Versión 0.8.1: letra más legible
 

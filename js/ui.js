@@ -29,15 +29,21 @@
     Excavacion: "Excavación", montana: "montaña", runico: "rúnico", supersticion: "superstición", dia: "día",
     Pagina: "Página", pagina: "página", heroe: "héroe", Matadragones: "Matadragones", Durgan: "Durgan", Devocion: "Devoción", Maxima: "Máxima", basicos: "básicos",
     sobrevivirias: "sobrevivirías", Cuidate: "Cuídate", ahi: "ahí", Bebela: "Bébela", Mimic: "Mímico",
+    Acido: "Ácido", acido: "ácido", Tonico: "Tónico", Halcon: "Halcón", Destilacion: "Destilación", Catalizador: "Catalizador",
+    Reaccion: "Reacción", Formula: "Fórmula", Volatil: "Volátil", detono: "detonó", mama: "mamá", guarde: "guardé",
+    acumulacion: "acumulación", acumulaciones: "acumulaciones", vacias: "vacías", Transmutacion: "Transmutación",
+    Rapidas: "Rápidas", Mezcla: "Mezcla", bebeis: "bebéis", Todavia: "Todavía",
+    Guadana: "Guadaña", Raida: "Raída", Tunica: "Túnica", Baston: "Bastón", Legion: "Legión",
+    vacio: "vacío", levantarias: "levantarías", haria: "haría",
 
   };
   const RE_TILDES = new RegExp("\\b(" + Object.keys(TILDES).join("|") + ")\\b", "g");
   const t = (txt) => String(txt).replace(RE_TILDES, (w) => TILDES[w]);
   const esc = (txt) => t(txt).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  const NOMBRE_CLASE = { Guerrero: "Guerrero", Mago: "Mago", Picaro: "Pícaro", Paladin: "Paladín", Berserker: "Berserker" };
+  const NOMBRE_CLASE = { Guerrero: "Guerrero", Mago: "Mago", Picaro: "Pícaro", Paladin: "Paladín", Berserker: "Berserker", Alquimista: "Alquimista", Nigromante: "Nigromante" };
   const NOMBRE_HEROE = { Guerrero: "Guerrero de la compañía", Mago: "Aprendiz de la Academia", Picaro: "Pícaro del puerto",
-    Paladin: "Paladín del Alba", Berserker: "Berserker del norte" };
+    Paladin: "Paladín del Alba", Berserker: "Berserker del norte", Alquimista: "Alquimista del puerto", Nigromante: "Nigromante renegado" };
   const INTRO_PISO = {
     1: "Los túneles donde los mineros de Valdren cantaban al picar. Ahora solo se oyen goblins.",
     2: "Borin enterró aquí a los suyos. El Culto de la Ceniza no los deja descansar.",
@@ -83,7 +89,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.9 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.11 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
     </section>`;
   }
 
@@ -303,6 +309,105 @@
     </section>`;
   }
 
+  /* 0.11: boton de habilidad. No se desactiva: si no se puede usar, tocarlo muestra por que */
+  function botonHab(h, aturdido) {
+    const apagado = !h.ok || aturdido;
+    const titulo = `${esc(h.nombre)}${h.rango ? ` <span class="rango">${h.rango}</span>` : ""}`;
+    return `<button class="boton habil${h.accion === "definitiva" && h.ok ? " lista" : ""}${apagado ? " apagado" : ""}" data-accion="${h.accion}" data-habil="1"${apagado ? ' aria-disabled="true"' : ""}>${titulo}<span class="detalle">${esc(h.estado)}</span></button>`;
+  }
+
+  /* 0.11: que hace cada pieza del kit [al tocar una habilidad, o al mantenerla presionada] */
+  function hojaDescripcion(s, pieza, toque) {
+    const d = M.descripcion(s, pieza);
+    if (!d) return "";
+    const usable = ["habilidad", "hab2", "hab3", "definitiva"].includes(pieza);
+    const puede = usable && s.combate && d.ok && !s.combate.pjAturdido;
+    const filas = [
+      d.max ? `<tr><td>Rango</td><td>${d.rango ? `${d.rango} de ${d.max}` : "todavía no la aprendiste"}</td></tr>` : "",
+      d.costo ? `<tr><td>Costo</td><td>${esc(d.costo)}</td></tr>` : "",
+      d.recarga ? `<tr><td>Recarga</td><td>${esc(d.recarga)}</td></tr>` : "",
+      usable && d.estado && d.estado !== d.costo ? `<tr><td>Ahora</td><td>${esc(d.estado)}</td></tr>` : "",
+    ].join("");
+    return `<div class="velo" data-accion="cerrar"><div class="hoja hoja-desc" role="dialog" aria-label="${esc(d.nombre)}">
+      <p class="tipo-pieza">${esc(d.tipo)}</p>
+      <h3>${esc(d.nombre)}</h3>
+      <p class="cuerpo">${esc(d.texto)}</p>
+      ${d.extra ? `<p class="cifra">${esc(d.extra)}</p>` : ""}
+      ${filas ? `<table class="tabla-equipo">${filas}</table>` : ""}
+      ${usable ? boton("usar_hab", `Usar ${esc(d.nombre)}`, puede ? "" : "No se puede usar ahora", puede ? "principal" : "", !puede, pieza) : ""}
+      ${boton("toque", toque ? "Usar con un toque: sí" : "Usar con un toque: no", toque ? "Tocar una habilidad la usa; mantenla presionada para ver esto" : "Tocar una habilidad muestra esta hoja primero", toque ? "lista" : "", false, toque ? "no" : "si")}
+      ${boton("kit", "Ver todo tu kit", "Don, activas, pasiva y definitiva")}
+      ${boton("cerrar", "Volver al combate")}
+    </div></div>`;
+  }
+
+  /* 0.11: el Saco de Almas del Nigromante */
+  function hojaAlmas(s) {
+    const filas = s.almas.map((k, i) => boton("usar", `Espectro de ${esc(M.nombreAlma(k))}`, esc(M.textoAlma(k)), "", false, `habilidad:${i}`)).join("");
+    const lleno = s.combate.espectros.length >= (s.tal.legion ? 2 : 1);
+    return `<div class="velo" data-accion="cerrar"><div class="hoja" role="dialog" aria-label="Levantar Alma">
+      <h3>Levantar Alma</h3>
+      <p class="cifra">El espectro pelea ${M.cfg("esp_turnos")} turnos y golpea con ${M.espDano(s)} de daño. Tiene vida y la horda también lo ataca. Cuesta ${s.costoHab} de energía.${lleno ? " Si levantas otro, el que tienes se va." : ""}</p>
+      ${filas || '<p class="cifra">Tu saco está vacío: cada enemigo que muere te deja su alma.</p>'}
+      ${boton("usar", "Esqueleto común", "No gasta un alma: solo golpea", "", false, "habilidad:ESQ")}
+      ${boton("cerrar", "Volver al combate")}
+    </div></div>`;
+  }
+
+  /* 0.11: tus espectros, al lado del heroe */
+  const SPR_ALMA = { ESQ: "S", B1: "G", C1: "GC", L1: "L", B2: "S", A2: "SA", N2: "N", B3: "O", C3: "OC", R3: "R", B4: "K", A4: "KA", N4: "N", J: "RO", W: "W", X: "M" };
+  function espectrosHTML(s) {
+    const c = s.combate;
+    if (!c || !c.espectros || !c.espectros.length) return "";
+    return c.espectros.map((x) => `<section class="espectro" aria-label="${esc(x.nom)}">
+      ${pre(M.sprite(SPR_ALMA[x.alma] || "S"))}
+      <div class="pila" style="gap:2px">
+        <span class="nombre">${esc(x.nom)}</span>
+        ${medidor(x.hp, x.max)}
+        <span class="cifra">${Math.max(0, x.hp)}/${x.max} | ${x.t} turno${x.t === 1 ? "" : "s"}${x.alma !== "ESQ" ? ` | ${esc(M.textoAlma(x.alma))}` : ""}</span>
+      </div>
+    </section>`).join("");
+  }
+
+  const nombreBreb = (id) => (M.BREBAJES.find((b) => b.id === id) || {}).nombre || id;
+
+  /* v8.1: el Frasco del Alquimista [elige el estado] */
+  function hojaFrasco(s) {
+    const c = s.combate;
+    const n = (k) => (k === "VEN" ? (c.veneno > 0 ? c.venAcum : 0) : k === "FUE" ? (c.quemado > 0 ? c.queAcum : 0) : c.hielo);
+    const tope = { VEN: M.cfg("tope_veneno"), FUE: M.cfg("tope_quemado"), ESC: M.cfg("tope_hielo") };
+    const que = { VEN: "Veneno: daño cada turno durante varios turnos", FUE: "Fuego: más daño por turno, dura menos", ESC: "Escarcha: la horda pega menos; con 3 queda hecha hielo" };
+    const piso5 = M.tipoPiso(s) === 5;
+    const filas = Object.entries(M.FRASCOS).map(([k, nom]) =>
+      boton("usar", `Frasco de ${nom}`, `${que[k]} | ahora x${n(k)} de ${tope[k]}${k === "ESC" && piso5 ? " | el calor de Ashkar la derrite" : ""}`, "", false, `habilidad:${k}`)).join("");
+    return `<div class="velo" data-accion="cerrar"><div class="hoja" role="dialog" aria-label="Frasco">
+      <h3>Frasco</h3>
+      <p class="cifra">Daño a toda la horda y una acumulación del estado que elijas. Cuesta ${s.costoHab} de energía.</p>
+      ${filas}
+      ${boton("cerrar", "Volver al combate")}
+    </div></div>`;
+  }
+
+  /* v8.1: el Brebaje [elige cual y para quien] */
+  function hojaBrebaje(s, dest) {
+    const k = s.compa;
+    const conCompa = k && !k.caido;
+    const d = conCompa ? dest : "yo";
+    const quien = conCompa ? `<div class="pestanas" role="group" aria-label="Para quién">
+        <button class="pestana${d === "yo" ? " activa" : ""}" data-accion="breb_dest" data-valor="yo" aria-pressed="${d === "yo"}">Para ti</button>
+        <button class="pestana${d === "compa" ? " activa" : ""}" data-accion="breb_dest" data-valor="compa" aria-pressed="${d === "compa"}">Para ${esc(k.nom)}</button>
+      </div>` : "";
+    const filas = M.brebajesDisponibles(s).map((b) =>
+      boton("usar", esc(b.nombre), b.ok ? esc(b.txt) : `se aprende con la Activa 2 en rango ${b.rango}`, "", !b.ok, `hab2:${b.id}:${d}`)).join("");
+    return `<div class="velo" data-accion="cerrar"><div class="hoja" role="dialog" aria-label="Brebaje">
+      <h3>Brebaje</h3>
+      <p class="cifra">Dura ${M.cfg("breb_turnos")} turnos, cuesta ${s.costoA2} de energía y no gasta tu turno. Si ya tenía uno, lo reemplaza.</p>
+      ${quien}
+      ${filas}
+      ${boton("cerrar", "Volver al combate")}
+    </div></div>`;
+  }
+
   function compaHTML(s, golpeado) {
     const k = s.compa;
     if (!k) return "";
@@ -313,6 +418,7 @@
     if (k.escudo > 0) est.push(`Escudo Arcano ${k.escudo}`);
     if (k.marcaT > 0 && s.combate && s.combate.enemigos[k.marca]) est.push(`Marca: ${s.combate.enemigos[k.marca].nombre} ${k.marcaT}`);
     if (k.furia > 0) est.push(`Furia ${k.furia}`);
+    if (s.combate && s.combate.brebC && s.combate.brebC.t > 0) est.push(`${nombreBreb(s.combate.brebC.tipo)} ${s.combate.brebC.t}`);
     if (!k.caido && k.defCd <= 0 && k.en >= window.MD_DATOS.tablas.cfg_coop_costo_def) est.push("Definitiva lista");
     return `<section class="compa-panel${k.caido ? " caido" : ""}${golpeado ? " golpeado" : ""}" aria-label="Tu compañero">
       <span class="nombre">${esc(k.nom)}</span>
@@ -437,7 +543,12 @@
       if (c.espejo) est.push("Espejo listo");
       if (c.runaTurnos > 0) est.push(`Runa ${{ DOBLE: "de daño doble", REGEN: "de regeneración" }[c.runa]} ${c.runaTurnos}`);
       if (c.invisible) est.push("Invisible");
+      if (c.breb && c.breb.t > 0) est.push(`${nombreBreb(c.breb.tipo)} ${c.breb.t}`);
+      if (c.pocCampo > 0) est.push(`Poción de Campo ×${c.pocCampo}`);
+      if (c.almaGrito > 0) est.push(`Grito de los muertos ${c.almaGrito}`);
+      if (c.almaGuardia > 0) est.push(`Guardia de los muertos ${c.almaGuardia}`);
     }
+    if (s.clase === "Nigromante") est.push(s.almas.length ? `Almas: ${s.almas.map(M.nombreAlma).join(", ")}` : "Saco de almas vacío");
     if (s.escama) est.push("Escama del Guardián");
     const en = s.clase === "Berserker" ? "Ira" : "Energía";
     return `<section class="heroe${golpeado ? " golpeado" : ""}" aria-label="Tu héroe">
@@ -466,6 +577,7 @@
       ${cronicaHTML(historial, nuevas)}
       <div class="mando">
       ${compaHTML(s)}
+      ${espectrosHTML(s)}
       ${heroeHTML(s, golpeado)}
       ${c.esperaCompa ? `<div class="espera-turno" role="status">
         <p>Turno de <b>${esc(s.compa.nom)}</b>: está eligiendo qué hacer.</p>
@@ -474,8 +586,7 @@
       </div>` : `<nav class="acciones" aria-label="Acciones">
         ${boton("atacar", aturdido ? "Recuperarte" : "Atacar", aturdido ? "Estás aturdido" : `+${s.ganaAtk} de ${s.clase === "Berserker" ? "ira" : "energía"}`)}
         ${boton("esquivar", "Esquivar", `${Math.round((1 - 1 / s.probEsquiva) * 100)}% y contraataque`, "", aturdido)}
-        ${habs.map((h) => boton(h.accion, `${esc(h.nombre)}${h.rango ? ` <span class="rango">${h.rango}</span>` : ""}`,
-          esc(h.estado), `habil${h.accion === "definitiva" && h.ok ? " lista" : ""}`, !h.ok || aturdido)).join("")}
+        ${habs.map((h) => botonHab(h, aturdido)).join("")}
         ${boton("objetos", "Objetos", `${consumibles} en la mochila`, "", aturdido)}
         ${boton("equipo", "Equipo", "tus estadísticas")}
       </nav>`}
@@ -485,7 +596,9 @@
   function hojaObjetos(s) {
     return `<div class="velo" data-accion="cerrar"><div class="hoja" role="dialog" aria-label="Objetos">
       <h3>Mochila</h3>
-      ${boton("usar", `Poción de Vida ×${s.pociones}`, "Recupera 50 de vida. Gasta tu turno.", "", s.pociones <= 0, "pocion")}
+      ${s.clase === "Alquimista" ? boton("usar", `Poción de Campo ×${s.combate.pocCampo}`, `Bolsillo de Nell: recuperas ${M.cfg("poc_campo")}% de tu vida. Una por pelea. Gasta tu turno.`, s.combate.pocCampo ? "lista" : "", !s.combate.pocCampo, "campo") : ""}
+      ${s.clase === "Alquimista" && s.compa ? boton("usar", `Poción de Campo para ${esc(s.compa.nom)}`, s.compa.caido ? "Lo levanta. Gasta tu turno." : `Le cura ${M.cfg("poc_campo")}% de su vida. Gasta tu turno.`, "", !s.combate.pocCampo, "campo_compa") : ""}
+      ${boton("usar", `Poción de Vida ×${s.pociones}`, `Recupera ${s.clase === "Alquimista" && s.pasR ? "más de " : ""}50 de vida. Gasta tu turno.`, "", s.pociones <= 0, "pocion")}
       ${boton("usar", `Elixir de Energía ×${s.elixires}`, "Llena tu energía. No gasta tu turno.", "", s.elixires <= 0, "elixir")}
       ${boton("usar", `Antídoto ×${s.antidotos}`, "Quita el veneno. Gasta tu turno.", "", s.antidotos <= 0 || !s.combate.venenoPj, "antidoto")}
       ${s.compa ? boton("usar", `Poción para ${esc(s.compa.nom)}`, s.compa.caido ? "Lo levanta con 40% de vida. Gasta tu turno." : `Le cura la mitad de su vida [${s.compa.vida}/${s.compa.vidaMax}]. Gasta tu turno.`,
@@ -869,7 +982,7 @@
 
   const CATEGORIAS = [
     ["Guerrero", "Arsenal del Guerrero"], ["Mago", "Arsenal del Mago"], ["Picaro", "Arsenal del Pícaro"],
-    ["Paladin", "Arsenal del Paladín"], ["Berserker", "Arsenal del Berserker"], ["ACC", "Anillos y collares"],
+    ["Paladin", "Arsenal del Paladín"], ["Berserker", "Arsenal del Berserker"], ["Alquimista", "Arsenal del Alquimista"], ["Nigromante", "Arsenal del Nigromante"], ["ACC", "Anillos y collares"],
     ["OBJ", "Objetos de mochila"], ["REL", "Reliquias y consumibles"], ["ENC", "Runas"], ["BES", "Bestiario"],
   ];
   function clavesDe(cat) {
@@ -974,7 +1087,8 @@
   }
 
   window.MD_UI = {
-    portada, elegirClase, elegirDificultad, introPiso, contrato, guardian, evento, combate, hojaObjetos, hojaEquipo, hojaNivel, hojaTalento,
+    portada, elegirClase, elegirDificultad, introPiso, contrato, guardian, evento, combate, hojaObjetos, hojaEquipo, hojaNivel, hojaTalento, hojaFrasco, hojaBrebaje,
+    hojaDescripcion, hojaAlmas,
     entreHordas, cofre, tienda, taller, derrota, victoriaFinal, t,
     hojaPagina, cronicas, codice, logros, avisos, elegirModo, elegirCompa,
     online, unirse, salaAnfitrion, salaInvitado, vistaInvitado,

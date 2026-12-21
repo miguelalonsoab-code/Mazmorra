@@ -7,6 +7,9 @@
   const CLAVE = "md_partida_v1"; // se mantiene: las partidas de la 0.1 se convierten con M.migrar
   const CLAVE_COL = "md_coleccion_v1"; // Codice, Cronicas, logros, records y ajustes: duran entre partidas
 
+  let piezaDesc = null; // 0.11: habilidad cuya descripcion se esta mostrando
+  let suprimirClic = false; // despues de mantener presionado no se usa la habilidad
+  let brebDest = "yo"; // v8.1: para quien es el proximo Brebaje del Alquimista
   let s = null;                 // estado de la partida [lo que se guarda]
   let pantalla = "portada";     // portada | clase | dificultad | juego
   let claseElegida = null;
@@ -29,7 +32,7 @@
   let difElegida = 1;
 
   /* ------------------------------------------------------------ COOPERATIVO ONLINE [estado de la sesion] */
-  const VERSION_RED = "0.9";
+  const VERSION_RED = "0.11";
   let red = null;               // transporte [MD_RED]
   let uid = null;
   let sala = null;              // { codigo, rol: anfitrion | invitado, ... }
@@ -100,7 +103,7 @@
   function textoGuardado() {
     const g = leerGuardado();
     if (!g) return "";
-    const nombres = { Guerrero: "Guerrero", Mago: "Mago", Picaro: "Pícaro", Paladin: "Paladín", Berserker: "Berserker" };
+    const nombres = { Guerrero: "Guerrero", Mago: "Mago", Picaro: "Pícaro", Paladin: "Paladín", Berserker: "Berserker", Alquimista: "Alquimista", Nigromante: "Nigromante" };
     return `${nombres[g.clase]} de nivel ${g.nivel}, piso ${g.piso}`;
   }
 
@@ -140,6 +143,10 @@
       else if (fueraDeCombate && s.puntosPendientes > 0) html += UI.hojaNivel(s);
       else if (fueraDeCombate && s.paginaNueva) html += UI.hojaPagina(s);
       else if (hoja === "objetos" && s.combate) html += UI.hojaObjetos(s);
+      else if (hoja === "frasco" && s.combate) html += UI.hojaFrasco(s);
+      else if (hoja === "brebaje" && s.combate) html += UI.hojaBrebaje(s, brebDest);
+      else if (hoja === "almas" && s.combate) html += UI.hojaAlmas(s);
+      else if (hoja === "desc" && s.combate) html += UI.hojaDescripcion(s, piezaDesc, usarConToque());
       else if (hoja === "equipo") html += UI.hojaEquipo(s);
     }
     app.innerHTML = html + UI.avisos(avisosVisibles);
@@ -189,7 +196,8 @@
       else if (ahora !== hp) flotar(t, ahora - hp);
       if (ahora < hp) {
         rastro(t.querySelector(".medidor"), hp, ahora, (e && e.max) || maxAntes[i] || 1);
-        if (!quieto) { t.classList.remove("golpeado"); void t.offsetWidth; t.classList.add("golpeado"); }
+        if (!quieto) { t.classList.remove("golpeado", "reaccion"); void t.offsetWidth; t.classList.add("golpeado"); }
+        if (!quieto && golpes && golpes.some((f) => f.t === "reaccion")) t.classList.add("reaccion");
         if (ahora === 0 && hp > 0 && !quieto) desarmar(t.querySelector(".sprite"));
       }
     });
@@ -245,6 +253,32 @@
     el.appendChild(f);
     setTimeout(() => f.remove(), 1100 + orden * 140);
   }
+
+  /* 0.11: tocar una habilidad muestra que hace [salvo con "usar con un toque" y si se puede usar] */
+  const usarConToque = () => !!M.coleccion().ajustes.toque;
+  function mostrarDescripcion(pieza) {
+    const h = M.habilidades(s).find((x) => x.accion === pieza);
+    const puede = h && h.ok && s.combate && !s.combate.pjAturdido;
+    if (usarConToque() && puede) return false;
+    piezaDesc = pieza;
+    hoja = "desc";
+    return true;
+  }
+  let temporizador = null;
+  app.addEventListener("pointerdown", (ev) => {
+    const el = ev.target.closest("[data-habil]");
+    if (!el || pantalla !== "juego" || !s || !s.combate) return;
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => {
+      suprimirClic = true;
+      piezaDesc = el.dataset.accion;
+      hoja = "desc";
+      if (navigator.vibrate && M.coleccion().ajustes.vibrar) navigator.vibrate(15);
+      dibujar();
+    }, 450);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((t) => app.addEventListener(t, () => clearTimeout(temporizador)));
+  app.addEventListener("contextmenu", (ev) => { if (ev.target.closest("[data-habil]")) ev.preventDefault(); });
 
   function jugar(accion) { procesar(() => M.accionJugador(s, accion, objetivo)); }
   /* Accion del companero humano [llega por la red] o de la IA si el anfitrion lo pide */
@@ -363,10 +397,23 @@
     },
     objetivo(v) { if (pantalla === "juego_inv") objetivoInv = +v; else objetivo = +v; },
     atacar() { jugar("atacar"); return true; },
-    habilidad() { jugar("habilidad"); return true; },
-    hab2() { jugar("hab2"); return true; },
-    hab3() { jugar("hab3"); return true; },
-    definitiva() { jugar("definitiva"); return true; },
+    habilidad(v, directo) {
+      if (!directo && mostrarDescripcion("habilidad")) return;
+      if (s.clase === "Alquimista") { hoja = "frasco"; return; }
+      if (s.clase === "Nigromante") { hoja = "almas"; return; }
+      jugar("habilidad"); return true;
+    },
+    hab2(v, directo) {
+      if (!directo && mostrarDescripcion("hab2")) return;
+      if (s.clase === "Alquimista") { hoja = "brebaje"; return; }
+      jugar("hab2"); return true;
+    },
+    hab3(v, directo) { if (!directo && mostrarDescripcion("hab3")) return; jugar("hab3"); return true; },
+    definitiva(v, directo) { if (!directo && mostrarDescripcion("definitiva")) return; jugar("definitiva"); return true; },
+    usar_hab(v) { hoja = null; return acciones[v](null, true); },
+    toque(v) { M.coleccion().ajustes.toque = v === "si"; guardarColeccion(); },
+    kit() { hoja = "equipo"; },
+    breb_dest(v) { brebDest = v; },
     esquivar() { jugar("esquivar"); return true; },
     usar(v) { jugar(v); return true; },
     objetos() { hoja = "objetos"; },
@@ -406,6 +453,7 @@
     if (el.classList.contains("velo") && ev.target !== el) return;
     const fn = acciones[el.dataset.accion];
     if (!fn) return;
+    if (suprimirClic) { suprimirClic = false; return; }
     const yaDibujo = fn(el.dataset.valor);
     if (!yaDibujo) dibujar();
   });

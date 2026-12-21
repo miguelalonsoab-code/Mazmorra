@@ -1,6 +1,6 @@
 // Generado por herramientas/extraer_datos.py desde el juego .bat. No editar a mano.
 window.MD_DATOS = {
- "version_bat": "v8.0",
+ "version_bat": "v8.2",
  "tablas": {
   "cfg_bono_esquiva": 10,
   "cfg_inmune_aturdir": 2,
@@ -48,6 +48,10 @@ window.MD_DATOS = {
   "cfg_a3_Paladin": 40,
   "cfg_a2_Berserker": 7,
   "cfg_a3_Berserker": 0,
+  "cfg_a2_Alquimista": 30,
+  "cfg_a3_Alquimista": 40,
+  "cfg_a2_Nigromante": 30,
+  "cfg_a3_Nigromante": 35,
   "cfg_attr_por_nivel": 1,
   "cfg_evasion_don": 10,
   "cfg_rec_a2": 2,
@@ -73,6 +77,50 @@ window.MD_DATOS = {
   "cfg_rugido_rango": 5,
   "cfg_rugido_ira": 20,
   "cfg_rugido_turnos": 2,
+  "cfg_frasco": 100,
+  "cfg_poc_campo": 35,
+  "cfg_catal_base": 40,
+  "cfg_catal_rango": 15,
+  "cfg_mezcla": 100,
+  "cfg_breb_turnos": 3,
+  "cfg_breb_furia_base": 20,
+  "cfg_breb_furia_rango": 5,
+  "cfg_breb_piel_base": 20,
+  "cfg_breb_piel_rango": 5,
+  "cfg_breb_tonico_base": 5,
+  "cfg_breb_tonico_rango": 1,
+  "cfg_breb_presteza_base": 20,
+  "cfg_breb_presteza_rango": 5,
+  "cfg_breb_presteza3_base": 0,
+  "cfg_breb_presteza3_rango": 5,
+  "cfg_breb_halcon_base": 10,
+  "cfg_breb_halcon_rango": 5,
+  "cfg_breb_claridad_base": 2,
+  "cfg_breb_claridad_rango": 4,
+  "cfg_breb_claridad_ira": 5,
+  "cfg_transmutacion": 10,
+  "cfg_duo_frasco": 10,
+  "cfg_saco": 3,
+  "cfg_esp_base": 70,
+  "cfg_esp_rango": 10,
+  "cfg_esp_turnos": 3,
+  "cfg_esp_vida": 50,
+  "cfg_esp_blanco": 40,
+  "cfg_alma_cura": 8,
+  "cfg_alma_grito": 25,
+  "cfg_alma_guardia": 25,
+  "cfg_alma_desarma": 30,
+  "cfg_alma_drena": 50,
+  "cfg_alma_oro": 5,
+  "cfg_alma_slime": 2,
+  "cfg_drenar": 140,
+  "cfg_drenar_cura": 50,
+  "cfg_estallido_base": 60,
+  "cfg_estallido_rango": 30,
+  "cfg_marea": 60,
+  "cfg_marea_vacia": 100,
+  "cfg_marea_turnos": 3,
+  "cfg_filacteria": 30,
   "cfg_piel_base": 12,
   "cfg_piel_rango": 5,
   "cfg_mana_base": 10,
@@ -82,6 +130,11 @@ window.MD_DATOS = {
   "cfg_furia_base": 35,
   "cfg_furia_rango": 10,
   "cfg_furtivo_rango": 5,
+  "cfg_destil_base": 5,
+  "cfg_destil_rango": 15,
+  "cfg_cosecha_vida_base": 2,
+  "cfg_cosecha_vida_rango": 2,
+  "cfg_cosecha_en_rango": 5,
   "cfg_costo_salvaje": 15,
   "cfg_sed": 40,
   "cfg_robo_max": 50,
@@ -94,11 +147,15 @@ window.MD_DATOS = {
   "attr_Picaro": "7 15 12 30 5 10 AGI",
   "attr_Paladin": "9 22 5 10 8 18 FUE",
   "attr_Berserker": "11 28 8 18 3 6 FUE",
+  "attr_Alquimista": "7 22 6 12 12 30 INT",
+  "attr_Nigromante": "5 18 6 12 12 28 INT",
   "base6_Guerrero": "55 1 2 88 9",
   "base6_Mago": "60 3 1 114 9",
   "base6_Picaro": "59 1 0 85 17",
   "base6_Paladin": "53 3 4 96 9",
   "base6_Berserker": "42 5 0 100 8",
+  "base6_Alquimista": "56 3 1 100 9",
+  "base6_Nigromante": "70 3 2 104 9",
   "cfg_vida_por_fue": 8,
   "cfg_def_por_agi": 3,
   "cfg_crit_por_agi": 4,
@@ -209,11 +266,15 @@ window.MD_DATOS = {
   "frag_txt_Picaro": "Danza de Dagas tambien hace sangrar a la horda",
   "frag_txt_Paladin": "Martillo Sagrado tambien aturde a la horda",
   "frag_txt_Berserker": "Golpe Salvaje alcanza a los demas enemigos por 50%",
+  "frag_txt_Alquimista": "Frasco pone 1 acumulacion mas del estado que elijas",
+  "frag_txt_Nigromante": "Levantar Alma: el espectro golpea a toda la horda al aparecer",
   "corona_txt_Guerrero": "Grito de Guerra dura 5 turnos y te cura 20% de tu vida",
   "corona_txt_Mago": "Congelar deja a la horda congelada 3 turnos",
   "corona_txt_Picaro": "Asesinato mata con 15% mas de vida y, si mata, se recarga al instante",
   "corona_txt_Paladin": "Juicio Divino tambien aturde a la horda",
   "corona_txt_Berserker": "Sed de Sangre dura 5 turnos",
+  "corona_txt_Alquimista": "Gran Mezcla tambien aturde a la horda 1 turno",
+  "corona_txt_Nigromante": "Marea de Almas deja un esqueleto comun 2 turnos",
   "cfg_prob_pagina": 25,
   "pagt_1": "La veta que canta",
   "pagt_2": "Latidos en la roca",
@@ -271,6 +332,18 @@ window.MD_DATOS = {
   "tal_Berserker_5_2": "PASPCT 10 Furia Sin Limite: Furia Creciente sube 10% mas",
   "tal_Berserker_7_1": "ENFR 1 Sed Insaciable: Sed de Sangre recarga 1 turno antes",
   "tal_Berserker_7_2": "A1SANG 2 Golpe Desgarrador: Golpe Salvaje deja sangrado x2 al objetivo",
+  "tal_Alquimista_3_1": "FRASCO2 1 Frasco Pesado: el Frasco pone 2 acumulaciones en vez de 1",
+  "tal_Alquimista_3_2": "BREBCOSTO 10 Manos Rapidas: el Brebaje cuesta 10 de energia menos",
+  "tal_Alquimista_5_1": "CADENA 1 Reaccion en Cadena: el Catalizador deja 1 acumulacion de cada estado que detono",
+  "tal_Alquimista_5_2": "MEZCLA2 1 Mezcla Doble: el Brebaje lo beben tu y tu aliado [solo: dura 2 turnos mas]",
+  "tal_Alquimista_7_1": "VOLATIL 40 Formula Volatil: Gran Mezcla hace +40% de dano y recarga 1 turno antes",
+  "tal_Alquimista_7_2": "BOLSILLO2 1 Bolsillo Hondo: el Don te da 2 Pociones de Campo por pelea",
+  "tal_Nigromante_3_1": "ESPDUR 1 Alma Vieja: los espectros duran 1 turno mas",
+  "tal_Nigromante_3_2": "SACO4 1 Saco Hondo: guardas hasta 4 almas",
+  "tal_Nigromante_5_1": "ESPDMG 25 Huesos Afilados: los espectros pegan 25% mas",
+  "tal_Nigromante_5_2": "DRENAJE 50 Drenaje Profundo: Drenar Vida cura todo el dano que hace",
+  "tal_Nigromante_7_1": "LEGION 1 Legion: puedes tener 2 espectros a la vez",
+  "tal_Nigromante_7_2": "MAREA 30 Marea Negra: la Marea de Almas hace +30% y recarga 1 turno antes",
   "cfg_enmax_Guerrero": 100,
   "cfg_engana_Guerrero": 20,
   "cfg_hab_Guerrero": 40,
@@ -291,6 +364,14 @@ window.MD_DATOS = {
   "cfg_engana_Berserker": 15,
   "cfg_hab_Berserker": 0,
   "cfg_def_Berserker": 70,
+  "cfg_enmax_Alquimista": 136,
+  "cfg_engana_Alquimista": 20,
+  "cfg_hab_Alquimista": 30,
+  "cfg_def_Alquimista": 90,
+  "cfg_enmax_Nigromante": 140,
+  "cfg_engana_Nigromante": 15,
+  "cfg_hab_Nigromante": 30,
+  "cfg_def_Nigromante": 90,
   "cfg_ira_por_dano": 30,
   "cfg_ira_inicial": 20,
   "cfg_def_enfriamiento": 4,
@@ -378,6 +459,8 @@ window.MD_DATOS = {
   "encl_Picaro": "LETAL VAMP CODICIA PRISA",
   "encl_Paladin": "CONSAG TRUENO ROMPE MUDEZ",
   "encl_Berserker": "SANG VIDA EJECUT DESARMA",
+  "encl_Alquimista": "IGNEO ESCAR ARCANO PRISA",
+  "encl_Nigromante": "MUDEZ VIDA ARCANO EJECUT",
   "encs_CONSAG": "Consagrado",
   "encs_TRUENO": "Atronador",
   "encs_EJECUT": "Ejecutor",
@@ -404,6 +487,8 @@ window.MD_DATOS = {
   "encs_LEG_Picaro": "Sombra Eterna",
   "encs_LEG_Paladin": "Luz del Alba",
   "encs_LEG_Berserker": "Ira Ancestral",
+  "encs_LEG_Alquimista": "Transmutacion",
+  "encs_LEG_Nigromante": "Filacteria",
   "encs_DESARMA": "Desarmador",
   "encs_MUDEZ": "Mudez",
   "encs_PRISA": "Presteza",
@@ -463,6 +548,40 @@ window.MD_DATOS = {
   "compa_nom_Picaro": "Vex",
   "compa_nom_Paladin": "Seraphine",
   "compa_nom_Berserker": "Ulfgar",
+  "compa_nom_Alquimista": "Ilse",
+  "compa_nom_Nigromante": "Corvin",
+  "alma_nom_ESQ": "Esqueleto comun",
+  "alma_nom_B1": "Goblin",
+  "alma_nom_C1": "Chaman Goblin",
+  "alma_nom_L1": "Slime",
+  "alma_nom_B2": "Esqueleto",
+  "alma_nom_A2": "Arquero Esqueleto",
+  "alma_nom_N2": "Nigromante",
+  "alma_nom_B3": "Orco",
+  "alma_nom_C3": "Chaman Orco",
+  "alma_nom_R3": "Ladron",
+  "alma_nom_B4": "Caballero Oscuro",
+  "alma_nom_A4": "Arquero Oscuro",
+  "alma_nom_N4": "Nigromante Oscuro",
+  "alma_nom_J": "Gorrash",
+  "alma_nom_W": "Guardian de la Cueva",
+  "alma_nom_X": "Mimic",
+  "alma_txt_ESQ": "solo golpea",
+  "alma_txt_B1": "bombas: golpea a toda la horda con la mitad de dano",
+  "alma_txt_C1": "cura: te cura 8% de tu vida cada turno",
+  "alma_txt_L1": "se divide: al terminar deja un espectro pequeno 2 turnos",
+  "alma_txt_B2": "huesos rotos: 30% de desarmar al que golpea",
+  "alma_txt_A2": "tiro doble: golpea dos veces",
+  "alma_txt_N2": "drena: te cura la mitad del dano que hace",
+  "alma_txt_B3": "grito de guerra: tu dano +25% mientras este",
+  "alma_txt_C3": "cura: te cura 8% de tu vida cada turno",
+  "alma_txt_R3": "roba: cada golpe te da oro",
+  "alma_txt_B4": "guardia: recibes 25% menos dano mientras este",
+  "alma_txt_A4": "tiro doble: golpea dos veces",
+  "alma_txt_N4": "drena: te cura la mitad del dano que hace",
+  "alma_txt_J": "rey de la horda: golpe x2 y tu dano +25%",
+  "alma_txt_W": "cola: aturde a la horda al aparecer y dura 1 turno mas",
+  "alma_txt_X": "mordida: golpe x2 al enemigo con mas vida",
   "bes_B1": "GOBLIN",
   "bes_C1": "CHAMAN_GOBLIN",
   "bes_L1": "SLIME",
@@ -483,6 +602,8 @@ window.MD_DATOS = {
   "nellf_4": "Los ladrones huyen rapido. Si te roban, persiguelos primero.",
   "nellf_5": "En el Abismo las armas legendarias brillan raro, como si tuvieran dos runas.",
   "nellf_6": "Un escudo vale mas que una espada, dice mi tio. Una pocion vale mas que los dos.",
+  "nellf_ALQ": "Ese mandil... mi mama tenia uno igual. Toma, te guarde esto: era suyo.",
+  "nellf_NIG": "Hueles a cripta. Igual te vendo, eh, pero no toques nada.",
   "nellp_P1": "Bebela despacio. O rapido, si te estan pegando.",
   "nellp_P2": "La receta es de mi tio. El sabor tambien, lo siento.",
   "nellp_E1": "Brilla en la oscuridad: no la guardes junto a la pierna.",
@@ -538,6 +659,9 @@ window.MD_DATOS = {
   "tal_habdmg": 0,
   "tal_enfr": 0,
   "tal_robo": 0,
+  "alma_grito": 0,
+  "alma_guardia": 0,
+  "alma_n": 0,
   "bes_n": 0,
   "rec_idx": 0
  },
@@ -625,6 +749,40 @@ window.MD_DATOS = {
    "pechera": "Pieles Rasgadas",
    "pechera_def": 1,
    "botas": "Botas de Piel",
+   "botas_def": 1
+  },
+  "Alquimista": {
+   "clase": "Alquimista",
+   "base_vida": 56,
+   "base_dano": 2,
+   "base_def": 1,
+   "prob_esquiva": 2,
+   "hab_nombre": "Frasco [AoE + un estado a elegir]",
+   "arma": "Mano de Mortero Rajada [Comun]",
+   "arma_dano": 10,
+   "arma_legendaria": 0,
+   "casco": "Capucha Chamuscada",
+   "casco_def": 1,
+   "pechera": "Mandil Manchado",
+   "pechera_def": 2,
+   "botas": "Botas de Suela Quemada",
+   "botas_def": 1
+  },
+  "Nigromante": {
+   "clase": "Nigromante",
+   "base_vida": 70,
+   "base_dano": 3,
+   "base_def": 2,
+   "prob_esquiva": 2,
+   "hab_nombre": "Levantar Alma [un espectro pelea a tu lado]",
+   "arma": "Baston de Hueso Astillado [Comun]",
+   "arma_dano": 9,
+   "arma_legendaria": 0,
+   "casco": "Capucha Raida",
+   "casco_def": 1,
+   "pechera": "Tunica de Sepulturero",
+   "pechera_def": 2,
+   "botas": "Sandalias de Ceniza",
    "botas_def": 1
   }
  },
@@ -770,6 +928,26 @@ window.MD_DATOS = {
    ],
    "fuente": "Saga de los clanes del norte"
   },
+  "AI_Alquimista": {
+   "nombre": "Mano de Mortero Rajada [inicial]",
+   "texto": [
+    "La mano de mortero del taller del puerto. Se rajo",
+    "la noche en que tu maestra la golpeo contra la mesa",
+    "porque una formula no salia. Nunca la cambio: decia",
+    "que la raja le recordaba que no habia que rendirse."
+   ],
+   "fuente": "Nell, aprendiz de Tobias"
+  },
+  "AI_Nigromante": {
+   "nombre": "Baston de Hueso Astillado [inicial]",
+   "texto": [
+    "El baston que te dieron el dia que entraste al Culto",
+    "de la Ceniza. Es un hueso de enano tallado; nunca te",
+    "dijeron de quien. Lo astillaste la noche que huiste,",
+    "y desde entonces los muertos te escuchan mejor."
+   ],
+   "fuente": "Diario de Borin"
+  },
   "AC_Guerrero": {
    "nombre": "Mandoble [cofre]",
    "texto": [
@@ -817,6 +995,26 @@ window.MD_DATOS = {
     "Cortaban roca, no hombres... hasta la noche del",
     "fuego. Los que sobrevivieron aprendieron rapido",
     "la diferencia."
+   ],
+   "fuente": "Dicho de los mineros"
+  },
+  "AC_Alquimista": {
+   "nombre": "Alambique [cofre]",
+   "texto": [
+    "Los alquimistas del Gremio bajaban con alambiques de",
+    "campana para destilar lo que encontraban abajo. Los",
+    "que volvian contaban que la roca de las Fauces suda",
+    "un aceite que arde sin humo."
+   ],
+   "fuente": "Registro del Gremio"
+  },
+  "AC_Nigromante": {
+   "nombre": "Guadana [cofre]",
+   "texto": [
+    "Las guadanas de los sepultureros de Valdren cortaban",
+    "el musgo de las tumbas. El Culto las afilo para otra",
+    "cosecha. En tus manos vuelven a servir a los muertos,",
+    "no a quien los usa."
    ],
    "fuente": "Dicho de los mineros"
   },
@@ -869,6 +1067,28 @@ window.MD_DATOS = {
     "dolor que pide cada golpe lo pagan ellos por ti."
    ],
    "fuente": "Saga de los clanes del norte"
+  },
+  "ENC_LEG_Alquimista": {
+   "nombre": "Transmutacion [legendario]",
+   "texto": [
+    "Tu maestra copio esta runa de una pared de Valdren",
+    "y nunca supo leerla. Thrain la habria llamado runa",
+    "de cambio: lo que se rompe deja algo a cambio. Cada",
+    "enemigo que cae por tu Catalizador te devuelve",
+    "fuerzas."
+   ],
+   "fuente": "Runas de Thrain"
+  },
+  "ENC_LEG_Nigromante": {
+   "nombre": "Filacteria [legendario]",
+   "texto": [
+    "Un frasco de hueso donde el Culto guardaba un pedazo",
+    "de alma para que nunca terminara de irse. Tu lo usas",
+    "al reves: cuando un espectro se despide, a veces su",
+    "alma se queda un rato mas contigo, para pelear otra",
+    "vez."
+   ],
+   "fuente": "Runas de Thrain"
   },
   "CI_Guerrero": {
    "nombre": "Yelmo Abollado [inicial]",
@@ -989,6 +1209,24 @@ window.MD_DATOS = {
    ],
    "fuente": "Saga de los clanes del norte"
   },
+  "CI_Alquimista": {
+   "nombre": "Capucha Chamuscada [inicial]",
+   "texto": [
+    "Una capucha de lana con el borde quemado. En el",
+    "taller del puerto dicen que quien no tiene una",
+    "capucha chamuscada todavia no ha aprendido nada."
+   ],
+   "fuente": "Dicho del taller del puerto"
+  },
+  "CI_Nigromante": {
+   "nombre": "Capucha Raida [inicial]",
+   "texto": [
+    "La capucha gris de los acolitos del Culto. Le",
+    "arrancaste el simbolo de la ceniza con los dientes.",
+    "Todavia se ve la marca donde estaba."
+   ],
+   "fuente": "Diario de Borin"
+  },
   "PI_Berserker": {
    "nombre": "Pieles Rasgadas [inicial]",
    "texto": [
@@ -997,6 +1235,25 @@ window.MD_DATOS = {
     "recuerdo, y nadie borra sus recuerdos."
    ],
    "fuente": "Saga de los clanes del norte"
+  },
+  "PI_Alquimista": {
+   "nombre": "Mandil Manchado [inicial]",
+   "texto": [
+    "Cuero grueso con manchas de todos los colores. Las",
+    "verdes son de acido, las negras de brea y las rojas",
+    "mejor no preguntes. Mi mama tenia uno igual, con las",
+    "mismas manchas en el mismo lugar."
+   ],
+   "fuente": "Nell, aprendiz de Tobias"
+  },
+  "PI_Nigromante": {
+   "nombre": "Tunica de Sepulturero [inicial]",
+   "texto": [
+    "Antes del Culto cavabas tumbas en el cementerio del",
+    "puerto. Es la unica ropa que conservas de entonces:",
+    "huele a tierra mojada, y a ti eso te tranquiliza."
+   ],
+   "fuente": "Nell, aprendiz de Tobias"
   },
   "BI_Berserker": {
    "nombre": "Botas de Piel [inicial]",
@@ -1007,6 +1264,26 @@ window.MD_DATOS = {
     "inviernos."
    ],
    "fuente": "Saga de los clanes del norte"
+  },
+  "BI_Alquimista": {
+   "nombre": "Botas de Suela Quemada [inicial]",
+   "texto": [
+    "Pisaste un charco de aceite de brasa tu primer dia",
+    "de taller. Tu maestra se rio una semana entera y",
+    "despues te regalo estas botas: la suela ya estaba",
+    "quemada, asi que no habia nada que perder."
+   ],
+   "fuente": "Nell, aprendiz de Tobias"
+  },
+  "BI_Nigromante": {
+   "nombre": "Sandalias de Ceniza [inicial]",
+   "texto": [
+    "Los acolitos caminan descalzos sobre la ceniza para",
+    "mostrar devocion. Tu te hiciste estas sandalias con",
+    "la primera paga que robaste al Culto. Fue tu primer",
+    "acto de herejia."
+   ],
+   "fuente": "Dicho de los callejones"
   },
   "CC_Guerrero": {
    "nombre": "Casco de Guerrero [cofre]",
@@ -1126,6 +1403,24 @@ window.MD_DATOS = {
    ],
    "fuente": "Nell, aprendiz de Tobias"
   },
+  "CC_Alquimista": {
+   "nombre": "Capucha de Alquimista [cofre]",
+   "texto": [
+    "Capuchas con un cristal ahumado para los ojos. Los",
+    "alquimistas del Gremio las usaban para mirar las",
+    "llamas de colores sin quedarse ciegos."
+   ],
+   "fuente": "Registro del Gremio"
+  },
+  "CC_Nigromante": {
+   "nombre": "Casco de Nigromante [cofre]",
+   "texto": [
+    "Mascaras de hueso de los sacerdotes del Culto. Dicen",
+    "que dejan ver a los muertos que se quedaron cerca.",
+    "Tobias no las toca: las vende con guantes."
+   ],
+   "fuente": "Tobias el Tuerto"
+  },
   "PC_Berserker": {
    "nombre": "Armadura de Berserker [cofre]",
    "texto": [
@@ -1135,6 +1430,26 @@ window.MD_DATOS = {
    ],
    "fuente": "Tobias el Tuerto"
   },
+  "PC_Alquimista": {
+   "nombre": "Mandil de Alquimista [cofre]",
+   "texto": [
+    "Mandil con un bolsillo cosido por dentro para cada",
+    "frasco. Tobias jura que le vendio uno igual a una",
+    "mujer del puerto hace muchos anos, y que todavia le",
+    "debe la cuenta. Despues se queda callado un rato."
+   ],
+   "fuente": "Tobias el Tuerto"
+  },
+  "PC_Nigromante": {
+   "nombre": "Armadura de Nigromante [cofre]",
+   "texto": [
+    "Ropajes negros cosidos con hilo de plata para que",
+    "las almas no se queden pegadas a la tela. Los",
+    "sacerdotes del Culto los usan en las Criptas del",
+    "Olvido."
+   ],
+   "fuente": "Diario de Borin"
+  },
   "BC_Berserker": {
    "nombre": "Botas de Berserker [cofre]",
    "texto": [
@@ -1143,6 +1458,25 @@ window.MD_DATOS = {
     "Salones de Guerra. Ahora cargas tu."
    ],
    "fuente": "Tobias el Tuerto"
+  },
+  "BC_Alquimista": {
+   "nombre": "Botas de Alquimista [cofre]",
+   "texto": [
+    "Suela de corcho y cuero encerado: no resbalan en el",
+    "acido ni sacan chispas de la piedra. Un alquimista",
+    "que saca chispas cerca de sus frascos no lo hace dos",
+    "veces."
+   ],
+   "fuente": "Dicho del taller del puerto"
+  },
+  "BC_Nigromante": {
+   "nombre": "Botas de Nigromante [cofre]",
+   "texto": [
+    "Botas que no hacen ruido sobre la piedra. Los",
+    "muertos se asustan con los pasos, dicen en el Culto.",
+    "Nell dice que la que se asusta es ella."
+   ],
+   "fuente": "Nell, aprendiz de Tobias"
   },
   "ACC_RFUERZA": {
    "nombre": "Anillo de Fuerza",

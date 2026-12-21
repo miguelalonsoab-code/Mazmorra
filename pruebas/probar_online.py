@@ -32,7 +32,7 @@ with sync_playwright() as p:
     for nombre, pag in (("anfitrion", A), ("invitado", B)):
         pag.on("pageerror", lambda e, n=nombre: errores.append(f"{n}: {e}"))
         pag.on("console", lambda m, n=nombre: errores.append(f"{n}: {m.text}") if m.type == "error" else None)
-    A.goto(URL); A.evaluate("localStorage.clear()"); A.reload(); A.wait_for_timeout(400)
+    A.goto(URL); A.evaluate("localStorage.clear()"); A.evaluate("localStorage.setItem('md_coleccion_v1', JSON.stringify({ajustes:{vibrar:false,toque:true}}))"); A.reload(); A.wait_for_timeout(400)
     B.goto(URL); B.wait_for_timeout(400)
 
     # --- el anfitrion crea la sala
@@ -85,7 +85,7 @@ with sync_playwright() as p:
                         clic(B, sel); turnos_inv += 1; break
                 A.wait_for_timeout(300)
             else:
-                for sel in ("[data-accion=definitiva]:not([disabled])", "[data-accion=habilidad]:not([disabled])", "[data-accion=atacar]:not([disabled])"):
+                for sel in ("[data-accion=definitiva]:not([disabled]):not([aria-disabled])", "[data-accion=habilidad]:not([disabled]):not([aria-disabled])", "[data-accion=atacar]:not([disabled])"):
                     if hay(A, sel):
                         clic(A, sel); break
                 A.wait_for_timeout(200)

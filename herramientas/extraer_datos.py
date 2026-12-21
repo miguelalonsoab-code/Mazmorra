@@ -13,8 +13,8 @@ import sys
 
 PREFIJOS = ("cfg_", "attr_", "base6_", "itm_", "itmd_", "itmcd_", "rec_", "encn_", "encs_",
             "encl_", "frag_txt_", "corona_txt_", "nellf_", "nellp_", "compa_nom_", "spr_",
-            "pagt_", "bes_", "comp_", "runa_fija_", "runa_plana_", "lista_obj_", "accl_", "accn_", "accv_", "tal_")
-CLASES = ["Guerrero", "Mago", "Picaro", "Paladin", "Berserker"]
+            "pagt_", "bes_", "comp_", "runa_fija_", "runa_plana_", "lista_obj_", "accl_", "accn_", "accv_", "tal_", "alma_")
+CLASES = ["Guerrero", "Mago", "Picaro", "Paladin", "Berserker", "Alquimista", "Nigromante"]
 SET_RE = re.compile(r'^\s*set "([A-Za-z0-9_]+)=(.*)"\s*$')
 
 

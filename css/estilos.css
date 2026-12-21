@@ -665,3 +665,30 @@ body[data-abismo="1"]::after {
 .kit dd { margin: 0; color: var(--hueso-tenue); font-size: 0.92rem; }
 .flota.fx-luz { color: #f6e3a1; font-size: 1rem; }
 .kit dt .tenue { font-weight: 400; }
+
+/* ---------------------------------------------------------------- 0.10: Alquimista */
+.flota.fx-reaccion { color: #e6a8f2; font-size: 1.3rem; }
+.hoja .pestanas { margin-bottom: var(--s2); }
+@media (prefers-reduced-motion: no-preference) {
+  .enemigo.golpeado.reaccion .sprite { animation: reaccion 520ms ease; }
+  @keyframes reaccion { 0% { color: #e6a8f2; text-shadow: 0 0 10px #b45fd0; } 60% { color: #a9d68f; } 100% { text-shadow: none; } }
+}
+
+/* ---------------------------------------------------------------- 0.11: Nigromante y descripciones */
+.acciones .boton.apagado { opacity: 0.5; }
+.acciones .boton.habil { -webkit-touch-callout: none; user-select: none; }
+.hoja-desc .tipo-pieza { margin: 0; color: var(--oro); font-size: 0.85rem; }
+.hoja-desc h3 { margin-top: 2px; }
+.espectro {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s2);
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px dashed #6f7f99;
+  border-radius: 6px;
+  background: rgba(120, 140, 180, 0.08);
+}
+.espectro .sprite { color: #b9c7e6; opacity: 0.8; font-size: 0.62rem; text-shadow: 0 0 6px #8aa0d6; }
+.espectro .nombre { color: #c9d5f0; font-weight: 700; }
+.flota.fx-espectro { color: #b9c7e6; }
