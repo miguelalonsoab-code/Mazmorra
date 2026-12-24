@@ -100,11 +100,15 @@ window_set(100);
 r = M.accionJugador(s, "atacar", 0);
 ok(tiene(r, "segundo golpe") && tiene(r, "tercer golpe"), "Presteza: segundo y tercer golpe");
 window_set(null, bak);
-// Ilse, la companera
-s = M.nuevaPartida("Guerrero", 1, false, false, "Alquimista"); M.entrarPiso(s); s.oferta = null; M.nuevaHorda(s);
-s.combate.enemigos.forEach((e) => { e.hp = e.max = 999; e.afijo = null; });
-s.compa.en = 999; s.compa.defCd = 9; s.vida = s.vidaMax = 9999;
+// 0.12: Ilse es una heroina completa del grupo: le da su brebaje a quien no tiene
+s = M.nuevaPartida("Guerrero", 1, false, false, "Alquimista"); M.entrarPiso(s); s.oferta = null;
+M.como(s, 1, () => { s.nivel = 9; s.puntosPendientes = 8; for (const id of ["a2", "a2", "a3", "hab", "def", "pas", "a2", "a3"]) M.elegirPunto(s, id); });
+M.nuevaHorda(s);
+s.combate.enemigos.forEach((e) => { e.hp = e.max = 999; e.afijo = null; e.tipo = "B"; });
+s.vida = s.vidaMax = 9999;
+M.como(s, 1, () => { s.combate.defCd = 9; s.energia = 999; });
 r = M.accionJugador(s, "atacar", 0);
+M.jugarIA(s); M.activar(s, 0);
 ok(s.combate.breb && s.combate.breb.t > 0, `Ilse te da un brebaje [${s.combate.breb && s.combate.breb.tipo}]`);
 // ---------------- v8.2: Nigromante
 const tres = (s) => { const c = s.combate; while (c.enemigos.length < 3) c.enemigos.push(JSON.parse(JSON.stringify(c.enemigos[0]))); c.enemigos.forEach((e) => { e.hp = e.max = 999; }); return c; };
@@ -138,11 +142,13 @@ ok(esp && esp.hp > 0, `el esqueleto comun tiene vida [${esp && esp.hp}]`);
 const d = M.descripcion(s, "hab3");
 ok(d && d.nombre === "Estallido de Huesos" && d.costo, "descripcion de una activa con su costo");
 ok(M.CLASES.every((k) => ["don", "habilidad", "hab2", "hab3", "pas", "definitiva"].every((p) => M.descripcion(M.nuevaPartida(k, 1, true), p))), "las 7 clases tienen descripcion de sus 6 piezas");
+// 0.12: Corvin levanta espectros con el kit completo del Nigromante
 s = M.nuevaPartida("Guerrero", 1, false, false, "Nigromante"); M.entrarPiso(s); s.oferta = null; M.nuevaHorda(s);
 s.combate.enemigos.forEach((e) => { e.hp = e.max = 999; e.afijo = null; e.tipo = "B"; });
-s.compa.en = 999; s.compa.defCd = 9; s.vida = s.vidaMax = 9999;
+s.vida = s.vidaMax = 9999;
 r = M.accionJugador(s, "atacar", 0);
-ok(s.compa.espT > 0 || tiene(r, "Levantar Muerto"), "Corvin levanta un espectro");
+const rc = M.jugarIA(s);
+ok(M.combateDe(s, 1).espectros.length > 0 || rc.log.some((l) => l.m.includes("Levantar Alma")), "Corvin levanta un espectro");
 function window_set(v, b) {
   const T = ctx.window.MD_DATOS.tablas;
   if (v !== null) { T.cfg_breb_presteza_base = v; T.cfg_breb_presteza3_base = v; }

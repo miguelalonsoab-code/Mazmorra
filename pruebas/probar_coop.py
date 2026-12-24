@@ -1,22 +1,11 @@
-"""Partida cooperativa en el navegador (390x844): Mago + Seraphine hasta el piso 4 o 600 acciones.
+"""Grupo sin conexion [0.12]: tu heroe y 4 companeros IA con su kit completo, en Chromium con tamano de celular.
+Juega hasta el piso 4 tocando la pantalla como una persona: pelea, cofres, eventos, Tobias y Listo.
+Revisa que no quede trabado en ninguna pantalla y que no haya errores.
 Uso: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers python3 pruebas/probar_coop.py [url]"""
 import sys
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765/"
-
-
-def visible(pag, sel):
-    return pag.locator(sel).count() > 0
-
-
-
-def clic(pag, sel):
-    try:
-        pag.locator(sel).first.click(timeout=2500)
-    except Exception:
-        pag.wait_for_timeout(300)
-
 
 with sync_playwright() as p:
     nav = p.chromium.launch()
@@ -24,95 +13,63 @@ with sync_playwright() as p:
     errores = []
     pag.on("pageerror", lambda e: errores.append(str(e)))
     pag.on("console", lambda m: errores.append(m.text) if m.type == "error" else None)
-    pag.goto(URL)
-    pag.evaluate("localStorage.setItem('md_coleccion_v1', JSON.stringify({ajustes:{vibrar:false,toque:true}}))")
-    pag.reload()
-    pag.wait_for_timeout(500)
-    pag.click("[data-accion=nueva]")
-    pag.click("[data-accion=clase][data-valor=Mago]")
-    pag.click("[data-accion=dificultad][data-valor='1']")
-    pag.screenshot(path="/tmp/coop_1_modo.png", full_page=True)
-    pag.click("[data-accion=modo][data-valor=coop]")
-    pag.screenshot(path="/tmp/coop_2_compa.png", full_page=True)
-    pag.click("[data-accion=compa][data-valor=Paladin]")
-    acciones, pociones_compa, fotos = 0, 0, set()
-    while acciones < 600:
-        acciones += 1
-        piso = pag.evaluate("JSON.parse(localStorage.getItem('md_partida_v1')||'{}').piso") or 0
-        if piso >= 4:
-            break
-        if visible(pag, ".velo") and not visible(pag, "[data-accion=talento], [data-accion=punto], [data-accion=cerrar_pagina]"):
-            print("hoja inesperada:", pag.locator(".velo").first.inner_text()[:300].replace("\n", " | "))
-            pag.screenshot(path="/tmp/coop_x_velo.png"); break
-        if visible(pag, "[data-accion=talento]"):
-            clic(pag, "[data-accion=talento]"); continue
-        if visible(pag, "[data-accion=punto]:not([disabled])"):
-            pag.locator("[data-accion=punto]:not([disabled])").first.click(); continue
-        if visible(pag, "[data-accion=cerrar_pagina]"):
-            clic(pag, "[data-accion=cerrar_pagina]"); continue
-        if visible(pag, "[data-accion=salir_intro]"):
-            clic(pag, "[data-accion=salir_intro]"); continue
-        if visible(pag, "[data-accion=contrato]"):
-            clic(pag, "[data-accion=contrato][data-valor=no]"); continue
-        if visible(pag, "[data-accion=guardian]"):
-            clic(pag, "[data-accion=guardian][data-valor=no]"); continue
-        if visible(pag, "[data-accion=evento][data-valor=no]"):
-            clic(pag, "[data-accion=evento][data-valor=no]"); continue
-        if visible(pag, "[data-accion=cerrar_evento]"):
-            clic(pag, "[data-accion=cerrar_evento]"); continue
-        if visible(pag, "[data-accion=cofre]"):
-            if visible(pag, ".comparar") and "Para " in pag.locator(".comparar").first.inner_text() and "cofre_compa" not in fotos:
-                fotos.add("cofre_compa"); pag.screenshot(path="/tmp/coop_8_cofre_compa.png", full_page=True)
-            clic(pag, "[data-accion=cofre]"); continue
-        if visible(pag, "[data-accion=avanzar]") and "taller" not in fotos:
-            fotos.add("taller")
-            clic(pag, "[data-accion=taller]")
-            clic(pag, "[data-accion=seccion][data-valor=compa]")
-            pag.screenshot(path="/tmp/coop_6_taller_compa.png", full_page=True)
-            if visible(pag, "[data-accion=dar_compa]:not([disabled])"):
-                clic(pag, "[data-accion=dar_compa]:not([disabled])")
-                pag.screenshot(path="/tmp/coop_7_dado.png", full_page=True)
-            clic(pag, "[data-accion=tienda]")
+    pag.goto(URL); pag.evaluate("localStorage.clear()")
+    pag.evaluate("localStorage.setItem('md_coleccion_v1', JSON.stringify({ajustes:{vibrar:false,toque:true}}))"); pag.reload(); pag.wait_for_timeout(300)
+
+    def clic(sel):
+        try:
+            pag.locator(sel).first.click(timeout=2000)
+            return True
+        except Exception:
+            return False
+
+    clic("[data-accion=nueva]"); clic("[data-accion=clase][data-valor=Berserker]"); clic("[data-accion=dificultad][data-valor='1']")
+    clic("[data-accion=modo][data-valor=coop]")
+    for c in ["Paladin", "Alquimista", "Nigromante", "Mago"]:
+        clic(f"[data-accion=compa][data-valor={c}]")
+    pag.screenshot(path="/tmp/coop_1_compas.png", full_page=True)
+    clic("[data-accion=empezar_grupo]")
+    fotos, quieto, ultimo, pociones_aliado = set(), 0, None, 0
+    for paso in range(1500):
+        d = pag.evaluate("MD_APP_DEBUG()")
+        e = d["miEscena"]
+        clave = (e, d["piso"], d["turno"])
+        quieto = quieto + 1 if clave == ultimo else 0
+        ultimo = clave
+        if quieto > 60:
+            raise SystemExit(f"trabado en {d}")
+        if e not in fotos:
+            fotos.add(e); pag.screenshot(path=f"/tmp/coop_{e}.png", full_page=True)
+        if pag.locator(".velo .hoja").count():
+            if not (clic(".hoja [data-accion=talento]") or clic(".hoja [data-accion=punto]:not([disabled])") or clic(".hoja [data-accion=cerrar_pagina]")):
+                clic(".hoja [data-accion=cerrar]")
             continue
-        if visible(pag, ".comparar") and "Para " in pag.locator(".comparar").first.inner_text() and "cofre_compa" not in fotos:
-            fotos.add("cofre_compa"); pag.screenshot(path="/tmp/coop_8_cofre_compa.png", full_page=True)
-        if visible(pag, "[data-accion=avanzar]"):
-            if visible(pag, "[data-accion=comprar][data-valor=descanso]:not([disabled])"):
-                clic(pag, "[data-accion=comprar][data-valor=descanso]")
-            clic(pag, "[data-accion=avanzar]"); continue
-        if visible(pag, "[data-accion=pelear]"):
-            pag.wait_for_timeout(1500)
-            if visible(pag, ".velo"):
-                continue
-            if "pasillo" not in fotos:
-                fotos.add("pasillo"); pag.screenshot(path="/tmp/coop_5_pasillo.png", full_page=True)
-            clic(pag, "[data-accion=pelear]"); continue
-        if visible(pag, "[data-accion=nueva]") and visible(pag, ".resumen"):
-            print("derrota en el piso", piso); break
-        if visible(pag, ".compa-panel"):
-            if "combate" not in fotos and pag.locator(".enemigo").count() >= 2:
-                fotos.add("combate"); pag.screenshot(path="/tmp/coop_3_combate.png")
-            caido = pag.evaluate("JSON.parse(localStorage.getItem('md_partida_v1')).compa.caido")
-            if caido and visible(pag, "[data-accion=objetos]:not([disabled])"):
-                clic(pag, "[data-accion=objetos]")
-                if "objetos" not in fotos:
-                    fotos.add("objetos"); pag.screenshot(path="/tmp/coop_4_objetos.png")
-                if visible(pag, "[data-valor=pocion_compa]:not([disabled])"):
-                    clic(pag, "[data-valor=pocion_compa]"); pociones_compa += 1
+        if e == "combate":
+            # si un aliado cayo, darle una pocion
+            if pag.locator(".ficha.caido").count() and clic("[data-accion=objetos]"):
+                if clic(".hoja [data-valor^='pocion:']:not([disabled])"):
+                    pociones_aliado += 1
                 else:
-                    clic(pag, ".hoja [data-accion=cerrar]")
-                pag.wait_for_timeout(200); continue
-            if visible(pag, "[data-accion=definitiva]:not([disabled]):not([aria-disabled])"):
-                clic(pag, "[data-accion=definitiva]")
-            elif visible(pag, "[data-accion=habilidad]:not([disabled]):not([aria-disabled])"):
-                clic(pag, "[data-accion=habilidad]")
-            elif visible(pag, "[data-accion=atacar]:not([disabled])"):
-                clic(pag, "[data-accion=atacar]")
-            pag.wait_for_timeout(80); continue
-        pag.wait_for_timeout(300)
-    s = pag.evaluate("JSON.parse(localStorage.getItem('md_partida_v1')||'null')")
+                    clic(".hoja [data-accion=cerrar]")
+            elif not (clic("[data-accion=definitiva]:not([aria-disabled])") or clic("[data-accion=atacar]")):
+                pag.wait_for_timeout(100)
+        elif e == "intro_piso": clic("[data-accion=salir_intro]")
+        elif e == "contrato": clic("[data-accion=contrato][data-valor=si]")
+        elif e == "guardian": clic("[data-accion=guardian][data-valor=no]")
+        elif e == "entre_hordas": clic("[data-accion=pelear]")
+        elif e == "evento": clic("[data-accion=evento][data-valor=si]") or clic("[data-accion=cerrar_evento]")
+        elif e == "cofre": clic("[data-accion=cofre]")
+        elif e == "tienda": clic("[data-accion=comprar][data-valor=pocion]:not([disabled])"); clic("[data-accion=avanzar]")
+        elif e in ("derrota", "victoria_final"): break
+        pag.wait_for_timeout(25)
+        if d["piso"] and d["piso"] >= 4:
+            break
+    final = pag.evaluate("MD_APP_DEBUG()")
+    pag.screenshot(path="/tmp/coop_final.png", full_page=True)
+    s = pag.evaluate("JSON.parse(localStorage.getItem('md_partida_v1') || 'null')")
     if s:
-        k = s["compa"]
-        print(f"piso {s['piso']} | nivel {s['nivel']} | {k['nom']} vida {k['vida']}/{k['vidaMax']} atk {k['atk']} | pociones al companero: {pociones_compa}")
+        grupo = [s] + [h for h in s["grupo"] if h]
+        print("piso", s["piso"], "| nivel", s["nivel"], "|", ", ".join(f"{h.get('nom') or 'Tu'} {h['clase']} {h['vida']}/{h['vidaMax']} oro {h['oro']}" for h in grupo))
+    print("escena final:", final["miEscena"], "| pociones a aliados:", pociones_aliado, "| pantallas vistas:", sorted(x for x in fotos if x))
     print("errores de consola:", errores or "ninguno")
     nav.close()

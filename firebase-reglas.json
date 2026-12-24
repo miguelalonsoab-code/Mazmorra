@@ -13,17 +13,25 @@
         },
         "estado": {
           ".write": "auth != null && root.child('salas').child($codigo).child('anfitrion').val() === auth.uid",
-          ".validate": "newData.child('s').isString() && newData.child('s').val().length < 400000"
+          ".validate": "newData.child('s').isString() && newData.child('s').val().length < 900000"
         },
-        "invitado": {
-          ".write": "auth != null && root.child('salas').child($codigo).child('anfitrion').exists() && ((!data.exists() && newData.val() === auth.uid) || data.val() === auth.uid || root.child('salas').child($codigo).child('anfitrion').val() === auth.uid)"
+        "puestos": {
+          "$n": {
+            ".write": "auth != null && root.child('salas').child($codigo).child('anfitrion').exists() && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()) || root.child('salas').child($codigo).child('anfitrion').val() === auth.uid)",
+            ".validate": "$n.matches(/^[1-4]$/)"
+          }
         },
-        "unido": {
-          ".write": "auth != null && root.child('salas').child($codigo).child('invitado').val() === auth.uid",
-          ".validate": "newData.child('nombre').isString() && newData.child('nombre').val().length <= 12 && newData.child('clase').isString()"
+        "jugadores": {
+          "$uid": {
+            ".write": "auth != null && (auth.uid === $uid || root.child('salas').child($codigo).child('anfitrion').val() === auth.uid)",
+            ".validate": "!newData.exists() || (newData.child('nombre').isString() && newData.child('nombre').val().length <= 12 && newData.child('clase').isString())"
+          }
         },
-        "accion": {
-          ".write": "auth != null && (root.child('salas').child($codigo).child('invitado').val() === auth.uid || root.child('salas').child($codigo).child('anfitrion').val() === auth.uid)"
+        "acciones": {
+          "$uid": {
+            ".write": "auth != null && (auth.uid === $uid || root.child('salas').child($codigo).child('anfitrion').val() === auth.uid)",
+            ".validate": "!newData.exists() || (newData.child('id').isNumber() && newData.child('op').isString() && newData.child('op').val().length <= 20)"
+          }
         },
         "presencia": {
           "$uid": {

@@ -1,4 +1,4 @@
-"""Prueba la pantalla del Alquimista [web 0.10] en Chromium con tamano de celular.
+"""Prueba la pantalla del Alquimista [web 0.10, grupo de la 0.12] en Chromium con tamano de celular.
 Prepara una partida de nivel 5 con Aldric de companero y usa Frasco, Brebaje, Pocion de Campo y Catalizador.
 Uso: python pruebas/probar_alquimista.py [url]  (con un servidor local corriendo)"""
 import sys
@@ -50,13 +50,13 @@ with sync_playwright() as p:
     pag.wait_for_timeout(1300)
     assert estado(pag, "s.combate.venAcum") >= 1, "el Frasco de Acido no envenena"
     pag.click("[data-accion=hab2]")
-    pag.click("[data-accion=breb_dest][data-valor=compa]")
+    pag.click("[data-accion=breb_dest][data-valor='1']")
     pag.wait_for_timeout(500)
     pag.screenshot(path="/tmp/alq_5_brebaje.png")
     turno = estado(pag, "s.combate.turno")
-    pag.click("[data-valor='hab2:FURIA:compa']")
+    pag.click("[data-valor='hab2:FURIA:1']")
     pag.wait_for_timeout(400)
-    assert estado(pag, "s.combate.brebC && s.combate.brebC.tipo") == "FURIA", "Aldric no recibe el brebaje"
+    assert estado(pag, "s.grupo[1]._c.breb && s.grupo[1]._c.breb.tipo") == "FURIA", "Aldric no recibe el brebaje"
     assert estado(pag, "s.combate.turno") == turno, "el Brebaje gasto el turno"
     pag.click("[data-accion=habilidad]")
     pag.click("[data-valor='habilidad:FUE']")

@@ -4,6 +4,22 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.12: cooperativo de hasta 5 héroes completos
+
+- **Grupo de 1 a 5:** cada jugador es un héroe completo, con el mismo kit que en solitario (Don, 3 activas, pasiva y definitiva). En solitario todo sigue igual que en la 0.11.
+- **Cada uno con lo suyo:** oro, mochila, pociones, equipo, rangos y talentos propios. Cada uno gana el mismo oro que ganaría solo, abre su propio cofre al final del piso y compra en Tobías con su oro. Para bajar al piso siguiente, todos tocan **Listo**.
+- **Experiencia compartida:** el grupo sube de nivel junto y cada uno elige su punto y sus talentos.
+- **Turnos por orden:** juega cada héroe y después la horda. Quien cae no juega hasta que un aliado lo levante (Poción o Poción de Campo) o termine la pelea: ahí se levanta con 25% de su vida. Se pierde solo si caen todos.
+- **Habilidades de equipo:** lo que en solitario te afecta a ti, en grupo puedes dárselo a un aliado, y lo que protege, protege a todos. Desafío atrae a toda la horda, Bomba de Humo, Rugido de Sangre y la Guardia de los muertos cubren al grupo, Luz Sanadora y el alma del Chamán curan al más herido, el Brebaje y la Poción de Campo se le pueden dar a cualquiera, y las definitivas ayudan a los aliados (+30 de energía, +50% de daño o curación). El Saco de Almas guarda las muertes de cualquiera.
+- **La horda crece con el grupo:** más vida y ataque, y en grupos de 3 o más cada enemigo golpea a varios héroes distintos (no a uno solo más fuerte).
+- **Ver el equipo de los demás:** toca la ficha de un compañero, o usa las pestañas de la hoja de Equipo.
+- **Sin conexión:** elige de 1 a 4 compañeros que maneja el juego, con su kit completo.
+- **Online:** hasta 4 personas entran a la sala con el código; quien la crea puede sumar compañeros IA. Cada uno juega su turno, abre su cofre, compra lo suyo y ve las descripciones de sus habilidades desde su celular. Si alguien se desconecta, la IA juega por él hasta que vuelva.
+- La crónica marca con el nombre y el color de cada héroe lo que hacen los demás.
+- **Importante:** las reglas de Firebase cambiaron. Vuelve a publicar `firebase-reglas.json` (Realtime Database → Reglas). Las salas son de la versión 0.12.
+- Las partidas guardadas con compañero de la 0.11 se convierten solas: el compañero pasa a ser un héroe completo del grupo.
+- El `.bat` no cambia: su compañero IA sigue como en la v8.2.
+
 ## Versión 0.11 (igual que el .bat v8.2): el Nigromante y la descripción de cada habilidad
 
 - **Descripciones:** al tocar una habilidad se abre una hoja con lo que hace, su rango, costo, recarga y el botón Usar. Si la habilidad no se puede usar (recargando, sin aprender, sin energía), tocarla explica por qué. Con **Usar con un toque** activado, tocar la usa directamente y mantenerla presionada muestra la hoja.
@@ -12,7 +28,6 @@ lore salen de ahí, así que el balance es el mismo en las dos versiones.
   - **Levantar Alma**: eliges un alma y su espectro pelea 3 turnos con la habilidad de ese enemigo (bombas del Goblin, cura del Chamán, tiro doble del Arquero, guardia del Caballero, Gorrash, el Guardián, el Mimic...). El espectro tiene vida y la horda también lo ataca.
   - **Drenar Vida**, **Estallido de Huesos** (el espectro explota sobre la horda), **Cosecha** (cada muerte te cura y te da energía) y **Marea de Almas** (todas las almas a la vez).
 - Compañero nuevo: **Corvin**, que levanta espectros.
-- Las salas online son de la versión 0.11.
 
 ## Versión 0.10 (igual que el .bat v8.1): el Alquimista
 
@@ -183,9 +198,13 @@ cada piso, los sprites ASCII, el lore (`::#`) y las páginas del Diario, y escri
 | `herramientas/extraer_datos.py` | Pasa los datos del .bat a `js/datos.js`. |
 | `pruebas/simular_motor.js` | Juega cientos de partidas sin pantalla: `node pruebas/simular_motor.js 300`. |
 | `pruebas/probar_navegador.py` | Prueba con Playwright en tamaño de celular. |
+| `pruebas/probar_grupo.js` | Reglas del grupo: turnos, oro propio, cofres, Listo, ayudas de equipo, caídas. |
+| `pruebas/probar_coop.py` | Grupo con 4 compañeros IA hasta el piso 4. |
+| `pruebas/probar_online.py` | Sala con tres pestañas y un compañero IA (transporte local). |
 
-El motor está separado de la pantalla a propósito: para el cooperativo online, el mismo
-`motor.js` podrá correr en el servidor y en los dos celulares.
+El motor está separado de la pantalla a propósito. En el cooperativo online, la partida vive
+en el celular de quien crea la sala: su `motor.js` aplica las acciones que mandan los demás y
+publica el estado; cada invitado dibuja su héroe con la misma pantalla.
 
 ## Fuentes
 

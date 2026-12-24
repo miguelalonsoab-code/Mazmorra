@@ -692,3 +692,111 @@ body[data-abismo="1"]::after {
 .espectro .sprite { color: #b9c7e6; opacity: 0.8; font-size: 0.62rem; text-shadow: 0 0 6px #8aa0d6; }
 .espectro .nombre { color: #c9d5f0; font-weight: 700; }
 .flota.fx-espectro { color: #b9c7e6; }
+
+/* ---------------------------------------------------------------- 0.12: grupo de hasta 5 heroes */
+/* Cada heroe tiene su color: el borde de su ficha, su nombre en la cronica y su pestana */
+.h0 { --heroe: var(--oro); }
+.h1 { --heroe: #9fc3e6; }
+.h2 { --heroe: #7fcfb9; }
+.h3 { --heroe: #b9a0e0; }
+.h4 { --heroe: #e8957a; }
+.grupo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ficha {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--s2);
+  align-items: center;
+  padding: 6px var(--s2) 6px 10px;
+  background: var(--piedra);
+  border: 1px solid var(--veta);
+  border-left: 3px solid var(--heroe, var(--veta));
+  border-radius: 3px;
+  font-size: 0.82rem;
+  overflow: visible;
+}
+.ficha .nombre { grid-column: 1 / -1; color: var(--heroe); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ficha .nombre .tenue { font-weight: 400; font-size: 0.76rem; }
+.ficha .barra-vida .medidor { height: 8px; }
+.ficha .barra-en { grid-column: 1 / -1; }
+.ficha .barra-en .medidor { height: 4px; }
+.ficha .cifra { font-size: 0.76rem; }
+.ficha .estados { grid-column: 1 / -1; color: var(--oro); font-size: 0.74rem; }
+.ficha .estados:empty { display: none; }
+.ficha.su-turno { border-color: var(--heroe); box-shadow: 0 0 0 1px var(--heroe) inset; }
+.ficha .turno-marca {
+  position: absolute; top: -9px; right: 8px;
+  padding: 0 6px;
+  background: var(--heroe); color: var(--basalto);
+  border-radius: 2px;
+  font-size: 0.68rem; font-weight: 700;
+}
+.ficha.caido { opacity: 0.55; }
+.ficha.caido .estados { color: #ff8f93; }
+.ficha .flota { top: -4px; right: 34%; }
+@media (prefers-reduced-motion: no-preference) {
+  .ficha.golpeado { animation: golpe 380ms ease; }
+}
+.heroe.h1, .heroe.h2, .heroe.h3, .heroe.h4, .heroe.h0 { border-left: 3px solid var(--heroe); }
+.heroe .cabeza h3 .tenue { font-family: var(--texto); font-size: 0.85rem; }
+.heroe.caido { opacity: 0.7; }
+.cronica .quien {
+  display: inline-block;
+  margin-right: 2px;
+  color: var(--heroe);
+  font-weight: 700;
+}
+.cronica .linea.de-otro { color: var(--hueso-tenue); }
+.espera-turno.h1, .espera-turno.h2, .espera-turno.h3, .espera-turno.h4 { border-color: var(--heroe); }
+.espera-turno b { color: var(--heroe, var(--oro)); }
+.espera-mando { border-style: dashed; }
+.pestana.h0, .pestana.h1, .pestana.h2, .pestana.h3, .pestana.h4 { color: var(--heroe); }
+.pestana.activa.h1, .pestana.activa.h2, .pestana.activa.h3, .pestana.activa.h4 { border-color: var(--heroe); }
+/* Lista de la sala y de los companeros elegidos */
+.lista-sala { display: grid; gap: 6px; margin: var(--s2) 0; padding: 0; list-style: none; }
+.lista-sala li {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2);
+  padding: 8px var(--s3);
+  background: var(--piedra);
+  border-left: 3px solid var(--heroe, var(--veta));
+  border-radius: 3px;
+}
+.lista-sala li b { color: var(--heroe); }
+.boton.mini, .mini {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 var(--s3);
+  background: transparent;
+  color: var(--hueso-tenue);
+  border: 1px solid var(--veta);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.mini:hover { color: var(--hueso); border-color: var(--hueso-tenue); }
+.mini:focus-visible { outline: 2px solid var(--oro); outline-offset: 1px; }
+.opciones-ia { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: var(--s2); }
+.boton.mini-clase { min-height: 44px; justify-content: center; text-align: center; font-size: 0.9rem; }
+/* La ficha es un boton: tocarla muestra el equipo de ese heroe */
+button.ficha { width: 100%; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 44px; }
+button.ficha:hover { background: var(--piedra-alta); }
+button.ficha:focus-visible { outline: 2px solid var(--heroe); outline-offset: 1px; }
+.grupo li { display: grid; }
+/* En la pelea el grupo ocupa poco: nombre, vida y su turno */
+.grupo.compacto { grid-template-columns: 1fr 1fr; gap: 4px; }
+.grupo.compacto .ficha { grid-template-columns: minmax(0, 0.9fr) 1fr auto; gap: 0 6px; padding: 3px 6px 3px 8px; min-height: 34px; }
+.grupo.compacto .ficha .nombre { grid-column: auto; font-size: 0.78rem; }
+.grupo.compacto .ficha .nombre .tenue { display: none; }
+.grupo.compacto .ficha .barra-en { grid-column: 1 / -1; }
+.grupo.compacto .ficha .barra-en .medidor { height: 3px; }
+.grupo.compacto .ficha .estados { display: none; }
+.grupo.compacto .ficha .turno-marca { top: -8px; font-size: 0.64rem; }
+.grupo.compacto .ficha.caido .nombre::after { content: " caído"; color: #ff8f93; font-weight: 400; }
