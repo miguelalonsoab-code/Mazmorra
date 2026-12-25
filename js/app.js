@@ -22,6 +22,7 @@
   let nuevas = [];
   let objetivo = 0;
   let hoja = null;              // objetos | equipo | frasco | brebaje | almas | desc
+  let seccionEquipo = "equipo";  // pestana de la hoja de equipo
   let verHeroe = null;          // hoja de equipo: de quien
   let mensajeTienda = "";
   let vista = "puesto";         // puesto | taller [dentro de la tienda]
@@ -78,6 +79,7 @@
     let c = null;
     try { c = JSON.parse(localStorage.getItem(CLAVE_COL) || "null"); } catch (e) { c = null; }
     M.usarColeccion(c);
+    const a = M.coleccion().ajustes; if (a.tutorial === undefined) a.tutorial = c ? 99 : 0; /* 0.25: el tutorial sale solo a quien juega por primera vez */
   }
   /* Aviso pequeno arriba que se va solo [Codice, logros, desconexiones] */
   let avisosEnEspera = [];
@@ -86,6 +88,7 @@
     clearTimeout(relojAvisos);
     relojAvisos = setTimeout(() => { avisosVisibles = []; const el = document.querySelector(".avisos"); if (el) el.remove(); }, 4000);
   }
+  let colGuardada = "";
   function guardarColeccion() {
     const col = M.coleccion();
     const peleando = pantalla === "juego" && s && s.escena === "combate";
@@ -103,8 +106,8 @@
       relojAvisos = setTimeout(() => { avisosVisibles = []; const el = document.querySelector(".avisos"); if (el) el.remove(); }, 3200);
     }
     try {
-      const { recientes, ...resto } = col;
-      localStorage.setItem(CLAVE_COL, JSON.stringify(resto));
+      const { recientes, ...resto } = col, t = JSON.stringify(resto);
+      if (t !== colGuardada) { colGuardada = t; localStorage.setItem(CLAVE_COL, t); window.MD_NUBE.cambio(); }
     } catch (e) { /* sin almacenamiento */ }
   }
   cargarColeccion();
@@ -114,17 +117,18 @@
   function guardar() {
     if (esInvitado()) return; // la partida es de quien creo la sala
     try { if (s && s.escena !== "derrota") localStorage.setItem(CLAVE, JSON.stringify(s)); } catch (e) { /* sin almacenamiento */ }
+    window.MD_NUBE.cambio();
   }
   // Pruebas automaticas: estado de la sala sin tocar la pantalla
   window.MD_APP_DEBUG = () => ({ pantalla, sala: sala && { codigo: sala.codigo, rol: sala.rol }, escena: s && s.escena, yo,
     turno: s && s.combate ? s.combate.turnoDe : null, grupo: s ? M.nGrupo(s) : 0, piso: s && s.piso,
     miEscena: s && pantalla === "juego" ? M.escenaDe(s) : null, espera: !!(s && s.combate && M.enGrupo(s) && s.combate.turnoDe !== yo) });
-  function borrarGuardado() { try { localStorage.removeItem(CLAVE); } catch (e) { /* nada */ } }
+  function borrarGuardado() { try { localStorage.removeItem(CLAVE); } catch (e) { /* nada */ } window.MD_NUBE.cambio(1500); }
   function leerGuardado() {
     try { const t = localStorage.getItem(CLAVE); return t ? JSON.parse(t) : null; } catch (e) { return null; }
   }
-  function textoGuardado() {
-    const g = leerGuardado();
+  function textoGuardado() { return textoDe(leerGuardado()); }
+  function textoDe(g) {
     if (!g) return "";
     const nombres = { Guerrero: "Guerrero", Mago: "Mago", Picaro: "Pícaro", Paladin: "Paladín", Berserker: "Berserker", Alquimista: "Alquimista", Nigromante: "Nigromante",
       Cazadora: "Cazadora", Runista: "Runista", Cantor: "Cantor de Guerra" };
@@ -141,7 +145,7 @@
   function ambientar() {
     if (pantalla !== "juego" || !s) { veia = ""; tocaba = -1; SON.ambiente("portada"); return; }
     const e = M.escenaDe(s), pelea = e === "combate" && s.combate, jefe = pelea && s.combate.enemigos.some((x) => ["D", "RO", "W"].includes(x.spr));
-    if (e === "tienda") SON.ambiente("tienda"); else if (e === "derrota") SON.ambiente(""); else if (e === "victoria_final") SON.ambiente("portada"); else SON.ambiente("zona" + M.tipoPiso(s), jefe ? 2 : pelea ? 1 : 0);
+    if (e === "tienda") SON.ambiente("tienda"); else if (e === "derrota") SON.ambiente(""); else if (e === "victoria_final") SON.ambiente("portada"); else SON.ambiente(s.piso > 5 && M.tipoPiso(s) < 5 ? (s.piso % 2 ? "abismo2" : "abismo") : "zona" + M.tipoPiso(s), jefe ? 2 : pelea ? 1 : 0);
     /* lo que aparece en pantalla por primera vez se oye una vez */
     const it = e === "cofre" && s.cofre && s.cofre.cola[0], ve = [e, e === "cofre" ? s.cofre.cola.length : "", s.piso, !pelea && M.talentoPendiente(s) ? "T" : !pelea && s.puntosPendientes > 0 ? "N" + s.puntosPendientes : !pelea && s.paginaNueva ? "P" : ""].join();
     if (ve !== veia) {
@@ -155,6 +159,49 @@
     const t = pelea && sala ? s.combate.turnoDe : -1; if (t === yo && tocaba !== yo) suena("turno"); tocaba = t;
   }
 
+  /* ------------------------------------------------------------ NUBE [0.26]: js/nube.js decide, aqui se le presta la partida y se dibuja */
+  let borrarNube = false, esperoNube = false, avisoChoque = false;
+  const hayNube = !/claude/.test(location.hostname) && !/[?&]red=local\b/.test(location.search) && !!window.MD_RED.crear(); // en la vista de claude.ai no hay salida a Firebase
+  function datosNube() {
+    if (!hayNube) return null; const n = window.MD_NUBE.estado();
+    if (n.choque) n.choque = { nube: n.choque.nube || {}, aqui: textoGuardado() || "Sin partida" };
+    return n;
+  }
+  function iniciarNube() {
+    if (!hayNube) return;
+    window.MD_NUBE.usar({
+      partida: () => { try { return localStorage.getItem(CLAVE) || ""; } catch (e) { return ""; } },
+      ponerPartida(t) { try { if (t) localStorage.setItem(CLAVE, t); else localStorage.removeItem(CLAVE); } catch (e) { /* sin almacenamiento */ } },
+      coleccion: () => M.coleccion(),
+      ponerColeccion(c) { const col = M.coleccion(); ["vistos", "paginas", "logros", "records", "marcas"].forEach((k) => { if (c[k]) col[k] = c[k]; }); },
+      jugando: () => pantalla === "juego" && !!s && !esInvitado(),
+      resumen: (t) => { try { return textoDe(JSON.parse(t)); } catch (e) { return ""; } },
+      alCambiar() {
+        const n = window.MD_NUBE.estado();
+        if (n.fase !== "choque") avisoChoque = false;
+        else if (pantalla === "juego" && !avisoChoque) { avisoChoque = true; avisar("nube", "Seguiste esta partida en otro equipo. En Inicio, Nube, eliges cuál conservar."); dibujar(); }
+        if ((pantalla === "portada" || pantalla === "nube") && !coleccionVista) dibujar();
+      },
+    });
+  }
+
+  /* 0.25: el globo del tutorial, solo en tu turno y sin hojas abiertas */
+  let relojTutor = null, cerrando = false;
+  function tutor() {
+    const T = window.MD_TUTORIAL, a = M.coleccion().ajustes; clearTimeout(relojTutor);
+    const toca = () => pantalla === "juego" && !coleccionVista && s && s.escena === "combate" && s.combate && !hoja && !cerrando && !s.caido && (!M.enGrupo(s) || s.combate.turnoDe === yo) && a.tutorial < T.total && s.combate.enemigos.some((e) => e.hp > 0);
+    if (!toca()) { T.quitar(); return; }
+    relojTutor = setTimeout(() => { if (toca()) T.mostrar({ paso: a.tutorial, enemigos: s.combate.enemigos.filter((e) => e.hp > 0).length, recurso: s.clase === "Berserker" ? "ira" : "energía" }); }, document.querySelector(".tutor") ? 0 : 700);
+  }
+  function pasoTutor(accion) { const a = M.coleccion().ajustes, n = window.MD_TUTORIAL.avanza(a.tutorial, accion); if (n !== a.tutorial) { a.tutorial = n; window.MD_TUTORIAL.quitar(); guardarColeccion(); } }
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest && ev.target.closest("[data-tutor]"); if (!b) return; const a = M.coleccion().ajustes;
+    a.tutorial = b.dataset.tutor === "saltar" ? 99 : a.tutorial + 1; suena("toque"); window.MD_TUTORIAL.quitar(); guardarColeccion(); tutor();
+  });
+  /* las marcas personales se comparan una sola vez, al llegar a la pantalla final */
+  let marca = null;
+  function marcas() { if (!marca) { marca = M.marcarHazanas(s, yo); guardarColeccion(); } return marca; }
+
   function dibujar(golpeado = false, golpeados = []) {
     let html = "";
     guardarColeccion();
@@ -163,7 +210,8 @@
     if (coleccionVista === "cronicas") html = UI.cronicas(volverA);
     else if (coleccionVista === "codice") html = UI.codice(categoria, volverA);
     else if (coleccionVista === "logros") html = UI.logros(volverA);
-    else if (pantalla === "portada") html = UI.portada(textoGuardado(), !!instalador);
+    else if (pantalla === "portada") html = UI.portada(textoGuardado(), !!instalador, datosNube());
+    else if (pantalla === "nube") html = UI.nube(datosNube(true) || window.MD_NUBE.estado(), borrarNube);
     else if (pantalla === "clase") html = UI.elegirClase();
     else if (pantalla === "dificultad") html = UI.elegirDificultad(claseElegida, sinVentajas);
     else if (pantalla === "modo") html = UI.elegirModo(claseElegida);
@@ -183,15 +231,17 @@
         case "cofre": html = UI.cofre(s); break;
         case "espera": html = UI.espera(s, cx); break;
         case "tienda": html = vista === "taller" ? UI.taller(s, seccionTaller, mensajeTaller) : UI.tienda(s, mensajeTienda, cx); break;
-        case "derrota": html = UI.derrota(s, cx); break;
-        case "victoria_final": html = UI.victoriaFinal(s, cx); break;
+        case "derrota": html = UI.derrota(s, cx, marcas()); break;
+        case "victoria_final": html = UI.victoriaFinal(s, cx, marcas()); break;
         default: html = UI.espera(s, cx);
       }
+      if (s.escena !== "derrota" && s.escena !== "victoria_final") marca = null;
       const fueraDeCombate = s.escena !== "combate" && s.escena !== "derrota";
       if (fueraDeCombate && M.talentoPendiente(s)) html += UI.hojaTalento(s);
       else if (fueraDeCombate && s.puntosPendientes > 0) html += UI.hojaNivel(s);
       else if (fueraDeCombate && s.paginaNueva && !esInvitado()) html += UI.hojaPagina(s);
       else if (hoja === "objetos" && s.combate) html += UI.hojaObjetos(s);
+      else if (hoja === "estados" && s.combate) html += UI.hojaEstados(s);
       else if (hoja === "frasco" && s.combate) html += UI.hojaFrasco(s);
       else if (hoja === "brebaje" && s.combate) html += UI.hojaBrebaje(s, brebDest);
       else if (hoja === "almas" && s.combate) html += UI.hojaAlmas(s);
@@ -200,11 +250,13 @@
       else if (hoja === "circulo" && s.combate) html += UI.hojaCirculo(s);
       else if (hoja === "canciones" && s.combate) html += UI.hojaCanciones(s);
       else if (hoja === "desc" && s.combate) html += UI.hojaDescripcion(s, piezaDesc, usarConToque());
-      else if (hoja === "equipo") html += UI.hojaEquipo(s, cx, verHeroe);
+      else if (hoja === "equipo") html += UI.hojaEquipo(s, cx, verHeroe, seccionEquipo);
     }
     app.innerHTML = UI.altavoz() + html + UI.avisos(avisosVisibles);
+    app.classList.toggle("peleando", !!app.querySelector("[data-escena=combate]")); /* 0.23: la pelea ocupa justo la pantalla */
     ambientar();
     montarEscena();
+    tutor();
     ponerZona();
     publicar();
     const cr = document.getElementById("cronica");
@@ -222,6 +274,9 @@
     else if (hueco.dataset.escena === "pasillo") MD_ESCENA.pasillo(hueco, s, M, { graficos: UI.graficos(), tipo: hueco.dataset.tipo, luz: hueco.dataset.luz, origen: hueco.dataset.origen });
     else MD_ESCENA.montar(hueco, s, M, { objetivo, graficos: UI.graficos(), elegir: (i) => { const b = app.querySelectorAll(".enemigo")[i]; if (b) b.click(); } });
   }
+
+  let relojTam = null; /* girar el celular o abrir el teclado: la escena se vuelve a medir */
+  addEventListener("resize", () => { clearTimeout(relojTam); relojTam = setTimeout(() => { if (app.classList.contains("peleando") && MD_ESCENA.activa()) montarEscena(); }, 150); });
 
   /* El fondo cambia con la profundidad: cada piso tiene su luz y el Abismo su niebla */
   function ponerZona() {
@@ -371,7 +426,7 @@
     const h = M.habilidades(s).find((x) => x.accion === pieza);
     const puede = h && h.ok && s.combate && !s.combate.pjAturdido;
     if (usarConToque() && puede) return false;
-    piezaDesc = pieza;
+    piezaDesc = pieza; pasoTutor("leer");
     hoja = "desc";
     return true;
   }
@@ -393,6 +448,7 @@
 
   /* Tu accion de pelea. El invitado se la manda a quien creo la sala. */
   function jugar(accion) {
+    pasoTutor(accion);
     if (esInvitado()) { enviarAccion(accion); return; }
     accionEscena = accion;
     conjuroEscena = s.clase === "Runista" && accion === "hab2" ? (s.tablilla || []).slice(0, 2).join("") : "";
@@ -434,7 +490,7 @@
         let listo = false;
         const seguir = () => { if (listo) return; listo = true; mostrarFinal(antes, log, fin); };
         MD_ESCENA.animar(s, M, { accion, deltas, alma: almaEscena, conjuro: conjuroEscena }).then(seguir);
-        setTimeout(seguir, (s.piso - 1) % 5 === 4 ? 6500 : 3200); // la caida del dragon dura mas
+        setTimeout(seguir, (s.piso - 1) % 5 === 4 ? 8000 : 5200); // la caida del dragon dura mas
         return;
       }
       mostrarFinal(antes, log, fin);
@@ -449,8 +505,8 @@
     if (s.combate || fin) mostrarNumeros(antes, log.some((l) => l.t === "crit" && (l.h === undefined || l.h === yo)));
     if (fin === "victoria" || fin === "victoria_final" || fin === "derrota") {
       suena({ victoria: "triunfo", victoria_final: "victoria", derrota: "derrota" }[fin]);
-      bloquear(true);
-      setTimeout(() => { bloquear(false); historial = []; nuevas = []; dibujar(); }, 1400);
+      bloquear(true); cerrando = true; window.MD_TUTORIAL.quitar();
+      setTimeout(() => { bloquear(false); cerrando = false; historial = []; nuevas = []; dibujar(); }, 1400);
     }
   }
 
@@ -543,7 +599,17 @@
     compa(v) { if (compas.length < M.MAX_GRUPO - 1) compas.push(v); },
     quitar_compa(v) { compas.splice(+v, 1); },
     empezar_grupo() { if (compas.length) empezarPartida(compas); },
+    nube() { pantalla = "nube"; borrarNube = false; if (!window.MD_NUBE.activa()) window.MD_NUBE.alistar(); },
+    nube_entrar() { window.MD_NUBE.entrar(); return true; },
+    nube_ya() { window.MD_NUBE.sincronizar(); return true; },
+    nube_salir() { window.MD_NUBE.salir(); return true; },
+    nube_borrar(v) { if (v !== "si") { borrarNube = true; return; } borrarNube = false; window.MD_NUBE.borrarTodo(); return true; },
+    nube_elegir(v) { window.MD_NUBE.elegir(v); return true; },
     continuar() {
+      /* si justo se esta buscando en la nube, espera un momento: quizas hay una partida mas nueva */
+      const p = esperoNube ? null : window.MD_NUBE.espera();
+      if (p) { esperoNube = true; p.then(() => { if (pantalla === "portada") acciones.continuar(); esperoNube = false; dibujar(); }); return true; }
+      if (window.MD_NUBE.estado().choque) { pantalla = "nube"; return; }
       s = leerGuardado();
       if (!s) return;
       M.migrar(s);
@@ -609,20 +675,29 @@
     definitiva(v, directo) { if (!directo && mostrarDescripcion("definitiva")) return; jugar("definitiva"); return true; },
     usar_hab(v) { hoja = null; return acciones[v](null, true); },
     graficos(v) { M.coleccion().ajustes.graficos = v; guardarColeccion(); },
+    tutorial() { M.coleccion().ajustes.tutorial = 0; hoja = null; guardarColeccion(); },
+    compartir() {
+      const web = /^https:$/.test(location.protocol) && !/claude/.test(location.hostname) ? location.origin + location.pathname : "", texto = UI.textoCompartir(s, yo, web);
+      const copiar = () => { const ok = () => { avisar("", "Resumen copiado. Pégalo donde quieras."); dibujar(); }, no = () => { avisar("", texto); dibujar(); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, no); else no(); };
+      if (navigator.share) navigator.share({ text: texto }).catch((e) => { if (e.name !== "AbortError") copiar(); }); else copiar();
+      return true;
+    },
     toque(v) { M.coleccion().ajustes.toque = v === "si"; guardarColeccion(); },
     /* sonido: el altavoz de arriba calla todo; en Ajustes se apagan por separado */
     altavoz() { const a = M.coleccion().ajustes, no = a.efectos === false && a.musica === false; if (a.silencio || no) { a.silencio = false; if (no) a.efectos = a.musica = true; } else a.silencio = true; guardarColeccion(); ponerSonido(); },
     efectos(v) { const a = M.coleccion().ajustes; if (v === "si" && a.silencio) { a.silencio = false; a.musica = false; } a.efectos = v === "si"; guardarColeccion(); ponerSonido(); },
     musica(v) { const a = M.coleccion().ajustes; if (v === "si" && a.silencio) { a.silencio = false; a.efectos = false; } a.musica = v === "si"; guardarColeccion(); ponerSonido(); },
     volumen(v) { const a = M.coleccion().ajustes; a.volumen = v; a.silencio = false; guardarColeccion(); ponerSonido(); },
-    kit() { hoja = "equipo"; verHeroe = null; },
+    kit() { hoja = "equipo"; seccionEquipo = "kit"; verHeroe = null; },
+    ver_seccion(v) { seccionEquipo = v; },
     breb_dest(v) { brebDest = v; },
     esquivar() { jugar("esquivar"); return true; },
     usar(v) { jugar(v); return true; },
     objetos() { hoja = "objetos"; },
-    equipo() { hoja = "equipo"; verHeroe = null; },
+    estados() { hoja = "estados"; },
+    equipo() { hoja = "equipo"; seccionEquipo = "equipo"; verHeroe = null; },
     ver_heroe(v) { verHeroe = +v; },
-    ficha(v) { hoja = "equipo"; verHeroe = +v; },
+    ficha(v) { hoja = "equipo"; seccionEquipo = "equipo"; verHeroe = +v; },
     cerrar() { hoja = null; verHeroe = null; },
     punto(v) { hacer("punto", v); },
     cofre(v) { hacer("cofre", v === "equipar"); mensajeTienda = ""; vista = "puesto"; },
@@ -956,4 +1031,5 @@
   }
 
   dibujar();
+  iniciarNube();
 })();

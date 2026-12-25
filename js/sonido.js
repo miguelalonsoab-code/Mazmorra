@@ -51,6 +51,18 @@
     victoria: (t) => { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]].forEach((c, i) => c.forEach((m) => tono(t + i * 0.38, hz(m), i === 3 ? 2.4 : 0.42, { tipo: "sawtooth", lp: 2200, g: 0.07, at: 0.02, r: 0.6 }))); [36, 41, 43, 36].forEach((m, i) => { tono(t + i * 0.38, hz(m), i === 3 ? 1.6 : 0.4, { g: 0.32 }); ruido(t + i * 0.38, 0.14, { f: 220, g: 0.3 }); }); },
     derrota: (t) => { [64, 60, 57, 52].forEach((m, i) => tono(t + i * 0.34, hz(m), i === 3 ? 1.9 : 0.6, { g: 0.24, r: 0.7, vib: 0.006 })); tono(t + 1.02, hz(28), 2, { tipo: "sawtooth", lp: 380, g: 0.25 }); ruido(t + 1.02, 0.5, { f: 110, g: 0.4 }); },
     turno: (t) => { tono(t, hz(76), 0.14, { g: 0.15 }); tono(t + 0.11, hz(81), 0.32, { g: 0.15, r: 0.5 }); },
+    /* el ataque de cada clase: su arma antes del golpe */
+    espada: (t, k) => { ruido(t, 0.13, { f: 2200 * k, f2: 6200, q: 2, g: 0.26, at: 0.03 }); tono(t + 0.05, 2350 * k, 0.3, { tipo: "square", lp: 6000, g: 0.05, r: 0.5 }); },
+    daga: (t, k) => { for (const d of [0, 0.075]) { ruido(t + d, 0.06, { f: 3600 * k, f2: 7600, q: 3, g: 0.26 }); tono(t + d, 3100 * k, 0.09, { g: 0.07 }); } },
+    martillo: (t, k) => { ruido(t, 0.2, { f: 500 * k, f2: 1300, q: 1.2, g: 0.28, at: 0.09 }); tono(t + 0.11, 523 * k, 0.6, { g: 0.13, r: 0.8 }); tono(t + 0.11, 1046 * k, 0.5, { tipo: "sine", g: 0.08, r: 0.8 }); },
+    hacha: (t, k) => { ruido(t, 0.22, { f: 420 * k, f2: 1700, q: 0.9, g: 0.42, at: 0.08 }); tono(t, 150 * k, 0.2, { f2: 260, tipo: "sawtooth", lp: 900, g: 0.16, at: 0.05 }); },
+    guadana: (t, k) => { ruido(t, 0.3, { f: 5200 * k, f2: 900, q: 2.4, g: 0.24, at: 0.06 }); tono(t, 196 * k, 0.4, { f2: 147, tipo: "sine", g: 0.16, vib: 0.02, r: 0.7 }); },
+    cincel: (t, k) => { for (const d of [0, 0.09]) { ruido(t + d, 0.03, { f: 4600, g: 0.3 }); tono(t + d, 1660 * k, 0.12, { tipo: "square", lp: 5000, g: 0.08, r: 0.4 }); } },
+    cuerno: (t, k) => { tono(t, 196 * k, 0.42, { f2: 220 * k, tipo: "sawtooth", lp: 1500, g: 0.2, at: 0.05, r: 0.5 }); tono(t, 294 * k, 0.42, { f2: 330 * k, tipo: "sawtooth", lp: 1500, g: 0.12, at: 0.05, r: 0.5 }); },
+    baston: (t, k) => { tono(t, 440 * k, 0.2, { f2: 1100 * k, tipo: "sine", g: 0.17, r: 0.5, at: 0.03 }); tono(t + 0.05, 660 * k, 0.18, { f2: 1650 * k, tipo: "sine", g: 0.09, r: 0.6 }); },
+    corcho: (t, k) => { tono(t, 380 * k, 0.07, { f2: 900, tipo: "sine", g: 0.3 }); ruido(t + 0.03, 0.09, { f: 1700, f2: 3200, q: 2, g: 0.16 }); },
+    arcoTensa: (t, k) => { for (let i = 0; i < 3; i++) ruido(t + i * 0.035, 0.03, { f: (700 + i * 260) * k, q: 6, g: 0.2 }); },
+    remate: (t) => { ruido(t, 0.5, { f: 3000, f2: 180, q: 0.4, g: 0.7 }); tono(t, 330, 0.6, { f2: 52, tipo: "square", lp: 1300, g: 0.34, r: 0.5 }); tono(t + 0.02, 98, 0.9, { f2: 49, tipo: "sawtooth", lp: 700, g: 0.25, r: 0.6 }); },
     /* golpes */
     golpe: (t, k) => { ruido(t, 0.1, { f: 2300 * k, f2: 600, q: 0.45, g: 0.6 }); tono(t, 420 * k, 0.13, { f2: 90, tipo: "square", lp: 1500, g: 0.24 }); },
     crit: (t, k) => { ruido(t, 0.2, { f: 3400 * k, f2: 500, q: 0.45, g: 0.7 }); tono(t, 520 * k, 0.26, { f2: 60, tipo: "square", lp: 1700, g: 0.3 }); tono(t, 1450 * k, 0.28, { tipo: "square", lp: 4200, g: 0.08, r: 0.5 }); },
@@ -95,10 +107,10 @@
     pasos: (t) => { for (let i = 0; i < 4; i++) ruido(t + i * 0.16, 0.06, { f: i % 2 ? 900 : 700, q: 0.7, g: 0.3 }); },
     gota: (t, k) => tono(t, 1100 * k, 0.09, { f2: 1900 * k, tipo: "sine", g: 0.1, r: 0.9 }),
   };
-  /*GAN*/ const GAN = { toque: 8.41, cerrar: 8.31, error: 2.94, moneda: 1.97, equipa: 1.75, yunque: 1.71, cofre: 1.24, nivel: 1.61, talento: 1.51, pagina: 2.98, logro: 1.29, triunfo: 1.79, victoria: 2.33, derrota: 1.75, turno: 2.02, golpe: 5.02, crit: 3.38, dano: 4.58, muere: 4.24, pesado: 3.13, tajo: 7.76, vuela: 9.14, virote: 8.27, fuego: 3.85, hielo: 2.03, rayo: 2.64, veneno: 2.34, sangra: 3.88, luz: 1.24, glifo: 4.14, nota: 3.13, arco: 3.7, humo: 5.97, cristal: 3.58, oscuro: 2.83, chupa: 2.15, pocion: 1.72, apoyo: 2.18, esquiva: 3.96, escudo: 3.56, definitiva: 2.42, almas: 1.7, grito: 6.73, rugido: 1.12, aliento: 1.56, inhala: 2.72, derrumbe: 2.88, bomba: 2.97, apunta: 3.09, roba: 2.93, silencio: 2.0, mimico: 1.54, pasos: 2.55, gota: 4.38 };
+  /*GAN*/ const GAN = { espada: 3.89, daga: 5.66, martillo: 1.81, hacha: 2.98, guadana: 3.33, cincel: 2.57, cuerno: 2.0, baston: 2.15, corcho: 4.42, arcoTensa: 15.54, remate: 2.45, toque: 8.36, cerrar: 8.32, error: 2.94, moneda: 1.93, equipa: 1.74, yunque: 1.67, cofre: 1.24, nivel: 1.64, talento: 1.62, pagina: 3.02, logro: 1.31, triunfo: 1.74, victoria: 2.31, derrota: 1.79, turno: 1.93, golpe: 5.11, crit: 3.45, dano: 4.59, muere: 4.29, pesado: 3.76, tajo: 7.31, vuela: 8.56, virote: 8.09, fuego: 4.12, hielo: 1.93, rayo: 2.51, veneno: 2.51, sangra: 3.86, luz: 1.2, glifo: 4.21, nota: 3.9, arco: 3.84, humo: 6.03, cristal: 3.55, oscuro: 3.08, chupa: 2.1, pocion: 1.59, apoyo: 2.13, esquiva: 4.17, escudo: 3.69, definitiva: 2.45, almas: 1.64, grito: 7.07, rugido: 1.16, aliento: 1.66, inhala: 2.6, derrumbe: 2.99, bomba: 2.82, apunta: 3.14, roba: 2.97, silencio: 1.98, mimico: 1.44, pasos: 2.49, gota: 4.04 };
   const conGan = (que, t, k, v) => { K = GAN[que] || 1; try { FX[que](t, k, v); } finally { K = 1; } };
   const ultimos = {}; /* el mismo efecto no se amontona: 5 blancos a la vez suenan como uno */
-  const JUNTOS = { golpe: 55, crit: 90, tajo: 50, nota: 90, fuego: 90, hielo: 90, luz: 110, glifo: 80, moneda: 60, muere: 70, vuela: 60, virote: 60, grito: 220, gota: 60 };
+  const JUNTOS = { golpe: 55, espada: 90, daga: 90, martillo: 90, hacha: 90, guadana: 90, cincel: 90, cuerno: 120, baston: 90, corcho: 90, arcoTensa: 90, remate: 900, crit: 90, tajo: 50, nota: 90, fuego: 90, hielo: 90, luz: 110, glifo: 80, moneda: 60, muere: 70, vuela: 60, virote: 60, grito: 220, gota: 60 };
   const lista = []; /* los ultimos efectos pedidos: lo miran las pruebas */
   function sonar(que, { v, tras = 0 } = {}) {
     if (!FX[que]) return false; lista.push(que); if (lista.length > 60) lista.shift();
@@ -118,6 +130,9 @@
     zona3: { bpm: 120, raiz: 55, esc: MENOR, ac: [0, 0, 6, 6, 5, 5, 3, 4], mel: ["0.0.2-0.", "4.4.4-2.", "1.1.3-1.", "z---1---", "2.2.5-4.", "7-6-5-2-", "3.3.5-7-", "8-6-4---"], bajo: "r.rr..r.r.rr..5.", bombo: "x..x..x.x..x..x.", caja: "....x..x....x.xx", plato: "x...x...x...x...", timbal: 1 },
     zona4: { bpm: 108, raiz: 50, esc: DORICA, ac: [0, 3, 0, 6, 2, 3, 6, 0], mel: ["0-4-4-5-", "3-5-7---", "7-6-4-2-", "1-3-6---", "4-6-8-6-", "7-5-3-5-", "6-3-1-3-", "4---0---"], bajo: "r...5...8...5...", bombo: "x.......x.x.....", caja: "....x.......x...", plato: "x.xxx.x.x.xxx.x." },
     zona5: { bpm: 112, raiz: 48, esc: ARMONICA, ac: [0, 5, 3, 4, 0, 5, 1, 4], mel: ["0---4---", "5-4-2---", "3-5-7-5-", "6---4---", "7---9-8-", "7-6-5-2-", "1-3-5-8-", "6---4-6-"], bajo: "r.r.r.8.r.r.r.5.", bombo: "x..x....x..x....", caja: "....x.......x...", plato: "x.x.x.x.x.x.x.x.", coro: 1, timbal: 1 },
+    /* el Abismo: dos temas que se turnan por piso, mas graves y sin suelo firme */
+    abismo: { bpm: 84, raiz: 45, esc: [0, 1, 3, 4, 6, 8, 10], ac: [0, 0, 1, 0, 5, 3, 1, 0], mel: ["7-----6-", "5---3---", "4-5-4-1-", "0-------", "7---9---", "8-7-5-3-", "1---4---", "0-----z-"], bajo: "r.....r...r.1...", bombo: "x.....x.........", caja: "............x...", plato: "....x.......x...", coro: 1, timbal: 1, grave: 1 },
+    abismo2: { bpm: 100, raiz: 43, esc: FRIGIA, ac: [0, 1, 0, 3, 0, 5, 1, 0], mel: ["4.4.5-4.", "8-5-3-1-", "4.4.7-4.", "5---3---", "7-7.8-7.", "9-7-5-4-", "3.1.5-3.", "0---4---"], bajo: "r.r...r.r.r...1.", bombo: "x..x....x..x....", caja: "....x.......x.x.", plato: "x.....x.x.....x.", coro: 1, timbal: 1, grave: 1 },
     tienda: { bpm: 88, pasos: 12, raiz: 57, esc: MAYOR, ac: [0, 3, 4, 0, 5, 3, 4, 0], mel: ["4-24-7", "7-5-3-", "6-4-1-", "2---0-", "5-7-9-", "7-5-3-", "4-3-1-", "0-----"], bajo: "r.....5.....", bombo: "............", caja: "............", plato: "..x..x..x..x", laud: 1 },
   };
   const paso8 = (p) => (p.pasos || 16);
@@ -134,7 +149,7 @@
   /* un paso [semicorchea] de la pista */
   function tocar(a, t, seg) {
     const { p, capas: c } = a, P = paso8(p), i = a.i % P, compas = Math.floor(a.i / P) % 8, ac = p.ac[compas], f = a.fuerza, mus = (k) => [c[k]];
-    if (i === 0) [0, 2, 4].forEach((k, j) => { const m = grado(p, ac + k); tono(t, hz(m), seg * P * 1.05, { tipo: p.coro ? "sawtooth" : "triangle", lp: p.coro ? 1000 : 1600, g: p.coro ? 0.1 : 0.12, at: 0.35, a: mus("colchon"), r: 0.5, vib: p.coro ? 0.004 : 0 }); if (j === 0) tono(t, hz(m - 12) * 1.004, seg * P, { tipo: "sawtooth", lp: 320, g: 0.055, at: 0.4, a: mus("colchon"), r: 0.3 }); });
+    if (i === 0) [0, 2, 4].forEach((k, j) => { const m = grado(p, ac + k); tono(t, hz(m), seg * P * 1.05, { tipo: p.coro ? "sawtooth" : "triangle", lp: p.grave ? 760 : p.coro ? 1000 : 1600, g: p.coro ? 0.1 : 0.12, at: 0.35, a: mus("colchon"), r: 0.5, vib: p.coro ? 0.004 : 0 }); if (j === 0) tono(t, hz(m - 12) * 1.004, seg * P, { tipo: "sawtooth", lp: 320, g: 0.055, at: 0.4, a: mus("colchon"), r: 0.3 }); });
     const b = p.bajo[i]; if (b !== "." && (f || i === 0)) { const g = b === "r" ? ac : b === "8" ? ac + 7 : b === "1" ? ac + 1 : ac + 4; tono(t, hz(grado(p, g) - (p.raiz > 54 ? 24 : 12)), seg * 2.4, { tipo: "sawtooth", lp: 620, g: 0.3, a: mus("bajo"), r: 0.05 }); }
     if (i % 2 === 0 && a.vuelta % 4 !== 2) { /* la melodia descansa una de cada cuatro vueltas y otra sube de octava */
       const m = p.mel[compas], k = i / 2, x = m[k]; if (x !== "." && x !== "-") { let l = 1; while (m[k + l] === "-") l++; if (f || k % 4 === 0 || p.laud || a.id === "portada") { const n = hz(grado(p, valor(x)) + (a.vuelta % 4 === 3 ? 24 : 12)), d = seg * 2 * l * 0.95 + 0.12; if (f && !p.laud) tono(t, n, d, { tipo: "square", lp: 2100, g: 0.17, at: 0.012, vib: l > 2 ? 0.004 : 0, a: mus("mel"), r: 0.35 }); else tono(t, n, d + 0.5, { tipo: "triangle", g: 0.26, a: mus("mel"), r: 0.7 }); } }
@@ -145,7 +160,7 @@
       const o = mus("perc"); if (p.bombo[i] === "x" || (f === 2 && i % 4 === 0)) { tono(t, 150, 0.15, { f2: 48, tipo: "triangle", g: 0.42, a: o, r: 0.05 }); ruido(t, 0.03, { f: 1500, g: 0.12, a: o, r: 0 }); }
       if (p.caja[i] === "x") { ruido(t, 0.12, { f: 1900, q: 0.6, g: 0.24, a: o, r: 0.2 }); if (p.timbal) tono(t, 170, 0.2, { f2: 80, g: 0.24, a: o, r: 0.3 }); }
       if (p.plato[i] === "x" || (f === 2 && i % 2 === 0)) ruido(t, 0.035, { f: 7600, tipo: "highpass", g: 0.05, a: o, r: 0 });
-    } else if (/^zona/.test(a.id) && Math.random() < 0.02) tono(t, az(900, 1500), 0.09, { f2: az(1700, 2300), tipo: "sine", g: 0.06, a: mus("colchon"), r: 1 }); /* gotas en la cueva */
+    } else if (/^(zona|abismo)/.test(a.id) && Math.random() < 0.02) tono(t, az(900, 1500), 0.09, { f2: az(1700, 2300), tipo: "sine", g: 0.06, a: mus("colchon"), r: 1 }); /* gotas en la cueva */
     if (++a.i % (P * 8) === 0) a.vuelta++;
   }
   function latir() {

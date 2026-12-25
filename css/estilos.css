@@ -890,3 +890,179 @@ button.ficha:focus-visible { outline: 2px solid var(--heroe); outline-offset: 1p
 .altavoz:focus-visible { outline: 2px solid var(--oro); }
 .barra-piso, .relato > h2:first-child { padding-right: 44px; }
 .hoja > * { flex-shrink: 0; } /* con mucho contenido los botones se aplastaban */
+
+/* ---------------------------------------------------------------- 0.23: la pelea cabe en el celular
+   La pantalla se reparte asi: barra del piso, escena [todo lo que sobre], objetivo, cronica, heroe y dos filas de botones */
+.acciones { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.fila-hab { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.fila-base { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 6px; }
+.acciones .boton { min-height: 48px; padding: 4px 3px; text-align: center; line-height: 1.15; font-size: 0.88rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-bottom-width: 3px; }
+.acciones .boton .detalle { font-size: 0.78rem; line-height: 1.1; }
+.acciones .boton.habil { min-height: 60px; font-size: 0.82rem; border-left-width: 1px; border-top: 2px solid #6f5a2c; }
+.acciones .boton.habil.lista { border-color: var(--oro); }
+.acciones .boton.habil .nom { flex: 1; display: grid; place-items: center; hyphens: auto; }
+.acciones .boton.ataque { background: #4a3a1d; border-color: var(--oro); font-weight: 700; font-size: 1rem; }
+.acciones .boton.ataque .detalle { color: #e8d6ae; font-weight: 400; }
+.ico { margin-left: 2px; vertical-align: -1px; }
+.ico.rayo { fill: #7fd0c4; }
+.ico.gota { fill: #ef7f84; }
+
+#app.peleando { height: 100dvh; min-height: 0; gap: 6px; overflow: hidden; padding-top: max(6px, env(safe-area-inset-top)); }
+.peleando > * { flex: 0 0 auto; }
+.peleando .altavoz { top: max(0px, env(safe-area-inset-top)); }
+.peleando .barra-piso { padding-bottom: 0; border: 0; min-height: 30px; align-items: center; }
+.peleando .barra-piso h2 { font-size: 1.2rem; white-space: nowrap; }
+.peleando .barra-piso .horda { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.peleando .escena[data-escena=combate] { min-height: 0; }
+.tira { position: absolute; z-index: 1; top: 0; left: 0; right: 0; display: flex; gap: 4px; padding: 4px 6px 10px; background: none; border: 0; overflow-x: auto; scrollbar-width: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.tira .chip { flex: 0 0 auto; padding: 1px 7px; font-size: 0.76rem; line-height: 1.35; background: rgba(12, 15, 20, 0.86); }
+.tira .chip span { opacity: 0.8; }
+.tira .ch-espectro { color: #c3ceff; border-color: #6f7fb9; }
+.estados-mini { display: none; }
+.peleando .heroe > .estados { display: none; }
+.peleando .estados-mini { display: block; flex: 1 1 0; min-width: 0; padding: 0; background: none; border: 0; font: inherit; font-size: 0.8rem; color: var(--oro); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+/* solo se lee al que apuntas; los demas se tocan en el dibujo y siguen ahi para el teclado y los lectores de pantalla */
+.peleando .horda-lista { display: block; position: relative; height: 40px; }
+.peleando .enemigo { padding: 3px 10px 4px; }
+.peleando .enemigo:not(.objetivo) { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+.peleando .enemigo.objetivo { height: 40px; width: 100%; display: block; overflow: hidden; }
+.peleando .enemigo.objetivo .pila { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 0 8px !important; }
+.peleando .enemigo .etiquetas { grid-column: 1 / 3; font-size: 0.76rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.peleando .enemigo .etiquetas.pista { grid-column: 1 / -1; }
+.peleando .enemigo .chips { grid-column: 3; }
+.peleando .enemigo .chips:nth-child(4) { grid-column: 1 / -1; }
+.peleando .enemigo .chip { padding: 0 6px; font-size: 0.74rem; line-height: 1.2; }
+.peleando .cronica { flex: 1 1 46px; min-height: 46px; max-height: none; padding: 5px 10px; font-size: 0.82rem; line-height: 1.3; }
+.peleando .cronica > .linea:first-child { margin-top: auto; }
+.peleando .mando { position: static; gap: 6px; padding-top: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); box-shadow: none; }
+.peleando .heroe { padding: 4px 10px 6px; gap: 3px; }
+.peleando .heroe .cabeza { flex-wrap: nowrap; }
+.peleando .heroe .cabeza h3 { font-size: 1.05rem; white-space: nowrap; }
+.peleando .heroe .cabeza .tenue, .peleando .heroe .cabeza .oro { font-size: 0.82rem; white-space: nowrap; }
+.peleando .heroe .barras { gap: 8px; }
+.peleando .heroe .barras > div { position: relative; }
+.peleando .heroe .barras .medidor { height: 20px; }
+.peleando .heroe .barras .cifra { position: absolute; inset: 0; z-index: 2; margin: 0; display: grid; place-items: center; color: #fff; font-size: 0.8rem; font-weight: 700; text-shadow: 0 1px 0 #10141a, 1px 0 0 #10141a, -1px 0 0 #10141a, 0 -1px 0 #10141a, 0 0 4px #10141a; }
+.peleando .heroe .estados { font-size: 0.78rem; line-height: 1.2; }
+.peleando .heroe .tablilla, .peleando .heroe .cancion { margin-top: 0; }
+.peleando .heroe .tablilla .hueco { width: 20px; height: 20px; font-size: 0.85rem; }
+.peleando .heroe .cancion .cifra, .peleando .heroe .tablilla .cifra { font-size: 0.78rem; line-height: 1.2; }
+.peleando .grupo.compacto { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.peleando .grupo.compacto:has(li:nth-child(1):last-child) { grid-template-columns: 1fr; }
+.peleando .grupo.compacto:has(li:nth-child(2):last-child) { grid-template-columns: 1fr 1fr; }
+.peleando .grupo.compacto:has(li:nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+.peleando .grupo.compacto .ficha { grid-template-columns: minmax(0, 1fr); padding: 2px 4px 3px 5px; gap: 2px; min-height: 40px; }
+.peleando .grupo.compacto .ficha .barra-vida, .peleando .grupo.compacto .ficha .cifra { grid-area: 2 / 1; }
+.peleando .grupo.compacto .ficha .barra-vida .medidor { height: 14px; }
+.peleando .grupo.compacto .ficha .cifra { z-index: 2; text-align: center; color: #fff; font-size: 0.72rem; font-weight: 700; line-height: 14px; text-shadow: 0 1px 0 #10141a, 1px 0 0 #10141a, -1px 0 0 #10141a, 0 -1px 0 #10141a; }
+.peleando .suelo > span { padding-block: 1px; font-size: 0.78rem; }
+.peleando .espera-turno { min-height: 114px; align-content: center; }
+.mando, .peleando .heroe { grid-template-columns: minmax(0, 1fr); } /* un estado largo no ensancha la ficha */
+@media (min-height: 760px) { /* celulares altos: sobra sitio para botones mas grandes */
+  .acciones .boton { min-height: 56px; }
+  .acciones .boton.habil { min-height: 72px; font-size: 0.88rem; }
+}
+@media (max-height: 480px) and (orientation: landscape) { /* celular acostado: pelea a la izquierda, botones a la derecha */
+  #app.peleando { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 42%); grid-template-rows: 30px minmax(0, 1fr) 40px 46px; gap: 4px var(--s4); padding-bottom: 6px; }
+  .peleando > * { grid-column: 1; }
+  .peleando > .mando { grid-column: 2; grid-row: 1 / -1; align-content: end; margin: 0; padding-inline: 0; border: 0; background: none; }
+  .peleando > .velo, .peleando > .avisos { grid-column: 1 / -1; }
+  .peleando .escena { margin-right: 0; }
+  .peleando .altavoz { right: 0; }
+  .peleando .cronica { min-height: 0; }
+}
+
+/* ---------------------------------------------------------------- 0.24: camara y rotulos */
+.escena .lienzo { transform-origin: 0 0; }
+.rotulo { position: absolute; z-index: 2; left: 0; right: 0; bottom: 12px; padding: 6px 16px; text-align: center; font-family: var(--titulo, "Grenze Gotisch"), serif; font-size: 1.7rem; line-height: 1.1; color: #ffe9b8; background: linear-gradient(90deg, transparent, rgba(10, 8, 14, 0.86) 18%, rgba(10, 8, 14, 0.86) 82%, transparent); pointer-events: none; }
+.rotulo.dice { font-family: var(--texto); font-size: 0.95rem; line-height: 1.3; color: var(--hueso); }
+.rotulo.dice b { display: block; color: var(--brasa); font-size: 0.8rem; }
+@media (prefers-reduced-motion: no-preference) { .rotulo { animation: rotulo 220ms ease both; } @keyframes rotulo { from { opacity: 0; transform: translateY(8px); } } }
+/* iconos */
+.icono { display: block; flex: 0 0 auto; width: 32px; height: 32px; image-rendering: pixelated; }
+.icono.grande { width: 64px; height: 64px; }
+.icono.chico { display: inline-block; width: 24px; height: 24px; margin-right: 6px; vertical-align: -6px; }
+.titulo-pieza { display: flex; gap: var(--s3); align-items: center; }
+.acciones .boton.habil { min-height: 70px; padding: 4px 2px 5px; gap: 3px; }
+.acciones .boton.habil .cima { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 32px; }
+.acciones .boton.habil .cima .detalle { font-size: 0.8rem; max-width: 46px; }
+.acciones .boton.habil.apagado .cima .detalle { font-size: 0.72rem; }
+.acciones .boton.habil .nom { font-size: 0.78rem; line-height: 1.08; }
+.acciones .boton.habil.apagado .icono { filter: grayscale(0.85); }
+@media (min-height: 760px) {
+  .acciones .boton.habil { min-height: 92px; }
+  .acciones .boton.habil .icono { width: 48px; height: 48px; }
+  .acciones .boton.habil .cima { gap: 2px; }
+  .acciones .boton.habil .cima .detalle { max-width: 40px; }
+  .acciones .boton.habil .nom { font-size: 0.82rem; }
+}
+.hoja.compacta { gap: 6px; }
+.hoja.compacta .boton { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 50px; padding: 6px 12px; }
+.hoja.compacta .boton > span:not(.detalle):first-child { grid-column: 1 / 3; }
+/* barra de decisiones fija abajo */
+.pie { position: sticky; bottom: 0; z-index: 3; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s2); margin: auto calc(-1 * var(--s4)) calc(-1 * max(var(--s4), env(safe-area-inset-bottom))); padding: 8px var(--s4) max(10px, env(safe-area-inset-bottom)); background: var(--basalto); border-top: 1px solid var(--veta); }
+.pie .boton { min-height: 52px; padding-block: 6px; text-align: center; }
+.hoja.con-pie { padding-bottom: 0; }
+.hoja.con-pie .pie { margin-bottom: 0; background: var(--piedra); }
+.relato { flex: 1; gap: 10px; }
+.relato h2 { font-size: 1.6rem; }
+/* mostrador */
+.puesto { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.puesto .boton { grid-column: 1 / -1; min-height: 56px; padding: 6px 10px; }
+.puesto .boton.tercio { grid-column: span 2; padding: 6px 8px; }
+.puesto .boton.mitad { grid-column: span 3; }
+.puesto .boton .detalle { line-height: 1.2; }
+.precio { display: block; margin-top: 2px; color: var(--oro); font-weight: 700; }
+.resumen { gap: 6px; }
+.resumen > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 3px; padding: 5px 7px; }
+.resumen b { font-size: 0.92rem; white-space: nowrap; }
+.ficha-equipo { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: var(--s3); align-items: center; }
+.ficha-equipo .retrato.grande { padding: 4px 0; }
+.ficha-equipo .retrato.grande.amplio canvas { width: 138px; height: 135px; }
+.ficha-equipo > .tabla-equipo:only-child { grid-column: 1 / -1; }
+.comparar > div { padding: 8px 10px; }
+.comparar .retrato.amplio canvas { margin-top: -22px; }
+@media (max-height: 650px) { /* celulares chicos: el sitio es para los personajes */
+  .acciones .boton.habil { min-height: 62px; gap: 1px; padding-block: 2px 3px; }
+  .peleando .cronica { flex-basis: 40px; min-height: 40px; }
+}
+@media (max-height: 650px) { .escena.escena[data-escena=tienda] { height: 128px; } .escena.escena[data-escena=tienda] .lienzo { margin-top: -50px !important; } }
+@media (max-width: 380px) { .pestana { font-size: 0.8rem; padding-inline: 2px; } }
+@media (max-height: 600px) { .acciones .boton.habil .icono { width: 24px; height: 24px; } .acciones .boton.habil .cima { min-height: 24px; } .acciones .boton.habil { min-height: 54px; } }
+@media (max-height: 700px) { /* celular con las barras del navegador: se recorta el techo del dibujo */
+  .escena[data-escena=pasillo]:not([data-tipo=descanso]):not([data-tipo=abierto]) { min-height: 0; height: 196px; }
+  .escena[data-escena=pasillo]:not([data-tipo=descanso]):not([data-tipo=abierto]) .lienzo { margin-top: -56px !important; }
+  .escena[data-tipo=abierto], .escena[data-escena=tienda] { min-height: 0; height: 140px; }
+  .escena[data-tipo=abierto] .lienzo { margin-top: -48px !important; }
+  .escena[data-escena=tienda] .lienzo { margin-top: -44px !important; }
+}
+
+/* ---------------------------------------------------------------- 0.25: tutorial y resumen */
+.tutor { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.tutor .anillo { position: absolute; border: 2px solid var(--brasa); box-shadow: 0 0 0 3px rgba(240, 180, 92, 0.25); }
+.tutor .globo { position: absolute; pointer-events: auto; padding: 12px 14px 8px; background: #f1e6cd; color: #2a2016; border: 2px solid #2a2016; box-shadow: 0 4px 0 #0c0e14, 0 0 0 2px var(--oro); }
+.tutor .globo p { margin: 0; font-size: 1rem; line-height: 1.35; }
+.tutor .pasos { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.tutor .pasos span { flex: 1; font-size: 0.8rem; color: #6a5a42; }
+.tutor .pasos button { min-height: 44px; padding: 0 14px; border: 0; font: inherit; font-size: 0.92rem; cursor: pointer; }
+.tutor .pasos .tenue { background: none; color: #5a4a34; text-decoration: underline; }
+.tutor .pasos .sigue { background: #2a2016; color: #ffe9b8; font-weight: 700; }
+.tutor button:focus-visible { outline: 3px solid #b5383e; }
+@media (prefers-reduced-motion: no-preference) { .tutor .anillo { animation: anillo 1.1s ease-in-out infinite alternate; } @keyframes anillo { to { box-shadow: 0 0 0 8px rgba(240, 180, 92, 0.1); } } }
+.hazanas { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; align-items: stretch; }
+.hazanas:not(:has(.retrato)) { grid-template-columns: 1fr 1fr; }
+.hazanas .retrato { display: grid; place-items: center; background: rgba(15, 19, 24, 0.55); border: 1px solid var(--veta); }
+.hazana { display: flex; flex-direction: column; justify-content: center; padding: 6px 10px; background: var(--piedra); border: 1px solid var(--veta); font-size: 0.85rem; line-height: 1.2; }
+.hazana b { font-family: var(--titulo); font-size: 1.9rem; line-height: 1.1; color: var(--brasa); }
+.nueva-marca { color: #9be08a; font-weight: 700; }
+.favorita { display: flex; align-items: center; margin: 0; }
+.consejo { margin: 0; padding: 8px 12px; border-left: 3px solid var(--verdin); background: rgba(78, 159, 149, 0.12); }
+.tabla-grupo th { text-align: right; font-weight: 400; color: var(--hueso-tenue); }
+.tabla-grupo th:first-child { text-align: left; }
+.tabla-grupo td:not(:first-child) { text-align: right; color: var(--hueso); }
+.tabla-grupo td.tope { color: var(--brasa); font-weight: 700; }
+
+/* ---------------------------------------------------------------- 0.26: nube */
+.puntos { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.puntos li::marker { color: var(--oro); }
+.comparar > div:has([data-accion=nube_elegir]) { display: grid; align-content: space-between; gap: 6px; }

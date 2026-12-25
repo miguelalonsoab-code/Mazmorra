@@ -29,8 +29,24 @@ window.MD_ESCENA = (() => {
   const azar = (a, b) => a + Math.random() * (b - a);
   const px = (x, y, c, a = 1, b = 1) => { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), a, b); };
   const vivo = (n) => n === ficha;
-  const mover = (n, ms, fn) => new Promise((ok) => { const i = performance.now(); const p = (h) => { if (!vivo(n)) return; const q = Math.min(1, Math.max(0, (h - i) / ms)); fn(q); if (q < 1) requestAnimationFrame(p); else ok(true); }; requestAnimationFrame(p); });
-  const espera = (n, ms) => new Promise((ok) => setTimeout(() => { if (vivo(n)) ok(true); }, ms));
+  /* 0.24: camara. Agranda el lienzo ya dibujado [no repinta nada] y lo lleva al punto x, y de la escena. lento > 1 = camara lenta */
+  let lento = 1;
+  function camara(z, x = W / 2, y = SUELO - 30, ms = 260) {
+    if (quieto) return; const w = W * esc, h = cv.height * esc, tx = Math.min(0, Math.max(w - w * z, w / 2 - x * esc * z)), ty = Math.min(0, Math.max(h - h * z, h * 0.55 - y * esc * z));
+    cv.style.transition = ms ? `transform ${ms}ms cubic-bezier(.25,.7,.25,1)` : "none"; cv.style.transform = z === 1 ? "none" : `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${z})`;
+  }
+  /* rotulo sobre la escena: el nombre de tu definitiva o lo que dice un jefe */
+  function rotulo(texto, quien = "", ms = 1100) {
+    const nodo = cv.parentNode; if (!nodo) return; nodo.querySelectorAll(".rotulo").forEach((r) => r.remove());
+    const d = document.createElement("div"); d.className = "rotulo" + (quien ? " dice" : ""); d.setAttribute("role", "status"); if (quien) { const b = document.createElement("b"); b.textContent = quien; d.append(b); } d.append(texto); nodo.append(d); setTimeout(() => d.remove(), ms);
+  }
+  const FRASES = {
+    RO: { entra: ["Gorrash", "Los enanos cavaron. ¡Ahora aquí reino yo!"], abismo: ["Gorrash Abisal", "Ya morí una vez. Aquí abajo no sirve de nada."], refuerzo: ["Gorrash", "¡A mí, hermanos!"] },
+    D: { entra: ["Ashkar", "Vuelve arriba. Lo que guardo no debe despertar."], abismo: ["Dragón del Abismo", "Otro más que viene a abrir la puerta."], furia: ["Ashkar", "¡Si caigo, nadie cerrará la grieta!"], furiaAbismo: ["Dragón del Abismo", "¡No pasarás de esta grieta!"] },
+  };
+  const habla = (spr, que) => { const f = FRASES[spr] && FRASES[spr][que]; if (f) rotulo(f[1], f[0], 2900); };
+  const mover = (n, ms, fn) => new Promise((ok) => { ms *= lento; const i = performance.now(); const p = (h) => { if (!vivo(n)) return; const q = Math.min(1, Math.max(0, (h - i) / ms)); fn(q); if (q < 1) requestAnimationFrame(p); else ok(true); }; requestAnimationFrame(p); });
+  const espera = (n, ms) => new Promise((ok) => setTimeout(() => { if (vivo(n)) ok(true); }, ms * lento));
 
   /* ---------- fondos ---------- */
   function semilla(a) { return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; }
@@ -361,7 +377,7 @@ window.MD_ESCENA = (() => {
     if (tinte > 0) { cx.fillStyle = `rgba(${colorTinte},${(Math.round(tinte * 5) / 5) * 0.36})`; cx.fillRect(-6, -6, W + 12, ALTO + 12); }
     nums = nums.filter((n) => { if (n.espera > 0) { n.espera -= dt; if (n.espera <= 0) hacerLugar(n); return true; } n.t += dt; numero(n); return n.t < 900; });
   }
-  function ciclo(h) { if (!cv.isConnected) { corriendo = false; return; } const d = h - antes; if (d >= 30) { antes = h; cuadro(Math.max(0, Math.min(60, d))); } requestAnimationFrame(ciclo); }
+  function ciclo(h) { if (!cv.isConnected) { corriendo = false; return; } const d = h - antes; if (d >= 30) { antes = h; cuadro(Math.max(0, Math.min(60, d)) / lento); } requestAnimationFrame(ciclo); }
   function arrancar() { if (!corriendo) { corriendo = true; antes = performance.now() - 40; requestAnimationFrame(ciclo); } }
 
   /* ---------- efectos sueltos ---------- */
@@ -388,12 +404,15 @@ window.MD_ESCENA = (() => {
     const visto = {}; let fuerte = false; const tipo = golpes[0] && golpes[0].t; son(golpes.some((g) => g.t === "crit") ? "crit" : SON_TIPO[tipo] || "golpe");
     golpes.forEach((g) => { const e = enemigos[g.i]; if (!e) return; const k = (visto[g.i] = (visto[g.i] || 0) + 1) - 1; if (k === 0 && !quieto && (g.t === "golpe" || g.t === "crit") && heroes[g.h]) impactoRuna(heroes[g.h], e); e.hp = Math.max(0, e.hp - g.d); e.flash = 110; if (g.t === "crit") fuerte = true; if (k < 4) cartel(e, g.d, TINTA[g.t] || TINTA.golpe, ALTURA[e.spr] - 4, k, g.t === "crit" ? 3 : 2); if (k === 0) chispas(e.x + e.dx - (GRANDE[e.spr] ? 18 : 6), e.y - (GRANDE[e.spr] ? 44 : 20), cols, fuerte ? 22 : 12, fuerte ? 95 : 70); });
     tiembla = Math.max(tiembla, fuerte ? 5 : 2);
+    const ult = enemigos[golpes[golpes.length - 1].i], remate = !quieto && ult && enemigos.length && enemigos.every((e) => e.hp <= 0 || !e.ver);
+    if (remate) { camara(ult.spr === "D" ? 1.18 : GRANDE[ult.spr] ? 1.3 : 1.6, ult.x - (GRANDE[ult.spr] ? 30 : 6), ult.y - (GRANDE[ult.spr] ? 46 : 22), 170); son("remate"); if (ult.spr !== "D") lento = 2.1; tiembla = 7; }
     const afect = Object.keys(visto).map((i) => enemigos[i]); afect.forEach((e) => { e.pose = "herido"; });
     await mover(n, 90, (q) => { afect.forEach((e) => { e.dx = 5 * q; }); }); await espera(n, 110);
     const caen = afect.filter((e) => e.hp <= 0 && e.ver); for (const e of caen) { if (e.spr === "D") await caeDragon(n, e); else polvo(e); }
     if (caen.length && heroes.some((h) => h.clase === "Nigromante")) caen.filter((e) => e.spr !== "D").forEach((e) => { const j = heroes.findIndex((h) => h.clase === "Nigromante"), h = heroes[j], p = { alma: 1, x: e.x, y: e.y - 18, vx: 0, vy: 0, v: 1e5 }, x0 = p.x, y0 = p.y; parts.push(p); mover(n, 620, (q) => { p.x = x0 + (h.x - 12 - x0) * q; p.y = y0 + (h.y - 56 - y0) * q - Math.sin(q * 3.14) * 24; }).then(() => { p.v = 0; }); });
     await mover(n, 90, (q) => { afect.forEach((e) => { e.dx = 5 * (1 - q); }); }); afect.forEach((e) => { if (e.pose === "herido") e.pose = reposo(e); });
     if (caen.length) await espera(n, 160);
+    if (remate) { lento = 1; camara(1, W / 2, SUELO, 320); await espera(n, 200); }
   }
 
   /* ---------- efectos con forma: cada uno recibe q de 0 a 1 ---------- */
@@ -537,11 +556,19 @@ window.MD_ESCENA = (() => {
 
   /* ---------- la secuencia de un turno ---------- */
   const DE_CERCA = ["Guerrero", "Picaro", "Paladin", "Berserker", "Nigromante", "Runista"];
+  const SON_ATAQUE = { Guerrero: "espada", Picaro: "daga", Paladin: "martillo", Berserker: "hacha", Nigromante: "guadana", Runista: "cincel", Cantor: "cuerno", Mago: "baston", Alquimista: "corcho", Cazadora: "arcoTensa" };
+  /* antes de la definitiva: la camara va a tu heroe, sale el nombre y vuelve abierta para ver a todos */
+  async function presenta(n, o) {
+    if (quieto) return; const i = window.MD_MOTOR.INFO_CLASE[o.clase]; if (i) rotulo(sinPrisa(i.def), "", 1300); camara(1.55, o.x + 6, o.y - 28, 200); o.pose = "invoca"; await espera(n, 420); camara(1, W / 2, SUELO, 240); await espera(n, 90);
+  }
+  const sinPrisa = (x) => (window.MD_UI && window.MD_UI.conTildes ? window.MD_UI.conTildes(x) : x);
   async function ataqueHeroe(n, h, b, primero, accion) {
     const o = heroes[h]; if (!o) return golpear(n, b, ["#fff4d0", "#ffd76a"]);
     const cols = CHISPA[o.clase] || ["#fff4d0", "#ffd76a", "#e2a43b"], e = enemigos[b[0].i], varios = new Set(b.map((g) => g.i)).size > 1;
     if (accion === "definitiva") son("definitiva"); if (o.clase === "Nigromante" && /^hab/.test(accion)) son(/^hab2/.test(accion) ? "chupa" : "almas");
     const nig = o.clase === "Nigromante" && primero && h === yo, propio = primero && ATAQUE[o.clase] && ATAQUE[o.clase][accion.split(":")[0]];
+    if (accion === "definitiva" && h === yo && primero) await presenta(n, o);
+    if (accion === "atacar") son(SON_ATAQUE[o.clase], { tras: DE_CERCA.includes(o.clase) ? 130 : 60 });
     if (propio && e) { await propio(n, o, b, accion.split(":")[1] || "", cols); if (vivo(n)) { o.dx = o.dy = 0; o.pose = "quieto"; } return; }
     if (nig && /^hab2/.test(accion) && e) { o.pose = "invoca"; await espera(n, 120); rayo = { i: b[0].i }; await espera(n, 420); await golpear(n, b, ["#d83a52", "#ffd0d8"]); rayo = null; o.pose = "quieto"; return; }
     if (nig && /^hab3/.test(accion)) {
@@ -567,6 +594,7 @@ window.MD_ESCENA = (() => {
     if (o.clase === "Nigromante" && acc === "habilidad" && h === yo) return; /* ya salio el espectro */
     if (acc === "esquivar") { son("esquiva"); mover(n, 380, (q) => { o.dx = -13 * Math.sin(q * 3.14); o.dy = -5 * Math.sin(q * 3.14); }); return; }
     const f = !/^(pocion|campo|elixir|antidoto|objeto|activo)/.test(acc) && APOYO[o.clase] && APOYO[o.clase][acc];
+    if (acc === "definitiva" && h === yo) await presenta(n, o);
     o.pose = "invoca"; son(f ? (acc === "definitiva" ? "definitiva" : "apoyo") : /^(atacar|hab|definitiva)/.test(acc) ? "humo" : "pocion");
     if (f) await f(n, o, op || "");
     else if (/^(atacar|habilidad|hab2|hab3|definitiva)$/.test(acc)) { o.pose = "herido"; await espera(n, 260); } /* perdio el turno */
@@ -593,6 +621,7 @@ window.MD_ESCENA = (() => {
       if (v.t === "pecho") { await Promise.all(enemigos.filter((x) => x.ver && x.spr === "O").map(async (x) => { x.pose = "carga"; for (let i = 0; i < 2; i++) { chispas(x.x - 4, x.y - 34, ["#e0b070", "#ffffff"], 5, 40, 60); await espera(n, 130); } x.pose = "quieto"; })); return; }
       if (v.t === "grito") { const os = enemigos.filter((x) => x.ver && x.spr === "O"); os.forEach((x, i) => { x.pose = "invoca"; grito({ x: x.x - 14, y: x.y - 2 }, ["#ff5a3a", "#ffb070"]); }); tiembla = 5; estado.grito = true; await espera(n, 480); os.forEach((x) => { x.pose = "quieto"; }); return; }
       if (v.t === "refuerzo") {
+        habla("RO", "refuerzo");
         e.pose = "invoca"; grito({ x: e.x - 20, y: e.y - 38 }, ["#ffd76a", "#ff9a4a"]); tiembla = 6; await espera(n, 260); const f = final && final.enemigos && final.enemigos[v.a]; if (f && !enemigos[v.a]) { const x = actor({ ...f, dx: 120 }); enemigos.push(x); colocar(); await mover(n, 420, (q) => { x.dx = 120 * (1 - q); x.dy = -Math.abs(Math.sin(q * 12)) * 5; }); x.dx = x.dy = 0; }
         e.pose = "quieto"; return;
       }
@@ -609,7 +638,7 @@ window.MD_ESCENA = (() => {
         const h = heroes[v.a]; if (!h) return; e.pose = "alza"; await mover(n, 340, (q) => { e.dx = 8 * q; }); const l = Math.max(-40, Math.min(0, h.x + 92 - e.x)); e.pose = "cola"; await mover(n, 80, (q) => { e.dx = 8 + (l - 8) * q; });
         tiembla = 10; son("pesado"); ef("onda", h.x, SUELO + 5, 420, { c: ["#7fdcff", "#ffffff"], r: 40, p: 0.22 }); chispas(h.x + 4, h.y - 26, ["#7fdcff", "#ffe08a", "#ffffff"], 24, 100, 90); h.pose = "herido"; h.flash = 120; h.atu = true; await mover(n, 260, (q) => { h.dx = -10 * Math.sin(q * 3.14); }); h.dx = 0; if (!h.caido) h.pose = "quieto"; e.pose = "alza"; await mover(n, 200, (q) => { e.dx = l * (1 - q); }); e.dx = 0; e.pose = "quieto"; return;
       }
-      if (v.t === "furia") { e.pose = "ruge"; e.fig = (e.fig || "D").replace(/F$/, "") + "F"; const [a, b] = bocaDe(e); tiembla = 14; for (const tr of [0, 160, 320]) ef("onda", a - 6, b, 520, { c: ["#ff3a24", "#ffd76a"], r: 60, p: 0.8, tras: tr }); chispas(e.x, e.y - 50, ["#ff5a24", "#ffd76a", "#ff3a24"], 40, 130, 60); destello(n, "255,50,30", 1, 800); await espera(n, 820); e.pose = "quieto"; return; }
+      if (v.t === "furia") { habla("D", abismo ? "furiaAbismo" : "furia"); e.pose = "ruge"; e.fig = (e.fig || "D").replace(/F$/, "") + "F"; const [a, b] = bocaDe(e); tiembla = 14; for (const tr of [0, 160, 320]) ef("onda", a - 6, b, 520, { c: ["#ff3a24", "#ffd76a"], r: 60, p: 0.8, tras: tr }); chispas(e.x, e.y - 50, ["#ff5a24", "#ffd76a", "#ff3a24"], 40, 130, 60); destello(n, "255,50,30", 1, 800); await espera(n, 820); e.pose = "quieto"; return; }
       if (v.t === "inhala") { e.pose = "inhala"; estado.inh = true; tiembla = 3; ef("onda", bocaDe(e)[0], bocaDe(e)[1], 620, { c: [fuegoDe(e)[1], fuegoDe(e)[2]], r: 26, p: 1 }); await espera(n, 620); return; }
       if (v.t === "aliento" || v.t === "esquivado") { /* el chorro barre al grupo; si lo esquivaste, pasa por debajo */
         const c = fuegoDe(e), salta = v.t === "esquivado" ? heroes[v.a] : null, fx0 = heroes.length ? heroes.reduce((q, h) => q + h.x, 0) / heroes.length : 36; estado.inh = false; e.pose = "inhala"; await espera(n, 130); e.pose = "aliento"; const [a, b] = bocaDe(e), chorro = { k: "aliento", x: a, y: b, x1: fx0 - 8, y1: SUELO - (salta ? 4 : 16), t: 0, dur: 900, c }; efs.push(chorro); tiembla = 10; colorTinte = c[3]; tinte = 0.8;
@@ -687,17 +716,26 @@ window.MD_ESCENA = (() => {
   /* ---------- hacia afuera ---------- */
   const dibujado = (s) => !!s.combate && ZONAS.includes(((s.piso - 1) % 5) + 1) && s.combate.enemigos.every((e) => A.tiene(e.spr));
   function puede(s, graficos) { return graficos !== "texto" && dibujado(s); }
-  function preparar(nodo, md, graficos, abismo, zona = 1, jefe = false, corto = false) {
+  /* 0.23: en pelea, el dibujo crece hasta llenar el sitio que dejan los botones. ancho = pixeles de la escena que hacen falta para que
+   * todos quepan sin encimarse; medida se guarda por pelea y solo puede achicarse, asi el tamano no salta de un turno a otro */
+  let medida = { k: "", e: 9 };
+  const anchoPelea = (f) => { const n = f.heroes.length, e = f.enemigos.length; return n > 2 || f.enemigos.some((q) => GRANDE[q.spr]) ? 190 : [132, 132, 148, 160, 186][Math.min(4, e)] + (n > 1 ? 18 : 0) + (f.heroes.some((h) => h.clase === "Nigromante") && e < 4 ? 8 : 0); };
+  function tamano(nodo, ancho, clv) {
+    nodo.style.flex = "9999 1 0px"; const an = nodo.clientWidth || 360, alto = nodo.clientHeight, d = Math.max(1, window.devicePixelRatio || 1), k = [clv, innerWidth, innerHeight].join();
+    if (medida.k !== k) medida = { k, e: 9 }; medida.e = Math.min(medida.e, Math.max(2, Math.floor(Math.min(an / ancho, alto / ALTO) * d + 0.01) / d));
+    const h = Math.min(alto, ALTO * medida.e); nodo.style.flex = `0 0 ${h}px`; cv.style.marginTop = Math.min(0, h - ALTO * medida.e) + "px"; return medida.e; /* si no hay alto, se recorta el techo */
+  }
+  function preparar(nodo, md, graficos, abismo, zona = 1, jefe = false, corto = false, exacto = 0) {
     sube = corto && md === "pasillo" ? ALTO - ALTO_CORTO : 0; if (md !== "pasillo") { cosas = []; pas = null; }
-    estilo = graficos === "oscuro" ? "brasas" : "clasico"; const an = nodo.clientWidth || 360, e = an > 620 ? 3 : 2, w = Math.ceil(an / e), h = md === "tienda" ? ALTO_TIENDA : corto ? ALTO_CORTO : ALTO, k = [w, h, md, abismo, zona, jefe].join();
-    if (fondo && fondo.k === k) { /* igual */ } else { W = w; esc = e; cv.width = w; cv.height = h; fondo = md === "tienda" ? fondoTienda(w, h) : FONDO[zona](w, ALTO, abismo, jefe); fondo.k = k; }
+    estilo = graficos === "oscuro" ? "brasas" : "clasico"; if (!exacto) cv.style.marginTop = ""; const an = nodo.clientWidth || 360, e = exacto || (an > 620 ? 3 : 2), w = Math.ceil(an / e), h = md === "tienda" ? ALTO_TIENDA : corto ? ALTO_CORTO : ALTO, k = [w, h, md, abismo, zona, jefe].join();
+    if (fondo && fondo.k === k) { esc = e; } else { W = w; esc = e; cv.width = w; cv.height = h; fondo = md === "tienda" ? fondoTienda(w, h) : FONDO[zona](w, ALTO, abismo, jefe); fondo.k = k; }
     if (modo !== md) { parts = []; nums = []; efs = []; } modo = md; cv.style.width = w * e + "px"; cv.style.height = h * e + "px"; nodo.prepend(cv); arrancar();
   }
   /* despues de cada redibujo: cuelga el lienzo y, si nadie pide animar, deja todo como esta la partida */
   function montar(nodo, s, M, op) {
-    preparar(nodo, "combate", op.graficos, s.piso > 5, ((s.piso - 1) % 5) + 1, s.combate.enemigos.some((e) => GRANDE[e.spr])); yo = s.activo || 0; objetivo = op.objetivo; elegir = op.elegir;
-    const f = foto(s, M), k = [s.piso, s.horda, s.combate.extra, f.heroes.length].join();
-    if (k !== clave) { clave = k; ficha++; heroes = []; enemigos = []; espectros = []; parts = []; nums = []; asentar(f); entrar(); return; }
+    const f = foto(s, M), k = [s.piso, s.horda, s.combate.extra, f.heroes.length].join(), antesW = W;
+    preparar(nodo, "combate", op.graficos, s.piso > 5, ((s.piso - 1) % 5) + 1, s.combate.enemigos.some((e) => GRANDE[e.spr]), false, nodo.closest(".peleando") ? tamano(nodo, anchoPelea(f), k) : 0); if (antesW !== W) colocar(); yo = s.activo || 0; objetivo = op.objetivo; elegir = op.elegir;
+    if (k !== clave) { lento = 1; camara(1, 0, 0, 0); clave = k; ficha++; abismo = s.piso > 5; heroes = []; enemigos = []; espectros = []; parts = []; nums = []; asentar(f); entrar(); return; }
     pend = f; const n = ficha; queueMicrotask(() => { if (pend === f && n === ficha && !animando) { asentar(f); pend = null; } });
   }
   async function muerde(n, e) {
@@ -786,14 +824,15 @@ window.MD_ESCENA = (() => {
   async function saludo() { if (!pas || pas.tipo !== "nell" || quieto) return; const n = ficha, c = cosas[0]; if (c.pose !== "quieto" && c.pose !== "triste") return; const p = c.pose; c.pose = "saluda"; await espera(n, 900); c.pose = p; }
   async function despierta(n, e) {
     e.pose = "duerme"; for (let k = 0; k < 2; k++) { const [a, b] = bocaDe(e); for (let i = 0; i < 6; i++) parts.push({ x: a - 6, y: b - 8, vx: azar(-22, -6), vy: azar(-14, -4), v: azar(500, 1000), c: "#8a8088", n: 2 }); if (!(await espera(n, 420))) return; }
-    e.pose = "ruge"; const [a, b] = bocaDe(e); grito({ x: a - 8, y: b + 40 }, GRANDE.D.grito); tiembla = 12; chispas(a, b, fuegoDe(e), 26, 100, 60); destello(n, fuegoDe(e)[3], 0.7, 700); if (!(await espera(n, 760))) return; e.pose = reposo(e);
+    e.pose = "ruge"; const [a, b] = bocaDe(e); habla("D", abismo ? "abismo" : "entra"); grito({ x: a - 8, y: b + 40 }, GRANDE.D.grito); tiembla = 12; chispas(a, b, fuegoDe(e), 26, 100, 60); destello(n, fuegoDe(e)[3], 0.7, 700); if (!(await espera(n, 760))) return; e.pose = reposo(e);
   }
-  function entrar() { if (quieto) return; const n = ficha; enemigos.forEach((e, i) => { if (e.spr === "D") { despierta(n, e); return; } if (e.spr === "M") { muerde(n, e); return; } if (GRANDE[e.spr]) { e.dx = 110; mover(n, 1100, (q) => { e.dx = 110 * (1 - q); e.dy = -Math.abs(Math.sin(q * 9.42)) * 4; if (Math.abs(Math.sin(q * 9.42)) < 0.12) tiembla = 4; }).then(() => { e.dx = e.dy = 0; e.pose = "invoca"; grito({ x: e.x - (e.spr === "W" ? 54 : 20), y: e.y - (e.spr === "W" ? 6 : 38) }, GRANDE[e.spr].grito); tiembla = 6; return espera(n, 520); }).then(() => { e.pose = "quieto"; }); return; } e.dx = 80; mover(n, 380 + i * 110, (q) => { e.dx = 80 * (1 - q) * (1 - q); }); }); }
-  let animando = false, ultimo = null;
+  function entrar() { if (quieto) return; const n = ficha; enemigos.forEach((e, i) => { if (e.spr === "D") { despierta(n, e); return; } if (e.spr === "M") { muerde(n, e); return; } if (GRANDE[e.spr]) { e.dx = 110; mover(n, 1100, (q) => { e.dx = 110 * (1 - q); e.dy = -Math.abs(Math.sin(q * 9.42)) * 4; if (Math.abs(Math.sin(q * 9.42)) < 0.12) tiembla = 4; }).then(() => { e.dx = e.dy = 0; e.pose = "invoca"; habla(e.spr, abismo ? "abismo" : "entra"); grito({ x: e.x - (e.spr === "W" ? 54 : 20), y: e.y - (e.spr === "W" ? 6 : 38) }, GRANDE[e.spr].grito); tiembla = 6; return espera(n, 520); }).then(() => { e.pose = "quieto"; }); return; } e.dx = 80; mover(n, 380 + i * 110, (q) => { e.dx = 80 * (1 - q) * (1 - q); }); }); }
+  let animando = false, ultimo = null, abismo = false;
   /* info = { accion, deltas: vida ganada o perdida por heroe }. Devuelve una promesa que acaba con la animacion */
   function animar(s, M, info) {
     const f = foto(s, M); if (!f.enemigos) f.enemigos = enemigos.map((e) => ({ ...e, hp: 0 }));
     if (animando && ultimo) asentar(ultimo); /* tocaste antes de que terminara: se salta al resultado */
+    lento = 1; camara(1, 0, 0, 120);
     ultimo = f; ficha++; const n = ficha; pend = null; circulo = rayo = bomba = null; tinte = 0; parts = parts.filter((p) => !p.alma && !(p.v > 5e4)); efs = efs.filter((e) => e.k === "nota");
     if (!cv.isConnected || quieto) { asentar(f); if (quieto && info) (info.deltas || []).forEach((d, j) => { if (d && heroes[j]) cartel(heroes[j], d > 0 ? "+" + d : -d, d > 0 ? "#9be08a" : "#ff9a8a", 58); }); return Promise.resolve(); }
     /* si la anterior quedo a medias, se arranca desde donde iba */
@@ -810,7 +849,7 @@ window.MD_ESCENA = (() => {
     const pintar = (k) => lista.forEach(([c, q, i, ox]) => { const x = c.getContext("2d"), v = A.sprite(q, "quieto", k + i, est), pie = c.height - 3; x.clearRect(0, 0, c.width, c.height); x.fillStyle = "rgba(8,8,14,.4)"; [[-13, -1, 30], [-16, 0, 36], [-13, 1, 30]].forEach(([a, b, w]) => x.fillRect(ox + a, pie + b, w, 1)); x.drawImage(v, ox - v.ex, pie - v.ey); });
     let k = 0; pintar(0); if (!quieto) latido = setInterval(() => { if (!lista[0][0].isConnected) clearInterval(latido); else pintar(++k); }, 260);
   }
-  function olvidar() { clave = ""; ficha++; animando = false; }
+  function olvidar() { lento = 1; camara(1, 0, 0, 0); clave = ""; ficha++; animando = false; }
   cv.addEventListener("click", (ev) => {
     if (modo === "pasillo") { saludo(); return; }
     if (modo !== "combate" || !elegir) return; const r = cv.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * W; let m = -1, d = 40;

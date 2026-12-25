@@ -1,6 +1,6 @@
 /* Service worker: guarda el juego en el celular para que funcione sin internet.
  * Al publicar una version nueva, cambia CACHE para que los celulares la descarguen. */
-const CACHE = "mazmorra-web-0.22";
+const CACHE = "mazmorra-web-0.26";
 const ARCHIVOS = [
   "./",
   "index.html",
@@ -17,8 +17,11 @@ const ARCHIVOS = [
   "js/arte_ashkar.js",
   "js/arte_pasillo.js",
   "js/arte.js",
+  "js/arte_iconos.js",
   "js/sonido.js",
   "js/escena.js",
+  "js/nube.js",
+  "js/tutorial.js",
   "js/ui.js",
   "js/app.js",
   "fuentes/grenze-gotisch-latin-600-normal.woff2",

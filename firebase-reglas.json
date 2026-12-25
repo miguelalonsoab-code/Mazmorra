@@ -39,6 +39,21 @@
           }
         }
       }
+    },
+    "nube": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'google.com'",
+        "partida": {
+          ".validate": "newData.hasChildren(['rev', 'datos', 'fecha']) && newData.child('rev').isNumber() && (!data.exists() || newData.child('rev').val() === data.child('rev').val() + 1) && newData.child('datos').isString() && newData.child('datos').val().length < 400000 && newData.child('fecha').val() === now && (!newData.child('que').exists() || (newData.child('que').isString() && newData.child('que').val().length <= 80)) && (!newData.child('donde').exists() || (newData.child('donde').isString() && newData.child('donde').val().length <= 30))"
+        },
+        "coleccion": {
+          ".validate": "newData.hasChildren(['datos', 'fecha']) && newData.child('datos').isString() && newData.child('datos').val().length < 200000 && newData.child('fecha').isNumber()"
+        },
+        "$otro": {
+          ".validate": false
+        }
+      }
     }
   }
 }

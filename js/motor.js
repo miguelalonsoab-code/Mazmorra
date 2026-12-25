@@ -1186,6 +1186,17 @@
 
   /* origen: "jugador" (golpe directo), "area", "estado" (veneno, sangrado, espinas), "espectro" o "trampa"
      [los dos ultimos no usan las runas del arma ni sufren las espinas] */
+  /* 0.25: hazanas de cada heroe para el resumen final. Solo se anota, ninguna regla las lee */
+  let accionDe = "";
+  function haz(s, i = activoDe(s)) {
+    if (!s.hazanas) s.hazanas = { h: [], jefes: [], parcial: s.estadisticas.enemigos > 0 };
+    return s.hazanas.h[i] || (s.hazanas.h[i] = { dano: 0, mejor: 0, con: "", a: "", bajas: 0, recibido: 0, curado: 0, turnos: 0, usos: {} });
+  }
+  /* al acabar: compara con tus mejores marcas de otras partidas y las guarda en la coleccion */
+  function marcarHazanas(s, i) {
+    const h = haz(s, i), m = COL.marcas || (COL.marcas = { dano: 0, mejor: 0 }), r = { dano: m.dano > 0 && h.dano > m.dano, mejor: m.mejor > 0 && h.mejor > m.mejor };
+    m.dano = Math.max(m.dano, h.dano); m.mejor = Math.max(m.mejor, h.mejor); return r;
+  }
   function danar(s, e, d, log, origen = "jugador") {
     const trampa = origen === "trampa";
     if (trampa) origen = "espectro";
@@ -1210,13 +1221,14 @@
       // el espectro no siente las espinas
     } else if (e.afijo === "ESPIN" && origen !== "estado" && d > 0) {
       const reb = Math.max(1, div(d * cfg("espinoso_rebote"), 100));
-      s.vida -= reb;
+      s.vida -= reb; haz(s).recibido += reb;
       log.push({ t: "malo", m: `Las espinas de ${e.nombre} te devuelven ${reb} de dano.` });
     }
     if (s.fx && d > 0) {
       const t = fxTipo || (trampa ? "trampa" : origen === "espectro" ? "espectro" : origen === "estado" ? "estado" : s.fxCrit ? "crit" : "golpe");
       s.fx.push({ i: s.combate ? s.combate.enemigos.indexOf(e) : -1, d, t, h: activoDe(s) });
     }
+    if (d > 0) { const z = haz(s); z.dano += d; if (d > z.mejor && origen !== "estado") { z.mejor = d; z.con = trampa ? "trampa" : origen === "espectro" ? "espectro" : accionDe; z.a = e.nombre; } }
     if (e.hp === 0) alMorir(s, e, log);
     return d;
   }
@@ -1228,6 +1240,7 @@
 
   function alMorir(s, e, log) {
     s.estadisticas.enemigos += 1;
+    haz(s).bajas += 1; if (["J", "W", "D"].includes(e.tipo)) s.hazanas.jefes.push(e.nombre);
     log.push({ t: "muerte", m: `${e.nombre} cae.` });
     // El Saco de Almas guarda cualquier muerte, la haga quien la haga
     if (!enGrupo(s)) { if (s.clase === "Nigromante") { capturarAlma(s, e, log); cosecha(s, log); } }
@@ -1271,6 +1284,7 @@
   function curar(s, n, log, origen) {
     const antes = s.vida;
     s.vida = Math.min(s.vidaMax, s.vida + n);
+    if (s.vida > antes) haz(s).curado += s.vida - antes;
     if (s.vida > antes) log.push({ t: "bien", m: `${origen}: recuperas ${s.vida - antes} HP.` });
   }
   function ganarEnergia(s, n) { s.energia = Math.min(s.energiaMax, s.energia + n); }
@@ -1845,7 +1859,12 @@
     if (s.caido) return { log: [{ t: "info", m: "Estas caido: un aliado puede levantarte con una Pocion." }], sinTurno: true };
     const L0 = LOGH;
     if (enGrupo(s)) LOGH = activoDe(s);
-    try { return accionHeroe(s, accion, idx); } finally { LOGH = L0; }
+    const quien = activoDe(s), base = accion.split(":")[0], puede = !c.pjAturdido; accionDe = base;
+    try {
+      const r = accionHeroe(s, accion, idx);
+      if (puede && !(r.sinTurno && r.log.length === 1 && r.log[0].t === "info")) { const z = haz(s, quien); z.usos[base] = (z.usos[base] || 0) + 1; if (!r.sinTurno) z.turnos += 1; }
+      return r;
+    } finally { LOGH = L0; accionDe = ""; }
   }
   function accionHeroe(s, accion, idx) {
     const c = s.combate;
@@ -2617,7 +2636,7 @@
       const d = cfg("veneno_jugador") * n;
       c.venenoPj -= 1;
       if (c.venenoPj === 0) c.venPjAcum = 0;
-      s.vida -= d;
+      s.vida -= d; haz(s).recibido += d;
       log.push({ t: "malo", m: `El veneno x${n} te quita ${d} HP.`, pj: d });
     }
   }
@@ -2626,7 +2645,7 @@
     const c = s.combate;
     dano = reducirDano(s, dano, log);
     if (dano <= 0) return 0;
-    s.vida -= dano;
+    s.vida -= dano; haz(s).recibido += dano;
     log.push({ t: "dano", m: texto.replace("{d}", dano), pj: dano });
     const espinas = armadura(s, "pechera", "ESPINAS");
     if (espinas) { danarTodos(s, espinas, log, "estado"); log.push({ t: "bien", m: `Tu armadura de Espinas devuelve ${espinas} a cada enemigo.` }); }
@@ -3792,7 +3811,7 @@
     talento, talentoPendiente, elegirTalento, salirIntro, decidirContrato, decidirGuardian, textoContrato,
     crearEvento, resolverEvento, comprarNell, cerrarEvento, pocionPasillo, comprarFragmento, compararObjeto, compararReceta, objetoReceta,
     usarColeccion, coleccion: () => COL, contarColeccion, LOGROS, descubrir, encontrarPagina, registrarRecord,
-    descenderAbismo, terminarPartida, presionAbismo, COMPANEROS, tipoPiso: pd, esFinal,
+    haz, marcarHazanas, descenderAbismo, terminarPartida, presionAbismo, COMPANEROS, tipoPiso: pd, esFinal,
     MAX_GRUPO, ESCALA_GRUPO, nGrupo, enGrupo, heroeDe, combateDe, nombreDe, activar, grupo, vivosGrupo, escenaDe, pendientes,
     TRAMPAS, RUNAS_R, CONJUROS, CANCIONES, nombreTrampa, nombreCancion, trampasDisponibles, trampasMax, tablillaMax, claveConjuro,
     textoCirculo, textoCancion, cancionesDisponibles, cancionEquipo, contarRuna, iaObjetivo,

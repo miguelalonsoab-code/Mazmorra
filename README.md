@@ -4,6 +4,44 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.26: guardado en la nube con Google
+
+- Inicio > Guardar en la nube > Entrar con Google. La partida, el Códice, los logros y los récords siguen en cualquier equipo con la misma cuenta. Sin internet se juega igual y se sube después.
+- Si jugaste en dos equipos sin que se juntaran, el juego no pisa nada: pregunta con cuál partida seguir. La colección de los dos siempre se une.
+- `js/nube.js` decide qué subir o bajar; `js/red.js` habla con Firebase. Datos en `nube/<uid>/partida` y `nube/<uid>/coleccion`.
+- **Configurar una sola vez en Firebase:**
+  1. Authentication > Método de acceso > Agregar proveedor > Google > Habilitar, elige tu correo de asistencia y guarda. Deja activo también Anónimo (lo usan las salas).
+  2. Authentication > Configuración > Dominios autorizados: debe estar `<tu usuario>.github.io`.
+  3. Realtime Database > Reglas: pega todo `firebase-reglas.json` y Publicar.
+  4. Realtime Database > Datos: compara la dirección de arriba con `databaseURL` en `js/firebase-config.js`.
+- Prueba nueva: `pruebas/probar_nube.py` (dos equipos y una nube falsa).
+
+## Versión 0.25: tutorial y resumen de la partida
+
+- Tutorial de 6 globos en la primera pelea (`js/tutorial.js`). No bloquea ni tapa los botones, avanza con lo que haces y se puede saltar. Sale solo a quien juega por primera vez; se repite desde Equipo > Ajustes.
+- Resumen al perder o vencer a Ashkar: daño total, mejor golpe y con qué, turnos, enemigos, daño recibido y curado, habilidad favorita, jefes vencidos y, en grupo, una tabla por héroe.
+- Aviso cuando superas tu mejor marca, un consejo según cómo jugaste y botón para compartir el resultado.
+- El motor anota las hazañas en `s.hazanas`; ninguna regla las lee.
+- Prueba nueva: `pruebas/probar_tutorial.py`.
+
+## Versión 0.24: íconos, cámara y menús cómodos
+
+- 40 íconos en pixel art, uno por habilidad (`js/arte_iconos.js`), en los botones, la descripción, el kit y la subida de nivel.
+- Cámara: se acerca a tu héroe al lanzar la definitiva, con su nombre, y al golpe que acaba la pelea, en cámara lenta. Se apaga sola si el celular pide menos movimiento.
+- Gorrash, Ashkar y los dragones del Abismo dicen una frase al entrar.
+- Cada clase tiene su sonido de ataque. El Abismo tiene dos temas propios que se turnan por piso.
+- Menús: los botones que deciden están fijos abajo. La tienda y Nell usan una cuadrícula con el precio a la vista, el cofre muestra la comparación primero y Equipo se divide en 4 pestañas. El taller pone arriba lo que ya puedes forjar.
+- Pruebas nuevas: `pruebas/probar_camara.py` y `pruebas/probar_menus.py`. Sin cambios de reglas ni de datos.
+
+## Versión 0.23: la pelea cabe en el celular
+
+- Toda la pelea entra en la pantalla sin deslizar, también con las barras del navegador y con 5 héroes. Los personajes crecen hasta llenar el sitio libre.
+- Botones en 2 filas: arriba las 4 habilidades, abajo Atacar (el más grande), Esquivar, Objetos y Equipo. El costo sale con un rayo (energía) o un corazón (vida). La descripción completa sigue al tocar o mantener presionado.
+- De los enemigos se lee solo el que apuntas; los demás se eligen tocándolos en el dibujo.
+- Los estados, espectros y trampas van en una tira fina sobre el dibujo. Al tocarla se abre el detalle.
+- Celular acostado: la pelea a la izquierda y los botones a la derecha.
+- Prueba nueva: `pruebas/probar_pantalla.py` (de 320x568 a 1280x800). Sin cambios de reglas ni de datos.
+
 ## Versión 0.22: la runa en el arma, sonidos y música
 
 - La runa del arma se ve: el filo se enciende con su color, deja un halo y suelta partículas propias (llamas, copos, chispas, gotas de sangre, humo...). Con dos runas se mezclan los dos colores. Al pegar, el golpe lleva el color de la runa. Los colores y movimientos están en `RUNAS`, en `js/arte_equipo.js`.

@@ -24,16 +24,34 @@
   /* ------------------------------------------------------------ FIREBASE */
   function transporteFirebase(config) {
     let db = null;
+    const cuenta = () => window.firebase.auth();
+    const quien = (u) => (u && !u.isAnonymous ? { uid: u.uid, nombre: String(u.displayName || "").split(" ")[0].slice(0, 20) } : null);
+    /* 0.26: espera a saber si ya habia una sesion [Firebase la lee del disco]. Entrar como anonimo antes de eso cerraria la de Google */
+    async function cargar() {
+      for (const src of SDK) await cargarScript(src);
+      const fb = window.firebase;
+      if (!fb.apps.length) { fb.initializeApp(config); cuenta().languageCode = "es"; }
+      db = fb.database();
+      await new Promise((ok) => { const fin = cuenta().onAuthStateChanged(() => { setTimeout(() => fin(), 0); ok(); }, ok); });
+    }
     return {
       tipo: "firebase",
+      cargar,
       async iniciar() {
-        for (const src of SDK) await cargarScript(src);
-        const fb = window.firebase;
-        if (!fb.apps.length) fb.initializeApp(config);
-        db = fb.database();
-        const cred = fb.auth().currentUser ? { user: fb.auth().currentUser } : await fb.auth().signInAnonymously();
+        await cargar();
+        const cred = cuenta().currentUser ? { user: cuenta().currentUser } : await cuenta().signInAnonymously();
         return cred.user.uid;
       },
+      /* cuenta de Google [para la nube]; la sala usa la misma si esta abierta */
+      usuario: () => quien(cuenta().currentUser),
+      entrarGoogle() {
+        const g = new window.firebase.auth.GoogleAuthProvider(); g.setCustomParameters({ prompt: "select_account" });
+        return cuenta().signInWithPopup(g).then((r) => quien(r.user));
+      },
+      salir: () => cuenta().signOut(),
+      ahora: () => window.firebase.database.ServerValue.TIMESTAMP,
+      /* fn recibe lo que hay y devuelve lo nuevo, o undefined para no tocar nada */
+      transaccion: (ruta, fn) => db.ref(ruta).transaction(fn, undefined, false).then((r) => ({ hecho: r.committed, valor: r.snapshot.val() })),
       leer: (ruta) => db.ref(ruta).get().then((snap) => snap.val()),
       escribir: (ruta, valor) => db.ref(ruta).set(valor),
       borrar: (ruta) => db.ref(ruta).remove(),
