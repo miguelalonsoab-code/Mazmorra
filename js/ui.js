@@ -8,6 +8,7 @@
 
   /* Los datos vienen del .bat, que solo admite ASCII. Aqui se devuelven las tildes. */
   const TILDES = {
+    tio: "tío", mama: "mamá", acercaria: "acercaría", rapido: "rápido", estan: "están", Bebela: "Bébela", Tomalo: "Tómalo", persiguelos: "persíguelos", Aprovechalos: "Aprovéchalos",
     Chaman: "Chamán", Ladron: "Ladrón", Galerias: "Galerías", Dragon: "Dragón", DRAGON: "DRAGÓN",
     Picaro: "Pícaro", Paladin: "Paladín", Caida: "Caída", pequeno: "pequeño", Pocion: "Poción",
     Pociones: "Pociones", Antidoto: "Antídoto",  Baculo: "Báculo", Comun: "Común",
@@ -34,16 +35,24 @@
     acumulacion: "acumulación", acumulaciones: "acumulaciones", vacias: "vacías", Transmutacion: "Transmutación",
     Rapidas: "Rápidas", Mezcla: "Mezcla", bebeis: "bebéis", Todavia: "Todavía",
     Guadana: "Guadaña", Raida: "Raída", Tunica: "Túnica", Baston: "Bastón", Legion: "Legión",
+    Montana: "Montaña", Senal: "Señal", senal: "señal", Senuelo: "Señuelo", senuelo: "señuelo", muneco: "muñeco",
+    cancion: "canción", Cancion: "Canción", Circulo: "Círculo", circulo: "círculo", Relampago: "Relámpago", Prision: "Prisión",
+    Requiem: "Réquiem", Detonacion: "Detonación", Ovacion: "Ovación", Compas: "Compás", compas: "compás", punteria: "puntería",
+    pequena: "pequeña", anos: "años", manana: "mañana", ultima: "última", Ultima: "Última", buho: "búho", Pulmones: "Pulmones",
+    Compania: "Compañía", cancionero: "cancionero", Dedicacion: "Dedicación", respiracion: "respiración", devocion: "devoción", atencion: "atención",
     vacio: "vacío", levantarias: "levantarías", haria: "haría",
 
   };
   const RE_TILDES = new RegExp("\\b(" + Object.keys(TILDES).join("|") + ")\\b", "g");
-  const t = (txt) => String(txt).replace(RE_TILDES, (w) => TILDES[w]);
+  const t = (txt) => String(txt).replace(RE_TILDES, (w) => TILDES[w])
+    .replace(/\besta (atrapad|desarmad|aturdid|silenciad|agotad)/g, "está $1");
   const esc = (txt) => t(txt).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  const NOMBRE_CLASE = { Guerrero: "Guerrero", Mago: "Mago", Picaro: "Pícaro", Paladin: "Paladín", Berserker: "Berserker", Alquimista: "Alquimista", Nigromante: "Nigromante" };
+  const NOMBRE_CLASE = { Guerrero: "Guerrero", Mago: "Mago", Picaro: "Pícaro", Paladin: "Paladín", Berserker: "Berserker", Alquimista: "Alquimista", Nigromante: "Nigromante",
+    Cazadora: "Cazadora", Runista: "Runista", Cantor: "Cantor de Guerra" };
   const NOMBRE_HEROE = { Guerrero: "Guerrero de la compañía", Mago: "Aprendiz de la Academia", Picaro: "Pícaro del puerto",
-    Paladin: "Paladín del Alba", Berserker: "Berserker del norte", Alquimista: "Alquimista del puerto", Nigromante: "Nigromante renegado" };
+    Paladin: "Paladín del Alba", Berserker: "Berserker del norte", Alquimista: "Alquimista del puerto", Nigromante: "Nigromante renegado",
+    Cazadora: "Cazadora de las Fauces", Runista: "Runista de Valdren", Cantor: "Cantor de la compañía perdida" };
   const INTRO_PISO = {
     1: "Los túneles donde los mineros de Valdren cantaban al picar. Ahora solo se oyen goblins.",
     2: "Borin enterró aquí a los suyos. El Culto de la Ceniza no los deja descansar.",
@@ -64,6 +73,8 @@
   const medidor = (v, max, tipo = "") =>
     `<div class="medidor ${tipo}" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.max(0, v)}"><span style="width:${Math.max(0, Math.min(100, (v / max) * 100))}%"></span></div>`;
   const pre = (lineas, vivo = true) => `<pre class="sprite${vivo ? " vivo" : ""}" aria-hidden="true">${lineas.map(esc).join("\n")}</pre>`;
+  /* 0.15: hueco que MD_ESCENA.retratos llena con el dibujo de la clase */
+  const retrato = (c, extra = "") => (graficos() === "texto" ? "" : `<span class="retrato ${extra}" data-retrato="${c}" aria-hidden="true"></span>`);
   const boton = (accion, titulo, detalle = "", extra = "", desactivado = false, valor = "") =>
     `<button class="boton ${extra}" data-accion="${accion}"${valor !== "" ? ` data-valor="${valor}"` : ""}${desactivado ? " disabled" : ""}>${titulo}${detalle ? `<span class="detalle">${detalle}</span>` : ""}</button>`;
 
@@ -85,6 +96,7 @@
     [/\bhundes\b/g, "hunde"], [/\batraviesas\b/g, "atraviesa"], [/\barrancas\b/g, "arranca"], [/\b(L|l)anzas\b/g, "lanza"],
     [/\bsueltas\b/g, "suelta"], [/\bvacias\b/g, "vacía"], [/\bretas\b/g, "reta"], [/\bganas\b/g, "gana"],
     [/\bhaces\b/g, "hace"], [/\brecibes\b/g, "recibe"], [/\b(G|g)uardas\b/g, "guarda"], [/\brobas\b/g, "roba"],
+    [/\b(D|d)ejas\b/g, "deja"], [/\b(M|m)arcas a\b/g, "marca a"], [/\brompes\b/g, "rompe"], [/\b(G|g)rabas\b/g, "graba"], [/\bencierras\b/g, "encierra"], [/\brecoges\b/g, "recoge"],
     [/\b(L|l)evantas\b/g, "levanta"], [/\bgastas\b/g, "gasta"], [/\bcuras\b/g, "cura"],
     [/\bte\b/g, "le"], [/\bTe\b/g, "Le"], [/\btus\b/g, "sus"], [/\bTus\b/g, "Sus"], [/\btu\b/g, "su"], [/\bTu\b/g, "Su"], [/\bti\b/g, "él"],
   ];
@@ -109,9 +121,12 @@
       if (h.caido) est.push("caído");
       if (h.ausente) est.push("desconectado: juega la IA");
       if (h.aturdido) est.push("aturdido");
+      if (h.silenciado) est.push("silenciado");
       if (h.veneno) est.push(`veneno x${h.veneno}`);
       if (h.desafio) est.push("desafía a la horda");
       if (h.espectros) est.push(`${h.espectros} espectro${h.espectros > 1 ? "s" : ""}`);
+      if (h.trampas) est.push(`${h.trampas} trampa${h.trampas > 1 ? "s" : ""}`);
+      if (h.cancion) est.push(`${t(M.nombreCancion(h.cancion))} ${h.ritmo}`);
       if (h.breb) est.push(`${nombreBreb(h.breb.tipo)} ${h.breb.t}`);
       if (!s.combate && h.listo) est.push("listo");
       const en = h.clase === "Berserker" ? "ira" : "energía";
@@ -150,7 +165,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.12 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.22 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
     </section>`;
   }
 
@@ -160,6 +175,7 @@
       const s = M.nuevaPartida(c, 1, true);
       const i = M.INFO_CLASE[c];
       return `<button class="boton clase" data-accion="clase" data-valor="${c}">
+        ${retrato(c)}
         <h3>${NOMBRE_CLASE[c]}</h3>
         <span class="rol">${esc(i.rol)}</span>
         <span class="numeros"><span>Vida <b>${s.vidaMax}</b></span><span>Ataque <b>${s.ataque}</b></span><span>Defensa <b>${s.defensa}</b></span><span>${c === "Berserker" ? "Ira" : "Energía"} <b>${s.energiaMax}</b></span></span>
@@ -191,6 +207,7 @@
     const i = M.INFO_CLASE[clase];
     return `<section class="relato">
       <h2>${NOMBRE_CLASE[clase]}</h2>
+      ${retrato(clase, "grande")}
       <div class="cuerpo pila">
         ${kitHTML(i)}
       </div>
@@ -298,6 +315,7 @@
       const nom = window.MD_DATOS.tablas["compa_nom_" + k];
       const n = lista.filter((x) => x === k).length;
       return `<button class="boton clase compa${n ? " elegida" : ""}" data-accion="compa" data-valor="${k}"${lleno ? " disabled" : ""}>
+        ${retrato(k, "chico")}
         <h3>${esc(nom)} <span class="tenue">| ${NOMBRE_CLASE[k]}${n ? ` | x${n}` : ""}</span></h3>
         <span class="rol">${esc(info.quien)} ${esc(M.INFO_CLASE[k].rol)}</span>
       </button>`;
@@ -346,6 +364,77 @@
     </div></div>`;
   }
 
+  /* 0.13: hoja generica para elegir una opcion de una habilidad */
+  const hojaOpciones = (titulo, intro, filas, extra = "") => `<div class="velo" data-accion="cerrar"><div class="hoja" role="dialog" aria-label="${titulo}">
+      <h3>${titulo}</h3>
+      <p class="cifra">${intro}</p>
+      ${extra}
+      ${filas}
+      ${boton("cerrar", "Volver al combate")}
+    </div></div>`;
+
+  /* 0.13: Cazadora. Cada trampa tiene su dibujo ASCII, como los sprites */
+  const DIB_TRAMPA = { CEPO: ">v<", MINA: "(*)", ABROJOS: "xXx", RED: "#=#", ESCARCHA: "*.*", SENUELO: "\\o/" };
+  function hojaTrampas(s) {
+    const c = s.combate;
+    const lleno = c.trampas.length >= M.trampasMax(s);
+    const filas = M.trampasDisponibles(s).map((x) => boton("usar", `<span class="dib" aria-hidden="true">${esc(DIB_TRAMPA[x.id])}</span> ${esc(x.nombre)}`,
+      x.ok ? esc(x.txt) : `se aprende con la Activa 1 en rango ${x.rango}`, "", !x.ok, `habilidad:${x.id}`)).join("");
+    return hojaOpciones("Poner Trampa", `Salta una por turno, la más vieja, antes de que la horda ataque. Tienes ${c.trampas.length} de ${M.trampasMax(s)}${lleno ? ": si pones otra, recoges la más vieja" : ""}. Cuesta ${s.costoHab} de energía.`, filas);
+  }
+
+  /* 0.13: Runista. Los glifos se dibujan con trazos para que se vean en cualquier celular */
+  const TRAZO = { F: "M15 3 L6 12 L15 21", H: "M12 2 L12 22", T: "M8 2 L8 22 M8 6 L17 12 L8 18" };
+  const glifo = (k) => `<svg class="glifo gl-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${TRAZO[k]}"/></svg>`;
+  const QUE_RUNA = {
+    F: () => `quema a la horda | en la tablilla: +${M.cfg("runa_fuego")}% de daño`,
+    H: () => `escarcha a la horda | en la tablilla: -${M.cfg("runa_hielo")}% de daño recibido`,
+    T: () => `salta a otro enemigo por la mitad | en la tablilla: +${M.cfg("runa_trueno")}% de crítico`,
+  };
+  function tablillaHTML(s) {
+    const max = M.tablillaMax(s);
+    const huecos = Array.from({ length: max }, (_, i) => `<span class="hueco${s.tablilla[i] ? "" : " vacio"}${i < 2 && s.tablilla.length >= 2 ? " prox" : ""}">${s.tablilla[i] ? glifo(s.tablilla[i]) : ""}</span>`).join("");
+    const sig = s.tablilla.length >= 2 ? `Conjuro listo: ${esc(M.CONJUROS[M.claveConjuro(s)].nombre)}` : `Graba ${2 - s.tablilla.length} runa${s.tablilla.length ? "" : "s"} para un conjuro`;
+    return `<div class="tablilla" role="img" aria-label="Tablilla: ${s.tablilla.map((k) => M.RUNAS_R[k]).join(", ") || "vacía"}"><span class="huecos">${huecos}</span><span class="cifra">${sig}</span></div>`;
+  }
+  function hojaRunas(s) {
+    const max = M.tablillaMax(s);
+    const filas = ["F", "H", "T"].map((k) => {
+      const q = s.tablilla.concat([k]).slice(-max);
+      const cj = q.length >= 2 ? `Siguiente conjuro: ${esc(M.CONJUROS[q.slice(0, 2).sort().join("")].nombre)}` : "Primera runa";
+      return boton("usar", `${glifo(k)} Runa de ${M.RUNAS_R[k]}`, `${QUE_RUNA[k]()}. <b>${cj}</b>`, "", false, `habilidad:${k}`);
+    }).join("");
+    return hojaOpciones("Grabar Runa", `Golpeas al objetivo y guardas la runa. El conjuro usa las dos más viejas${s.tablilla.length >= max ? "; la tablilla está llena, así que la más vieja se borra" : ""}. Cuesta ${s.costoHab} de energía.`, filas, tablillaHTML(s));
+  }
+  function hojaCirculo(s) {
+    const filas = ["F", "H", "T"].map((k) => { const n = M.contarRuna(s, k);
+      return boton("usar", `${glifo(k)} Círculo de ${M.RUNAS_R[k]}`, n ? esc(M.textoCirculo(s, k)) : "no tienes esa runa", "", !n, `hab3:${k}`); }).join("");
+    return hojaOpciones("Círculo Rúnico", `Gasta una runa de tu tablilla y la dibuja en el suelo ${M.cfg("circulo_turnos") + s.tal.circdur} turnos. Solo puede haber un círculo tuyo. Cuesta ${s.costoA3} de energía.`, filas, tablillaHTML(s));
+  }
+
+  /* 0.13: Cantor. El Ritmo se ve como barras que crecen */
+  const ritmoHTML = (n) => `<span class="ritmo" role="img" aria-label="Ritmo ${n} de ${M.cfg("ritmo_max")}">${Array.from({ length: M.cfg("ritmo_max") }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
+  function cancionHTML(s) {
+    const c = s.combate;
+    return `<div class="cancion">${ritmoHTML(c.ritmo)}<span class="cifra"><b>${esc(M.nombreCancion(s.cancion))}</b>: ${esc(M.textoCancion(s, s.cancion))}${c.cancion2 && s.tal.dueto ? ` | a la mitad: ${esc(M.nombreCancion(c.cancion2))}` : ""}</span></div>`;
+  }
+  function hojaCanciones(s) {
+    const filas = M.cancionesDisponibles(s).map((x) => boton("usar", `${esc(x.nombre)}${x.suena ? " [suena ahora]" : ""}`,
+      x.ok ? `${esc(x.txt)}${x.suena ? ` | repetirla da ${M.cfg("entonar_ritmo")} de Ritmo` : ""}` : `se aprende con la Activa 1 en rango ${x.rango}`, x.suena ? "lista" : "", !x.ok, `habilidad:${x.id}`)).join("");
+    return hojaOpciones("Entonar", `Golpeas a toda la horda y eliges la canción. Cambiarla deja el Ritmo a la mitad. Los números son con tu Ritmo de ahora. Cuesta ${s.costoHab} de energía.`, filas, cancionHTML(s));
+  }
+
+  /* 0.13: lo que hay en el suelo, entre la horda y tu grupo: trampas y circulos */
+  function sueloHTML(s) {
+    const piezas = [];
+    for (let i = 0; i < M.nGrupo(s); i++) {
+      const hc = M.combateDe(s, i);
+      (hc.trampas || []).forEach((id, k) => piezas.push(`<span class="trampa${k ? "" : " sigue"}"><span class="dib" aria-hidden="true">${esc(DIB_TRAMPA[id])}</span> ${esc(M.nombreTrampa(id))}</span>`));
+      if (hc.circulo) piezas.push(`<span class="circulo gl-${hc.circulo.k}">${glifo(hc.circulo.k)} Círculo de ${M.RUNAS_R[hc.circulo.k]} <b>${hc.circulo.t}</b></span>`);
+    }
+    return piezas.length ? `<div class="suelo" aria-label="En el suelo">${piezas.join("")}</div>` : "";
+  }
+
   /* 0.11: el Saco de Almas del Nigromante */
   function hojaAlmas(s) {
     const filas = s.almas.map((k, i) => boton("usar", `Espectro de ${esc(M.nombreAlma(k))}`, esc(M.textoAlma(k)), "", false, `habilidad:${i}`)).join("");
@@ -361,15 +450,15 @@
 
   /* 0.11: tus espectros, al lado del heroe */
   const SPR_ALMA = { ESQ: "S", B1: "G", C1: "GC", L1: "L", B2: "S", A2: "SA", N2: "N", B3: "O", C3: "OC", R3: "R", B4: "K", A4: "KA", N4: "N", J: "RO", W: "W", X: "M" };
-  function espectrosHTML(s) {
+  function espectrosHTML(s, conEscena = false) {
     const c = s.combate;
     if (!c || !c.espectros || !c.espectros.length) return "";
-    return c.espectros.map((x) => `<section class="espectro" aria-label="${esc(x.nom)}">
-      ${pre(M.sprite(SPR_ALMA[x.alma] || "S"))}
+    return c.espectros.map((x) => `<section class="espectro${conEscena ? " sin-sprite" : ""}" aria-label="${esc(x.nom)}">
+      ${conEscena ? "" : pre(M.sprite(SPR_ALMA[x.alma] || "S"))}
       <div class="pila" style="gap:2px">
         <span class="nombre">${esc(x.nom)}</span>
         ${medidor(x.hp, x.max)}
-        <span class="cifra">${Math.max(0, x.hp)}/${x.max} | ${x.t} turno${x.t === 1 ? "" : "s"}${x.alma !== "ESQ" ? ` | ${esc(M.textoAlma(x.alma))}` : ""}</span>
+        <span class="cifra">${Math.max(0, x.hp)}/${x.max} | ${x.t} turno${x.t === 1 ? "" : "s"}${x.alma !== "ESQ" && !conEscena ? ` | ${esc(M.textoAlma(x.alma))}` : ""}</span>
       </div>
     </section>`).join("");
   }
@@ -456,6 +545,11 @@
     </section>`;
   }
 
+  /* 0.14: como se dibuja el juego [ajuste de este celular] */
+  const GRAFICOS = [["clasico", "Clásico", "pixel art a color"], ["oscuro", "Oscuro", "en sombra, con luz de antorcha"], ["texto", "Texto", "los dibujos del CMD"]];
+  const graficos = () => { const g = M.coleccion().ajustes.graficos; return GRAFICOS.some((x) => x[0] === g) ? g : "clasico"; };
+  const graficosHTML = () => `<div class="graficos" role="group" aria-label="Gráficos">${GRAFICOS.map(([id, nom, d]) => `<button class="pestana${graficos() === id ? " activa" : ""}" data-accion="graficos" data-valor="${id}" aria-pressed="${graficos() === id}">${nom}<span class="cifra">${d}</span></button>`).join("")}</div>`;
+
   /* ------------------------------------------------------------ COMBATE */
   function spriteDe(e) {
     if (e.tipo === "D") return SPRITE_DRAGON;
@@ -477,27 +571,30 @@
     if (c.hielo > 0) ch.push(["hielo", `Escarcha x${c.hielo}`, `pega ${c.hielo * M.cfg("hielo_red")}% menos`]);
     if (c.hieloRoto === 1) ch.push(["hielo", "Hecha hielo", `tu próximo golpe +${M.cfg("hielo_bono")}%`]);
     if (c.aturdido > 0) ch.push(["aturdido", "Aturdida", `pierde ${c.aturdido} turno${c.aturdido > 1 ? "s" : ""}`]);
+    if (c.abrojos > 0) ch.push(["sangrado", "Abrojos", `pega ${M.cfg("abrojos")}% menos, ${c.abrojos} turno${c.abrojos > 1 ? "s" : ""}`]);
     if (c.hordaSil > 0) ch.push(["silencio", "Silenciada", "sin habilidades"]);
     if (!ch.length) return "";
     return `<div class="chips horda-estados" aria-label="Estados de la horda">${ch.map(([k, t, d]) =>
       `<span class="chip ch-${k}"><b>${esc(t)}</b> ${esc(d)}</span>`).join("")}</div>`;
   }
 
-  function enemigoHTML(s, e, i, objetivo) {
+  function enemigoHTML(s, e, i, objetivo, conEscena = false) {
     const caido = e.hp <= 0;
     const etq = [];
     if (e.estados && e.estados.apunta) etq.push("apuntando: tiro doble");
     if (e.tipo === "R" && e.botin) etq.push(`lleva ${e.botin} de tu oro`);
-    if (e.tipo === "C") etq.push("cura a la horda");
+    if (e.tipo === "C") etq.push(s.combate && ((s.piso - 1) % 5) + 1 >= 3 ? "cura y puede silenciarte" : "cura a la horda");
     if (e.tipo === "A") etq.push("ignora tu defensa");
     if (e.tipo === "W") etq.push("puede aturdirte");
     if (e.tipo === "J") etq.push("llama refuerzos");
     if (e.afijo) etq.push(M.AFIJOS[e.afijo].txt);
     if (e.desarme > 0) etq.push("desarmado");
+    if (e.atrapado > 0) etq.push("atrapado: no ataca");
+    if (e.marca > 0) etq.push(`marcado: +${e.marcaP}% de daño, ${e.marca} turno${e.marca > 1 ? "s" : ""}`);
     const sangra = e.sang > 0 && !caido && s.combate
       ? `<span class="chips"><span class="chip ch-sangrado"><b>Sangra x${e.sang}</b> ${s.combate.sangVal * e.sang} por turno</span></span>` : "";
-    return `<button class="enemigo en-${FAMILIA[e.spr] || "otro"}${caido ? " caido" : ""}${i === objetivo && !caido ? " objetivo" : ""}" data-accion="objetivo" data-valor="${i}"${caido ? " disabled" : ""} aria-label="${esc(e.nombre)}, ${Math.max(0, e.hp)} de ${e.max} de vida">
-      ${pre(spriteDe(e), !caido)}
+    return `<button class="enemigo en-${FAMILIA[e.spr] || "otro"}${caido ? " caido" : ""}${i === objetivo && !caido ? " objetivo" : ""}${e.marca > 0 && !caido ? " marcado" : ""}${e.atrapado > 0 && !caido ? " atrapado" : ""}" data-accion="objetivo" data-valor="${i}"${caido ? " disabled" : ""} aria-label="${esc(e.nombre)}, ${Math.max(0, e.hp)} de ${e.max} de vida">
+      ${conEscena ? "" : pre(spriteDe(e), !caido)}
       <div class="pila" style="gap:4px">
         <span class="nombre">${esc(e.nombre)}</span>
         ${medidor(e.hp, e.max)}
@@ -505,7 +602,7 @@
         ${etq.length && !caido ? `<span class="etiquetas">${esc(etq.join(" | "))}</span>` : ""}
         ${sangra}
       </div>
-      ${i === objetivo && !caido ? '<span class="marca-objetivo">objetivo</span>' : ""}
+      ${i === objetivo && !caido && !conEscena ? '<span class="marca-objetivo">objetivo</span>' : ""}
     </button>`;
   }
 
@@ -524,6 +621,7 @@
       if (c.sed > 0) est.push(`Sed de Sangre ${c.sed}`);
       if (c.venenoPj > 0) est.push(`Envenenado x${Math.max(1, c.venPjAcum || 0)}: ${Math.max(1, c.venPjAcum || 0) * M.cfg("veneno_jugador")} por turno, ${c.venenoPj} turno${c.venenoPj > 1 ? "s" : ""}`);
       if (c.pjAturdido) est.push("Aturdido: pierdes este turno");
+      if (c.pjSilencio) est.push("Silenciado: este turno sin habilidades");
       if (c.cargando) est.push("¡Ashkar va a escupir fuego: esquiva!");
       if (c.pjInmune) est.push("Capa del Juramento");
       if (c.espejo) est.push("Espejo listo");
@@ -534,6 +632,9 @@
       if (c.almaGrito > 0) est.push(`Grito de los muertos ${c.almaGrito}`);
       if (c.almaGuardia > 0) est.push(`Guardia de los muertos ${c.almaGuardia}`);
     }
+    if (c && c.contra > 0) est.push(`Contrapunto ${c.contra}`);
+    if (c && c.himnoFin > 0) est.push(`Himno final ${c.himnoFin}`);
+    if (c && c.critSeguro) est.push("Próximo golpe crítico");
     if (s.clase === "Nigromante") est.push(s.almas.length ? `Almas: ${s.almas.map(M.nombreAlma).join(", ")}` : "Saco de almas vacío");
     if (s.escama) est.push("Escama del Guardián");
     const en = s.clase === "Berserker" ? "Ira" : "Energía";
@@ -544,6 +645,8 @@
         <div><span class="cifra">Vida ${Math.max(0, s.vida)} / ${s.vidaMax}</span>${medidor(s.vida, s.vidaMax)}</div>
         <div><span class="cifra">${en} ${s.energia} / ${s.energiaMax}</span>${medidor(s.energia, s.energiaMax, "energia")}</div>
       </div>
+      ${s.clase === "Runista" ? tablillaHTML(s) : ""}
+      ${c && s.clase === "Cantor" ? cancionHTML(s) : ""}
       <span class="estados">${esc(est.join(" | "))}</span>
     </section>`;
   }
@@ -556,6 +659,7 @@
     const consumibles = s.pociones + s.elixires + s.antidotos;
     const grupo = M.enGrupo(s) ? M.grupo(s) : null;
     const miTurno = !grupo || (c.turnoDe === ctx.yo && !s.caido);
+    const conEscena = MD_ESCENA.puede(s, graficos());
     let mando;
     if (!miTurno) {
       const quien = grupo[c.turnoDe];
@@ -581,12 +685,14 @@
         <span class="horda">${M.esFinal(s) ? "batalla final" : s.combate.extra ? "pelea extra" : `${s.piso > 5 ? `abismo ${s.piso} | ` : ""}horda ${s.horda} de ${s.hordasTotal}`}${ctx.online ? ` | sala ${esc(ctx.codigo)}` : ""}</span>
       </header>
       ${ctx.banner || ""}
-      <section class="horda-lista" aria-label="Enemigos">${c.enemigos.map((e, k) => enemigoHTML(s, e, k, objetivo)).join("")}</section>
+      ${conEscena ? '<div class="escena" data-escena="combate"></div>' : ""}
+      <section class="horda-lista${conEscena ? " con-escena" : ""}" aria-label="Enemigos">${c.enemigos.map((e, k) => enemigoHTML(s, e, k, objetivo, conEscena)).join("")}</section>
       ${hordaEstadosHTML(s)}
       ${cronicaHTML(historial, nuevas, ctx, grupo)}
       <div class="mando">
       ${grupoHTML(s, ctx, golpeados)}
-      ${espectrosHTML(s)}
+      ${sueloHTML(s)}
+      ${espectrosHTML(s, conEscena)}
       ${heroeHTML(s, golpeado)}
       ${mando}
       </div>`;
@@ -631,9 +737,13 @@
     return `<table class="tabla-equipo">${filas}<tr><td>Bolsa de runas: ${s.piedras || 0} Piedra${s.piedras === 1 ? "" : "s"} Rúnica${s.piedras === 1 ? "" : "s"}</td><td class="tenue">no ocupan ranura</td></tr></table>`;
   }
 
-  function lineaRuna(r) { return r && r.cod !== "NADA" ? `<span class="cifra runa" style="display:block">${esc(M.textoRuna(r))}</span>` : ""; }
+  function lineaRuna(r) { return r && r.cod !== "NADA" ? `<span class="cifra runa" style="display:block">${MD_ARTE_EQUIPO.RUNAS[r.cod] ? `<i class="gema" style="--g:${MD_ARTE_EQUIPO.RUNAS[r.cod][0]}" aria-hidden="true"></i>` : ""}${esc(M.textoRuna(r))}</span>` : ""; }
 
   /* ver: indice del heroe que se muestra [en grupo se puede mirar el equipo de los demas] */
+  /* nombre de una pieza con el color de su rareza [la palabra ya esta en el nombre: el color solo ayuda] */
+  const nomPieza = (it) => `<span class="rz rz-${M.nivelVisible(it)}">${esc(it.nombre)}</span>`;
+  const traje = (s, prueba) => `${s.clase}|${M.aspecto(s, prueba)}`;
+
   function hojaEquipo(base, ctx = CTX0, ver = null) {
     const yo = ctx.yo;
     const mio = ver === null || ver === yo || !M.enGrupo(base);
@@ -646,14 +756,15 @@
       ${pest}
       <h3>${mio ? NOMBRE_HEROE[s.clase] : `${esc(s.nom || "")} <span class="tenue">${NOMBRE_CLASE[s.clase]}</span>`}</h3>
       ${mio ? "" : `<p class="cifra">Vida ${Math.max(0, s.vida)}/${s.vidaMax} | Ataque ${s.ataque} | Defensa ${s.defensa} | Oro ${s.oro} | Pociones ${s.pociones}</p>`}
+      ${retrato(traje(s), "grande amplio")}
       <p class="cifra">Nivel ${s.nivel} | ${s.xp} / ${s.xpSig} XP</p>
       ${medidor(s.xp, s.xpSig, "xp")}
       <table class="tabla-equipo">
         <tr><td>Fuerza | Agilidad | Inteligencia</td><td>${a.fue} | ${a.agi} | ${a.int}</td></tr>
-        <tr><td>${esc(s.arma.nombre)}${lineaRuna(s.arma.runa)}${lineaRuna(s.arma.runa2)}</td><td>+${s.arma.dano} ataque</td></tr>
-        <tr><td>${esc(s.casco.nombre)}${lineaRuna(s.casco.runa)}</td><td>+${s.casco.def} defensa</td></tr>
-        <tr><td>${esc(s.pechera.nombre)}${lineaRuna(s.pechera.runa)}</td><td>+${s.pechera.def} defensa</td></tr>
-        <tr><td>${esc(s.botas.nombre)}${lineaRuna(s.botas.runa)}</td><td>+${s.botas.def} defensa</td></tr>
+        <tr><td>${nomPieza(s.arma)}${lineaRuna(s.arma.runa)}${lineaRuna(s.arma.runa2)}</td><td>+${s.arma.dano} ataque</td></tr>
+        <tr><td>${nomPieza(s.casco)}${lineaRuna(s.casco.runa)}</td><td>+${s.casco.def} defensa</td></tr>
+        <tr><td>${nomPieza(s.pechera)}${lineaRuna(s.pechera.runa)}</td><td>+${s.pechera.def} defensa</td></tr>
+        <tr><td>${nomPieza(s.botas)}${lineaRuna(s.botas.runa)}</td><td>+${s.botas.def} defensa</td></tr>
         <tr><td>Anillo: ${s.anillo ? esc(s.anillo.nombre) : '<span class="tenue">ninguno</span>'}</td><td>${s.anillo ? esc(M.textoAccesorio(s.anillo)) : ""}</td></tr>
         <tr><td>Collar: ${s.collar ? esc(s.collar.nombre) : '<span class="tenue">ninguno</span>'}</td><td>${s.collar ? esc(M.textoAccesorio(s.collar)) : ""}</td></tr>
         <tr><td>Crítico</td><td>${s.critico}%</td></tr>
@@ -672,7 +783,9 @@
       ${s.bonusAtk || s.bonusDef || s.bonusVida ? `<p class="cifra">Altar de Sangre: +${s.bonusAtk} ataque, +${s.bonusDef} defensa, +${s.bonusVida} vida</p>` : ""}
       <h3>Mochila</h3>
       ${mochilaHTML(s)}
-      ${mio ? `<h3>Colecciones</h3>
+      ${mio ? `<h3>Sonido</h3>
+      ${sonidoHTML()}
+      <h3>Colecciones</h3>
       ${botonesColeccion()}
       ${boton("vibracion", `Vibración: ${M.coleccion().ajustes.vibrar ? "activada" : "apagada"}`, "En críticos y golpes fuertes, si tu celular la tiene", "", false, M.coleccion().ajustes.vibrar ? "no" : "si")}` : ""}
       ${boton("cerrar", "Cerrar")}
@@ -724,6 +837,11 @@
     return lineas.length ? `<div class="aviso pila" style="gap:4px">${lineas.map((l) => `<span>${l}</span>`).join("")}</div>` : "";
   }
 
+  /* 0.20: el pasillo en pixel art; en modo texto no aparece */
+  const VISTA_PASILLO = { altar: "Un altar de obsidiana con un corazón que late", fuente: "Una cara enana tallada en la roca de la que brota agua", nell: "Nell, con trenzas, gafas en la frente y una mochila enorme", cofre: "Un cofre cerrado en medio del pasillo", runa: "Tu héroe sobre un círculo de runas encendido", descanso: "Tu grupo descansa junto a una fogata", abierto: "Un cofre que se abre" };
+  const escenaPasillo = (tipo, extra = "") => (graficos() === "texto" ? "" : `<div class="escena" data-escena="pasillo" data-tipo="${tipo}"${extra} role="img" aria-label="${VISTA_PASILLO[tipo]}"></div>`);
+  const LUZ_RAREZA = { "Raro": "110,170,255", "Epico": "190,120,255", "Legendario": "255,170,60" };
+
   function entreHordas(s, historial, mensaje, ctx = CTX0) {
     const r = s.recompensa || { oro: 0, xp: 0 };
     const guardian = r.extra === "guardian";
@@ -734,6 +852,7 @@
     if (r.extra === "mimic") extras.push("Bono por el Mímico: +100%.");
     if (guardian) extras.push("Bono por el Guardián: +200%.");
     return `<section class="relato">
+      ${escenaPasillo("descanso")}
       <h2>${guardian ? "La Escama del Guardián" : "Horda derrotada"}</h2>
       <div class="resumen">
         <div>Oro<b>+${r.oro}</b></div>
@@ -782,9 +901,10 @@
       cuerpo = `${extra}${boton("evento", d.si, "", "principal", false, "si")}${boton("evento", d.no, "", "", false, "no")}`;
     }
     return `<section class="relato">
-      <p class="tenue">Evento del pasillo</p>
+      ${escenaPasillo(ev.tipo)}
+      ${graficos() === "texto" ? '<p class="tenue">Evento del pasillo</p>' : ""}
       <h2>${d.titulo}</h2>
-      ${ev.tipo === "cofre" && !ev.hecho ? pre(M.sprite("M"), false) : ""}
+      ${ev.tipo === "cofre" && !ev.hecho && graficos() === "texto" ? pre(M.sprite("M"), false) : ""}
       <p class="cuerpo">${d.texto}</p>
       ${M.enGrupo(s) && !ev.hecho ? `<p class="cifra">Cada uno decide por su cuenta.${ev.tipo === "cofre" ? " Si es un Mímico, pelea todo el grupo." : ""}</p>` : ""}
       ${cuerpo}
@@ -806,8 +926,8 @@
       const u = esArma ? "ataque" : "defensa";
       const dif = vN - vA;
       decision = `<div class="comparar">
-          <div class="nuevo"><span class="etiqueta">Encontraste [${esc(it.rz.nombre)}]</span><p>${esc(it.item.nombre)}</p><p class="${dif > 0 ? "mejor" : "peor"}">+${vN} ${u}</p>${lineaRuna(it.item.runa)}${lineaRuna(it.item.runa2)}</div>
-          <div><span class="etiqueta">Llevas</span><p>${esc(actual.nombre)}</p><p>+${vA} ${u}</p>${lineaRuna(actual.runa)}</div>
+          <div class="nuevo"><span class="etiqueta">Encontraste [${esc(it.rz.nombre)}]</span>${retrato(traje(s, { [it.pieza]: it.item }), "amplio")}<p>${nomPieza(it.item)}</p><p class="${dif > 0 ? "mejor" : "peor"}">+${vN} ${u}</p>${lineaRuna(it.item.runa)}${lineaRuna(it.item.runa2)}</div>
+          <div><span class="etiqueta">Llevas</span>${retrato(traje(s), "amplio")}<p>${nomPieza(actual)}</p><p>+${vA} ${u}</p>${lineaRuna(actual.runa)}</div>
         </div>
         ${boton("cofre", "Equipar", dif >= 0 ? `+${dif} de ${u}` : `${dif} de ${u}${it.item.runa.cod !== "NADA" ? ", pero trae runa" : ""}`, dif >= 0 ? "principal" : "", false, "equipar")}
         ${boton("cofre", `Desguazar por ${it.desguace} de oro`, "Tobías te lo compra en piezas", dif >= 0 ? "" : "principal", false, "desguazar")}`;
@@ -828,6 +948,7 @@
     const origen = { piso: "Detrás de la última horda, un cofre con las runas de Valdren todavía cerradas.",
       pasillo: "Es un cofre normal. Por esta vez.", mimic: "Entre los dientes del Mímico queda algo que no alcanzó a tragarse." }[cf.origen || "piso"];
     return `<section class="relato">
+      ${escenaPasillo("abierto", ` data-origen="${cf.origen || "piso"}" data-luz="${cf.cola.map((x) => LUZ_RAREZA[x.rz && x.rz.nombre]).filter(Boolean).sort().pop() || "255,215,106"}"`)}
       <h2>${cf.origen === "mimic" ? "El estómago del Mímico" : M.enGrupo(s) ? "Tu cofre" : "Un cofre enano"}</h2>
       ${M.enGrupo(s) ? '<p class="cifra">Cada uno abre el suyo: lo que hay aquí es para ti.</p>' : ""}
       ${resumen}
@@ -842,6 +963,7 @@
     const p = M.precios(s);
     const alNido = M.tipoPiso(s) === 4;
     return `<section class="relato">
+      ${graficos() === "texto" ? "" : '<div class="escena" data-escena="tienda" role="img" aria-label="Tobías, tuerto y barbudo, detrás de su mostrador"></div>'}
       <h2>El puesto de Tobías</h2>
       <p class="tobias">"Sigues vivo. Bien. Eso es bueno para el negocio."</p>
       <div class="resumen">
@@ -942,7 +1064,8 @@
 
   const CATEGORIAS = [
     ["Guerrero", "Arsenal del Guerrero"], ["Mago", "Arsenal del Mago"], ["Picaro", "Arsenal del Pícaro"],
-    ["Paladin", "Arsenal del Paladín"], ["Berserker", "Arsenal del Berserker"], ["Alquimista", "Arsenal del Alquimista"], ["Nigromante", "Arsenal del Nigromante"], ["ACC", "Anillos y collares"],
+    ["Paladin", "Arsenal del Paladín"], ["Berserker", "Arsenal del Berserker"], ["Alquimista", "Arsenal del Alquimista"], ["Nigromante", "Arsenal del Nigromante"],
+    ["Cazadora", "Arsenal de la Cazadora"], ["Runista", "Arsenal de la Runista"], ["Cantor", "Arsenal del Cantor"], ["ACC", "Anillos y collares"],
     ["OBJ", "Objetos de mochila"], ["REL", "Reliquias y consumibles"], ["ENC", "Runas"], ["BES", "Bestiario"],
   ];
   function clavesDe(cat) {
@@ -976,6 +1099,15 @@
     </section>`;
   }
 
+  /* 0.22: altavoz en la esquina de todas las pantallas y ajustes de sonido */
+  const callado = () => { const a = M.coleccion().ajustes; return !!a.silencio || (a.efectos === false && a.musica === false); };
+  const altavoz = () => `<button class="altavoz${callado() ? " mudo" : ""}" data-accion="altavoz" aria-label="${callado() ? "Activar el sonido" : "Silenciar el juego"}"><svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6zM7 2h1v12H7z"/>${callado() ? '<path d="M10 5h1v1h-1zM11 6h1v1h-1zM12 7h1v2h-1zM11 9h1v1h-1zM10 10h1v1h-1zM13 6h1v1h-1zM14 5h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1z"/>' : '<path d="M10 5h1v6h-1zM12 3h1v1h-1zM13 4h1v8h-1zM12 12h1v1h-1z"/>'}</svg></button>`;
+  function sonidoHTML() {
+    const a = M.coleccion().ajustes, ef = a.efectos !== false && !a.silencio, mu = a.musica !== false && !a.silencio, vol = a.volumen || "medio", sig = { bajo: "medio", medio: "alto", alto: "bajo" }[vol];
+    return `${boton("efectos", `Efectos de sonido: ${ef ? "activados" : "apagados"}`, "Golpes, magia, monedas y botones", "", false, ef ? "no" : "si")}
+      ${boton("musica", `Música: ${mu ? "activada" : "apagada"}`, "Cada piso tiene su tema; sube con los jefes", "", false, mu ? "no" : "si")}
+      ${boton("volumen", `Volumen: ${vol}`, `Toca para pasarlo a ${sig}`, "", false, sig)}`;
+  }
   function logros(volver) {
     const col = M.coleccion();
     const n = M.contarColeccion();
@@ -992,6 +1124,11 @@
       <div class="lista-lore">${filas}</div>
       <h3>Tus 5 mejores partidas</h3>
       <table class="tabla-equipo">${recs}</table>
+      <h3>Gráficos</h3>
+      ${graficosHTML()}
+      <p class="cifra">Los 5 pisos, el pasillo, el puesto de Tobías y las 10 clases ya están en pixel art. El modo de 8 bits llega más adelante.</p>
+      <h3>Sonido</h3>
+      ${sonidoHTML()}
       <h3>Ajustes</h3>
       ${boton("vibracion", `Vibración: ${col.ajustes.vibrar ? "activada" : "apagada"}`, "En críticos y golpes fuertes, si tu celular la tiene", "", false, col.ajustes.vibrar ? "no" : "si")}
       ${boton("volver", volver === "juego" ? "Volver a la partida" : "Volver", "", "principal")}
@@ -1058,10 +1195,10 @@
   }
 
   window.MD_UI = {
-    portada, elegirClase, elegirDificultad, introPiso, contrato, guardian, evento, combate, hojaObjetos, hojaEquipo, hojaNivel, hojaTalento, hojaFrasco, hojaBrebaje,
+    altavoz, portada, elegirClase, elegirDificultad, introPiso, contrato, guardian, evento, combate, hojaObjetos, hojaEquipo, hojaNivel, hojaTalento, hojaFrasco, hojaBrebaje,
     hojaDescripcion, hojaAlmas,
     entreHordas, cofre, tienda, taller, derrota, victoriaFinal, t,
     hojaPagina, cronicas, codice, logros, avisos, elegirModo, elegirCompa,
-    online, unirse, salaAnfitrion, salaInvitado, espera, grupoHTML, enTercera,
+    online, unirse, salaAnfitrion, graficos, salaInvitado, espera, grupoHTML, enTercera, hojaTrampas, hojaRunas, hojaCirculo, hojaCanciones,
   };
 })();

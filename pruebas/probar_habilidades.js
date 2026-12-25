@@ -22,13 +22,14 @@ for (const k of M.CLASES) {
   const s = pelea(k);
   ok(s.a2R >= 1 && s.a3R >= 1, `${k}: aprendio las activas 2 y 3 [rangos ${s.a2R} y ${s.a3R}]`);
   if (k === "Alquimista") { s.combate.venAcum = 2; s.combate.veneno = 3; }
+  if (k === "Runista") s.tablilla = ["F", "H", "T"];
   let r = M.accionJugador(s, "hab2", 0);
   ok((k === "Alquimista" ? r.sinTurno : !r.sinTurno) && s.combate && s.combate.a2Cd > 0, `${k}: usa ${M.INFO_CLASE[k].a2} y queda en recarga [${s.combate.a2Cd}]`);
   r = M.accionJugador(s, "hab2", 0);
   ok(r.sinTurno, `${k}: la Activa 2 no se repite mientras recarga`);
   if (k === "Nigromante") { M.accionJugador(s, "habilidad:ESQ", 0); s.combate.a3Cd = 0; }
   r = M.accionJugador(s, "hab3", 0);
-  ok(!r.sinTurno, `${k}: usa ${M.INFO_CLASE[k].a3}`);
+  ok(k === "Cazadora" ? r.sinTurno : !r.sinTurno, `${k}: usa ${M.INFO_CLASE[k].a3}`);
   const h = M.habilidades(s);
   ok(h.length === 4 && (h[1].cd > 0 || h[2].cd > 0), `${k}: la pantalla recibe 4 habilidades con su recarga`);
 }

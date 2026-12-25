@@ -1,6 +1,6 @@
 // Generado por herramientas/extraer_datos.py desde el juego .bat. No editar a mano.
 window.MD_DATOS = {
- "version_bat": "v8.2",
+ "version_bat": "v8.3",
  "tablas": {
   "cfg_bono_esquiva": 10,
   "cfg_inmune_aturdir": 2,
@@ -52,6 +52,12 @@ window.MD_DATOS = {
   "cfg_a3_Alquimista": 40,
   "cfg_a2_Nigromante": 30,
   "cfg_a3_Nigromante": 35,
+  "cfg_a2_Cazadora": 30,
+  "cfg_a3_Cazadora": 30,
+  "cfg_a2_Runista": 30,
+  "cfg_a3_Runista": 30,
+  "cfg_a2_Cantor": 30,
+  "cfg_a3_Cantor": 30,
   "cfg_attr_por_nivel": 1,
   "cfg_evasion_don": 10,
   "cfg_rec_a2": 2,
@@ -121,6 +127,80 @@ window.MD_DATOS = {
   "cfg_marea_vacia": 100,
   "cfg_marea_turnos": 3,
   "cfg_filacteria": 30,
+  "cfg_trampa_max": 2,
+  "cfg_cepo": 110,
+  "cfg_mina": 70,
+  "cfg_trampa_sangrado": 5,
+  "cfg_abrojos": 15,
+  "cfg_abrojos_turnos": 2,
+  "cfg_red_turnos": 2,
+  "cfg_atrapar_jefe": 2,
+  "cfg_senuelo": 50,
+  "cfg_trampa_frag": 30,
+  "cfg_certero": 160,
+  "cfg_senal_base": 15,
+  "cfg_senal_rango": 5,
+  "cfg_senal_turnos": 3,
+  "cfg_campo": 150,
+  "cfg_colmillo": 30,
+  "cfg_tablilla": 3,
+  "cfg_runa_fuego": 7,
+  "cfg_runa_hielo": 7,
+  "cfg_runa_trueno": 7,
+  "cfg_grabar": 120,
+  "cfg_grabar_salto": 50,
+  "cfg_conj_FF": 130,
+  "cfg_conj_HH": 100,
+  "cfg_conj_TT": 260,
+  "cfg_conj_FH": 90,
+  "cfg_conj_FT": 90,
+  "cfg_conj_HT": 170,
+  "cfg_vapor_cura": 15,
+  "cfg_circulo_turnos": 3,
+  "cfg_circ_F_base": 25,
+  "cfg_circ_F_rango": 10,
+  "cfg_circ_H_base": 15,
+  "cfg_circ_H_rango": 5,
+  "cfg_circ_T_base": 15,
+  "cfg_circ_T_rango": 5,
+  "cfg_palabra": 80,
+  "cfg_palabra_runa": 30,
+  "cfg_escritura": 30,
+  "cfg_ritmo_max": 5,
+  "cfg_ritmo_dano": 4,
+  "cfg_entonar": 80,
+  "cfg_entonar_ritmo": 2,
+  "cfg_canc_MARCHA_base": 8,
+  "cfg_canc_MARCHA_rango": 4,
+  "cfg_canc_MARCHA_ritmo": 30,
+  "cfg_canc_BALADA_base": 1,
+  "cfg_canc_BALADA_rango": 1,
+  "cfg_canc_BALADA_ritmo": 5,
+  "cfg_canc_HIMNO_base": 6,
+  "cfg_canc_HIMNO_rango": 3,
+  "cfg_canc_HIMNO_ritmo": 20,
+  "cfg_canc_FORJA_base": 3,
+  "cfg_canc_FORJA_rango": 1,
+  "cfg_canc_FORJA_ritmo": 10,
+  "cfg_canc_REQUIEM_base": 15,
+  "cfg_canc_REQUIEM_rango": 5,
+  "cfg_canc_REQUIEM_ritmo": 60,
+  "cfg_canc_COPLA_base": 5,
+  "cfg_canc_COPLA_rango": 3,
+  "cfg_canc_COPLA_ritmo": 20,
+  "cfg_acorde": 140,
+  "cfg_acorde_ritmo": 12,
+  "cfg_contra_base": 15,
+  "cfg_contra_rango": 5,
+  "cfg_contra_turnos": 2,
+  "cfg_final": 80,
+  "cfg_final_ritmo": 20,
+  "cfg_final_balada": 15,
+  "cfg_final_balada_ritmo": 3,
+  "cfg_final_forja": 20,
+  "cfg_final_forja_ritmo": 5,
+  "cfg_final_himno": 40,
+  "cfg_coro": 35,
   "cfg_piel_base": 12,
   "cfg_piel_rango": 5,
   "cfg_mana_base": 10,
@@ -135,6 +215,12 @@ window.MD_DATOS = {
   "cfg_cosecha_vida_base": 2,
   "cfg_cosecha_vida_rango": 2,
   "cfg_cosecha_en_rango": 5,
+  "cfg_presa_base": 0,
+  "cfg_presa_rango": 15,
+  "cfg_eco_base": 0,
+  "cfg_eco_rango": 10,
+  "cfg_voz_base": 0,
+  "cfg_voz_rango": 10,
   "cfg_costo_salvaje": 15,
   "cfg_sed": 40,
   "cfg_robo_max": 50,
@@ -149,6 +235,9 @@ window.MD_DATOS = {
   "attr_Berserker": "11 28 8 18 3 6 FUE",
   "attr_Alquimista": "7 22 6 12 12 30 INT",
   "attr_Nigromante": "5 18 6 12 12 28 INT",
+  "attr_Cazadora": "7 18 12 26 5 10 AGI",
+  "attr_Runista": "8 22 6 12 12 28 INT",
+  "attr_Cantor": "10 24 8 14 6 14 FUE",
   "base6_Guerrero": "55 1 2 88 9",
   "base6_Mago": "60 3 1 114 9",
   "base6_Picaro": "59 1 0 85 17",
@@ -156,6 +245,9 @@ window.MD_DATOS = {
   "base6_Berserker": "42 5 0 100 8",
   "base6_Alquimista": "56 3 1 100 9",
   "base6_Nigromante": "70 3 2 104 9",
+  "base6_Cazadora": "54 0 0 100 11",
+  "base6_Runista": "62 3 2 100 9",
+  "base6_Cantor": "50 3 2 100 9",
   "cfg_vida_por_fue": 8,
   "cfg_def_por_agi": 3,
   "cfg_crit_por_agi": 4,
@@ -268,6 +360,9 @@ window.MD_DATOS = {
   "frag_txt_Berserker": "Golpe Salvaje alcanza a los demas enemigos por 50%",
   "frag_txt_Alquimista": "Frasco pone 1 acumulacion mas del estado que elijas",
   "frag_txt_Nigromante": "Levantar Alma: el espectro golpea a toda la horda al aparecer",
+  "frag_txt_Cazadora": "las trampas hacen +30% y la Mina tambien hace sangrar a la horda",
+  "frag_txt_Runista": "Grabar Runa tambien golpea a los demas enemigos por la mitad",
+  "frag_txt_Cantor": "Entonar tambien cura 5% de la vida a ti y a tu grupo",
   "corona_txt_Guerrero": "Grito de Guerra dura 5 turnos y te cura 20% de tu vida",
   "corona_txt_Mago": "Congelar deja a la horda congelada 3 turnos",
   "corona_txt_Picaro": "Asesinato mata con 15% mas de vida y, si mata, se recarga al instante",
@@ -275,6 +370,9 @@ window.MD_DATOS = {
   "corona_txt_Berserker": "Sed de Sangre dura 5 turnos",
   "corona_txt_Alquimista": "Gran Mezcla tambien aturde a la horda 1 turno",
   "corona_txt_Nigromante": "Marea de Almas deja un esqueleto comun 2 turnos",
+  "corona_txt_Cazadora": "Campo Minado deja un Cepo nuevo en el suelo",
+  "corona_txt_Runista": "Palabra de la Montana deja un Circulo de Fuego 3 turnos",
+  "corona_txt_Cantor": "Gran Final deja 3 de Ritmo",
   "cfg_prob_pagina": 25,
   "pagt_1": "La veta que canta",
   "pagt_2": "Latidos en la roca",
@@ -344,6 +442,24 @@ window.MD_DATOS = {
   "tal_Nigromante_5_2": "DRENAJE 50 Drenaje Profundo: Drenar Vida cura todo el dano que hace",
   "tal_Nigromante_7_1": "LEGION 1 Legion: puedes tener 2 espectros a la vez",
   "tal_Nigromante_7_2": "MAREA 30 Marea Negra: la Marea de Almas hace +30% y recarga 1 turno antes",
+  "tal_Cazadora_3_1": "TRAMPDMG 25 Dientes Afilados: las trampas hacen 25% mas",
+  "tal_Cazadora_3_2": "CERTCOSTO 10 Pulso Firme: Disparo Certero cuesta 10 de energia menos",
+  "tal_Cazadora_5_1": "MUELLE 1 Doble Muelle: el Cepo y la Red atrapan 1 turno mas [jefes no]",
+  "tal_Cazadora_5_2": "MARCACRIT 10 Ojo de Halcon: +10% de critico contra el enemigo marcado",
+  "tal_Cazadora_7_1": "CAMPO 30 Detonacion en Cadena: Campo Minado hace +30% y recarga 1 turno antes",
+  "tal_Cazadora_7_2": "PRESA 2 Presa Eterna: la Senal dura 2 turnos mas y, si el marcado muere, pasa a otro",
+  "tal_Runista_3_1": "GRABCOSTO 10 Pulso de Cantera: Grabar Runa cuesta 10 de energia menos",
+  "tal_Runista_3_2": "TABLA4 1 Tablilla Grande: guardas hasta 4 runas",
+  "tal_Runista_5_1": "CONJURO 25 Trazo Profundo: los conjuros hacen 25% mas",
+  "tal_Runista_5_2": "CIRCDUR 2 Suelo Sagrado: el Circulo Runico dura 2 turnos mas",
+  "tal_Runista_7_1": "ECORUNA 35 Runa Viva: 35% de que un conjuro no gaste las runas",
+  "tal_Runista_7_2": "PALABRA 30 Voz Antigua: Palabra de la Montana hace +30% y recarga 1 turno antes",
+  "tal_Cantor_3_1": "COMPAS 2 Buen Compas: empiezas cada pelea con 2 de Ritmo mas",
+  "tal_Cantor_3_2": "ENTCOSTO 10 Garganta de Hierro: Entonar cuesta 10 de energia menos",
+  "tal_Cantor_5_1": "PULMON 15 Pulmones de Fuelle: tus canciones hacen 15% mas",
+  "tal_Cantor_5_2": "ACORDE 30 Cuerda Tensa: Acorde Cortante hace 30% mas",
+  "tal_Cantor_7_1": "DUETO 50 Dueto: tu cancion anterior sigue sonando a la mitad",
+  "tal_Cantor_7_2": "FINAL 30 Ovacion: Gran Final hace +30% y recarga 1 turno antes",
   "cfg_enmax_Guerrero": 100,
   "cfg_engana_Guerrero": 20,
   "cfg_hab_Guerrero": 40,
@@ -372,6 +488,18 @@ window.MD_DATOS = {
   "cfg_engana_Nigromante": 15,
   "cfg_hab_Nigromante": 30,
   "cfg_def_Nigromante": 90,
+  "cfg_enmax_Cazadora": 115,
+  "cfg_engana_Cazadora": 20,
+  "cfg_hab_Cazadora": 30,
+  "cfg_def_Cazadora": 90,
+  "cfg_enmax_Runista": 136,
+  "cfg_engana_Runista": 20,
+  "cfg_hab_Runista": 20,
+  "cfg_def_Runista": 90,
+  "cfg_enmax_Cantor": 118,
+  "cfg_engana_Cantor": 20,
+  "cfg_hab_Cantor": 25,
+  "cfg_def_Cantor": 90,
   "cfg_ira_por_dano": 30,
   "cfg_ira_inicial": 20,
   "cfg_def_enfriamiento": 4,
@@ -461,6 +589,9 @@ window.MD_DATOS = {
   "encl_Berserker": "SANG VIDA EJECUT DESARMA",
   "encl_Alquimista": "IGNEO ESCAR ARCANO PRISA",
   "encl_Nigromante": "MUDEZ VIDA ARCANO EJECUT",
+  "encl_Cazadora": "SANG LETAL EJECUT PRISA",
+  "encl_Runista": "IGNEO ESCAR TRUENO ARCANO",
+  "encl_Cantor": "TRUENO CONSAG MUDEZ ARCANO",
   "encs_CONSAG": "Consagrado",
   "encs_TRUENO": "Atronador",
   "encs_EJECUT": "Ejecutor",
@@ -489,6 +620,9 @@ window.MD_DATOS = {
   "encs_LEG_Berserker": "Ira Ancestral",
   "encs_LEG_Alquimista": "Transmutacion",
   "encs_LEG_Nigromante": "Filacteria",
+  "encs_LEG_Cazadora": "Colmillo de la Presa",
+  "encs_LEG_Runista": "Escritura Primera",
+  "encs_LEG_Cantor": "Coro de los Caidos",
   "encs_DESARMA": "Desarmador",
   "encs_MUDEZ": "Mudez",
   "encs_PRISA": "Presteza",
@@ -550,6 +684,9 @@ window.MD_DATOS = {
   "compa_nom_Berserker": "Ulfgar",
   "compa_nom_Alquimista": "Ilse",
   "compa_nom_Nigromante": "Corvin",
+  "compa_nom_Cazadora": "Yara",
+  "compa_nom_Runista": "Brunna",
+  "compa_nom_Cantor": "Halvar",
   "alma_nom_ESQ": "Esqueleto comun",
   "alma_nom_B1": "Goblin",
   "alma_nom_C1": "Chaman Goblin",
@@ -604,6 +741,9 @@ window.MD_DATOS = {
   "nellf_6": "Un escudo vale mas que una espada, dice mi tio. Una pocion vale mas que los dos.",
   "nellf_ALQ": "Ese mandil... mi mama tenia uno igual. Toma, te guarde esto: era suyo.",
   "nellf_NIG": "Hueles a cripta. Igual te vendo, eh, pero no toques nada.",
+  "nellf_CAZ": "Piel de lobo gris? Mi tio paga bien por esas... pero quedatela, que abajo hace frio.",
+  "nellf_RUN": "Tu lees lo que dicen las paredes? A mi solo me dicen que falta barrer.",
+  "nellf_CAN": "Toca esa otra vez, la bajita. Cuando la oigo se me olvida donde estoy.",
   "nellp_P1": "Bebela despacio. O rapido, si te estan pegando.",
   "nellp_P2": "La receta es de mi tio. El sabor tambien, lo siento.",
   "nellp_E1": "Brilla en la oscuridad: no la guardes junto a la pierna.",
@@ -784,6 +924,57 @@ window.MD_DATOS = {
    "pechera_def": 2,
    "botas": "Sandalias de Ceniza",
    "botas_def": 1
+  },
+  "Cazadora": {
+   "clase": "Cazadora",
+   "base_vida": 54,
+   "base_dano": 0,
+   "base_def": 0,
+   "prob_esquiva": 2,
+   "hab_nombre": "Poner Trampa [salta en el turno de la horda]",
+   "arma": "Ballesta Desvencijada [Comun]",
+   "arma_dano": 9,
+   "arma_legendaria": 0,
+   "casco": "Capucha de Piel",
+   "casco_def": 1,
+   "pechera": "Jubon de Cuero Gastado",
+   "pechera_def": 2,
+   "botas": "Botas de Rastreo",
+   "botas_def": 1
+  },
+  "Runista": {
+   "clase": "Runista",
+   "base_vida": 62,
+   "base_dano": 3,
+   "base_def": 2,
+   "prob_esquiva": 2,
+   "hab_nombre": "Grabar Runa [golpe + guardas la runa]",
+   "arma": "Cincel Mellado [Comun]",
+   "arma_dano": 9,
+   "arma_legendaria": 0,
+   "casco": "Gorro de Cantera",
+   "casco_def": 1,
+   "pechera": "Delantal de Piedra",
+   "pechera_def": 2,
+   "botas": "Botas de Cantera",
+   "botas_def": 1
+  },
+  "Cantor": {
+   "clase": "Cantor",
+   "base_vida": 50,
+   "base_dano": 3,
+   "base_def": 2,
+   "prob_esquiva": 2,
+   "hab_nombre": "Entonar [AoE + la cancion que suena]",
+   "arma": "Cuerno Abollado [Comun]",
+   "arma_dano": 9,
+   "arma_legendaria": 0,
+   "casco": "Casco Sin Escudo",
+   "casco_def": 1,
+   "pechera": "Cota de la Compania",
+   "pechera_def": 2,
+   "botas": "Botas de Marcha",
+   "botas_def": 1
   }
  },
  "pisos": {
@@ -948,6 +1139,36 @@ window.MD_DATOS = {
    ],
    "fuente": "Diario de Borin"
   },
+  "AI_Cazadora": {
+   "nombre": "Ballesta Desvencijada [inicial]",
+   "texto": [
+    "La ballesta de tu padre. Le falta un tornillo y la",
+    "culata esta mordida por un lobo que llego tarde a la",
+    "pelea. La arreglas cada noche con lo que encuentras,",
+    "y cada manana sigue disparando."
+   ],
+   "fuente": "Diario de Borin"
+  },
+  "AI_Runista": {
+   "nombre": "Cincel Mellado [inicial]",
+   "texto": [
+    "El cincel de tu abuela, cantera de Valdren. Lleva",
+    "tres siglos en la familia y le han cambiado el mango",
+    "nueve veces y el filo cinco. Tu dices que es el",
+    "mismo, y ningun enano te lo discute."
+   ],
+   "fuente": "Dicho de los mineros"
+  },
+  "AI_Cantor": {
+   "nombre": "Cuerno Abollado [inicial]",
+   "texto": [
+    "El cuerno de tu compania. Tiene la marca de un hacha",
+    "de orco y desafina en las notas altas. Lo soplaste",
+    "tres noches pidiendo ayuda. A la cuarta te quedaste",
+    "sin aire, y fue el unico que siguio sonando."
+   ],
+   "fuente": "Diario de Borin"
+  },
   "AC_Guerrero": {
    "nombre": "Mandoble [cofre]",
    "texto": [
@@ -1015,6 +1236,36 @@ window.MD_DATOS = {
     "el musgo de las tumbas. El Culto las afilo para otra",
     "cosecha. En tus manos vuelven a servir a los muertos,",
     "no a quien los usa."
+   ],
+   "fuente": "Dicho de los mineros"
+  },
+  "AC_Cazadora": {
+   "nombre": "Arco [cofre]",
+   "texto": [
+    "Los guardabosques de Valdren tallaban sus arcos con",
+    "madera de un solo arbol y le daban su nombre. Del",
+    "bosque ya no queda nada. De los arcos, unos pocos,",
+    "y todavia responden cuando los llamas."
+   ],
+   "fuente": "Dicho de los mineros"
+  },
+  "AC_Runista": {
+   "nombre": "Cincel [cofre]",
+   "texto": [
+    "Los cinceles de los maestros runicos no cortan la",
+    "piedra: la convencen. Cada uno se templaba una sola",
+    "vez, en el fuego de un dragon dormido. Ya no quedan",
+    "dragones que duerman tan tranquilos."
+   ],
+   "fuente": "Diario de Borin"
+  },
+  "AC_Cantor": {
+   "nombre": "Cuerno [cofre]",
+   "texto": [
+    "Los cuernos de guerra enanos se tallan de una sola",
+    "pieza de roca hueca. Dicen que si soplas bastante",
+    "fuerte la montana contesta. Nadie dice que contesta",
+    "algo amable."
    ],
    "fuente": "Dicho de los mineros"
   },
@@ -1087,6 +1338,36 @@ window.MD_DATOS = {
     "al reves: cuando un espectro se despide, a veces su",
     "alma se queda un rato mas contigo, para pelear otra",
     "vez."
+   ],
+   "fuente": "Runas de Thrain"
+  },
+  "ENC_LEG_Cazadora": {
+   "nombre": "Colmillo de la Presa [legendario]",
+   "texto": [
+    "El colmillo de la primera bestia que cazo un enano",
+    "bajo la montana. Quien lo lleva deja trampas sin",
+    "darse cuenta: una se cierra, y donde estaba ya hay",
+    "otra esperando."
+   ],
+   "fuente": "Runas de Thrain"
+  },
+  "ENC_LEG_Runista": {
+   "nombre": "Escritura Primera [legendario]",
+   "texto": [
+    "La runa con la que empieza la lengua de los enanos.",
+    "No significa nada: solo dice a la piedra que preste",
+    "atencion. Cuando la llevas, a veces la piedra repite",
+    "lo que escribes, por si acaso."
+   ],
+   "fuente": "Runas de Thrain"
+  },
+  "ENC_LEG_Cantor": {
+   "nombre": "Coro de los Caidos [legendario]",
+   "texto": [
+    "Esta runa no guarda poder: guarda voces. Las de todos",
+    "los que cantaron bajo la montana y no volvieron a",
+    "subir. Cuando empiezas una cancion, ellos ya saben",
+    "la letra."
    ],
    "fuente": "Runas de Thrain"
   },
@@ -1227,6 +1508,33 @@ window.MD_DATOS = {
    ],
    "fuente": "Diario de Borin"
   },
+  "CI_Cazadora": {
+   "nombre": "Capucha de Piel [inicial]",
+   "texto": [
+    "Piel de lobo gris, la primera que cazaste sola. Tu",
+    "padre dijo que estaba mal curtida. La usaste igual",
+    "todo el invierno, y al siguiente te pidio una."
+   ],
+   "fuente": "Dicho de los callejones"
+  },
+  "CI_Runista": {
+   "nombre": "Gorro de Cantera [inicial]",
+   "texto": [
+    "Lana gris con una vela pegada en la frente. La vela",
+    "se apago hace anos. La dejaste porque te gusta como",
+    "te mira la gente."
+   ],
+   "fuente": "Nell, aprendiz de Tobias"
+  },
+  "CI_Cantor": {
+   "nombre": "Casco Sin Escudo [inicial]",
+   "texto": [
+    "Le arrancaste el emblema de la compania el dia que",
+    "dejaste de tener compania. A veces todavia lo buscas",
+    "con el dedo."
+   ],
+   "fuente": "Dicho de los callejones"
+  },
   "PI_Berserker": {
    "nombre": "Pieles Rasgadas [inicial]",
    "texto": [
@@ -1254,6 +1562,33 @@ window.MD_DATOS = {
     "huele a tierra mojada, y a ti eso te tranquiliza."
    ],
    "fuente": "Nell, aprendiz de Tobias"
+  },
+  "PI_Cazadora": {
+   "nombre": "Jubon de Cuero Gastado [inicial]",
+   "texto": [
+    "Tiene once bolsillos y en todos hay algo que corta.",
+    "Nell metio la mano en uno buscando un caramelo. Ya",
+    "no mete la mano en bolsillos ajenos."
+   ],
+   "fuente": "Nell, aprendiz de Tobias"
+  },
+  "PI_Runista": {
+   "nombre": "Delantal de Piedra [inicial]",
+   "texto": [
+    "Cuero grueso cosido con lascas de pizarra. En cada",
+    "lasca tu abuela grabo el nombre de un hijo. La",
+    "ultima esta en blanco."
+   ],
+   "fuente": "Diario de Borin"
+  },
+  "PI_Cantor": {
+   "nombre": "Cota de la Compania [inicial]",
+   "texto": [
+    "Treinta y dos anillos de esta cota llevan un nombre",
+    "grabado. Son los treinta y dos que bajaron contigo.",
+    "El de Aldric lo limaste cuando supiste que vivia."
+   ],
+   "fuente": "Diario de Borin"
   },
   "BI_Berserker": {
    "nombre": "Botas de Piel [inicial]",
@@ -1284,6 +1619,32 @@ window.MD_DATOS = {
     "acto de herejia."
    ],
    "fuente": "Dicho de los callejones"
+  },
+  "BI_Cazadora": {
+   "nombre": "Botas de Rastreo [inicial]",
+   "texto": [
+    "Suela blanda, para sentir la tierra. En la nieve",
+    "sirven para seguir huellas. Aqui abajo, para notar",
+    "cuando el suelo respira."
+   ],
+   "fuente": "Diario de Borin"
+  },
+  "BI_Runista": {
+   "nombre": "Botas de Cantera [inicial]",
+   "texto": [
+    "Punta de hierro, por si la piedra decide caer. Pesan",
+    "tanto que nadie te oye correr, porque no corres."
+   ],
+   "fuente": "Dicho de los callejones"
+  },
+  "BI_Cantor": {
+   "nombre": "Botas de Marcha [inicial]",
+   "texto": [
+    "Tacones de hierro para marcar el paso. Nell aprendio",
+    "a contar con ellas: uno, dos, uno, dos. Todavia no",
+    "llega a tres."
+   ],
+   "fuente": "Nell, aprendiz de Tobias"
   },
   "CC_Guerrero": {
    "nombre": "Casco de Guerrero [cofre]",
@@ -1421,6 +1782,33 @@ window.MD_DATOS = {
    ],
    "fuente": "Tobias el Tuerto"
   },
+  "CC_Cazadora": {
+   "nombre": "Casco de Cazadora [cofre]",
+   "texto": [
+    "Casco con orejas de cuero que se bajan para no oir",
+    "la propia respiracion. Tobias se lo prueba cuando",
+    "Nell le pide un aumento."
+   ],
+   "fuente": "Tobias el Tuerto"
+  },
+  "CC_Runista": {
+   "nombre": "Casco de Runista [cofre]",
+   "texto": [
+    "Los maestros runicos llevaban el casco grabado por",
+    "dentro, para que las runas les susurraran al oido.",
+    "Tobias dice que el suyo le susurra precios."
+   ],
+   "fuente": "Tobias el Tuerto"
+  },
+  "CC_Cantor": {
+   "nombre": "Casco de Cantor [cofre]",
+   "texto": [
+    "Tiene dos rejillas a los lados para que la voz salga",
+    "mas fuerte. Tobias lo prohibio dentro de la tienda",
+    "despues de la segunda ventana."
+   ],
+   "fuente": "Tobias el Tuerto"
+  },
   "PC_Berserker": {
    "nombre": "Armadura de Berserker [cofre]",
    "texto": [
@@ -1450,6 +1838,33 @@ window.MD_DATOS = {
    ],
    "fuente": "Diario de Borin"
   },
+  "PC_Cazadora": {
+   "nombre": "Armadura de Cazadora [cofre]",
+   "texto": [
+    "Placas cubiertas de barro seco y musgo. A diez pasos",
+    "parece una piedra. A tres pasos tambien, y para",
+    "entonces ya es tarde."
+   ],
+   "fuente": "Dicho de los mineros"
+  },
+  "PC_Runista": {
+   "nombre": "Armadura de Runista [cofre]",
+   "texto": [
+    "Cada placa tiene una frase a medias. Solo se lee",
+    "entera cuando la armadura esta completa, y la frase",
+    "dice: aguanta un golpe mas."
+   ],
+   "fuente": "Runas de Thrain"
+  },
+  "PC_Cantor": {
+   "nombre": "Armadura de Cantor [cofre]",
+   "texto": [
+    "Las placas estan afinadas. Un golpe en el pecho da",
+    "un la perfecto. Los herreros enanos lo hacian para",
+    "saber, sin mirar, donde habian herido a cada uno."
+   ],
+   "fuente": "Dicho de los mineros"
+  },
   "BC_Berserker": {
    "nombre": "Botas de Berserker [cofre]",
    "texto": [
@@ -1477,6 +1892,33 @@ window.MD_DATOS = {
     "Nell dice que la que se asusta es ella."
    ],
    "fuente": "Nell, aprendiz de Tobias"
+  },
+  "BC_Cazadora": {
+   "nombre": "Botas de Cazadora [cofre]",
+   "texto": [
+    "Botas forradas de pluma de buho. No dejan huella ni",
+    "en la ceniza fresca. Los orcos de Gorrash juran que",
+    "en los tuneles vive un fantasma que pone cepos."
+   ],
+   "fuente": "Diario de Borin"
+  },
+  "BC_Runista": {
+   "nombre": "Botas de Runista [cofre]",
+   "texto": [
+    "Dejan una runa en cada pisada. Nell camino con ellas",
+    "por la tienda y ahora el suelo se niega a que lo",
+    "barran."
+   ],
+   "fuente": "Nell, aprendiz de Tobias"
+  },
+  "BC_Cantor": {
+   "nombre": "Botas de Cantor [cofre]",
+   "texto": [
+    "Con ellas marcaban el compas los batallones de",
+    "Durgan. Si te las pones y te quedas quieto, los pies",
+    "empiezan solos."
+   ],
+   "fuente": "Diario de Borin"
   },
   "ACC_RFUERZA": {
    "nombre": "Anillo de Fuerza",

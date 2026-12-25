@@ -63,7 +63,7 @@ function jugar(clase, dif, abismo = false, conLogros = false, companeros = null)
   }
   stats.atascadas++; return { gana: false, atascada: true, piso: s.piso, nivel: s.nivel };
 }
-module.exports = { jugar, M, stats };
+module.exports = { jugar, M, stats, D: ctx.window.MD_DATOS };
 
 if (require.main === module) {
   const companeros = () => Array.from({ length: GRUPO - 1 }, () => M.CLASES[Math.floor(Math.random() * M.CLASES.length)]);

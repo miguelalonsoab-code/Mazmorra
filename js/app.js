@@ -39,7 +39,7 @@
   let compas = [];              // companeros IA elegidos para una partida sin conexion
 
   /* ------------------------------------------------------------ COOPERATIVO ONLINE [estado de la sesion] */
-  const VERSION_RED = "0.12";
+  const VERSION_RED = "0.13";
   let red = null;               // transporte [MD_RED]
   let uid = null;
   let sala = null;              // { codigo, rol: anfitrion | invitado, ... }
@@ -89,6 +89,7 @@
   function guardarColeccion() {
     const col = M.coleccion();
     const peleando = pantalla === "juego" && s && s.escena === "combate";
+    if (col.recientes.some((x) => x.tipo === "logro") && window.MD_SONIDO) window.MD_SONIDO.sonar("logro", { tras: 700 });
     if (col.recientes.length) { avisosEnEspera = avisosEnEspera.concat(col.recientes); col.recientes = []; }
     const deColeccion = (x) => x.tipo === "codice" || x.tipo === "bestiario";
     if (peleando && avisosVisibles.some(deColeccion)) {
@@ -107,6 +108,7 @@
     } catch (e) { /* sin almacenamiento */ }
   }
   cargarColeccion();
+  { const a = M.coleccion().ajustes; window.MD_SONIDO.ajustar({ efectos: a.efectos !== false, musica: a.musica !== false, volumen: a.volumen || "medio", silencio: !!a.silencio }); }
 
   /* ------------------------------------------------------------ guardado */
   function guardar() {
@@ -124,13 +126,35 @@
   function textoGuardado() {
     const g = leerGuardado();
     if (!g) return "";
-    const nombres = { Guerrero: "Guerrero", Mago: "Mago", Picaro: "Pícaro", Paladin: "Paladín", Berserker: "Berserker", Alquimista: "Alquimista", Nigromante: "Nigromante" };
+    const nombres = { Guerrero: "Guerrero", Mago: "Mago", Picaro: "Pícaro", Paladin: "Paladín", Berserker: "Berserker", Alquimista: "Alquimista", Nigromante: "Nigromante",
+      Cazadora: "Cazadora", Runista: "Runista", Cantor: "Cantor de Guerra" };
     const n = g.grupo ? g.grupo.length : g.compa ? 2 : 1;
     const clase = g.activo ? g.grupo[0].clase : g.clase;
     return `${nombres[clase]} de nivel ${g.nivel}, piso ${g.piso}${n > 1 ? ` | grupo de ${n}` : ""}`;
   }
 
   /* ------------------------------------------------------------ dibujar */
+  /* 0.22: la musica sigue a la pantalla; cada piso tiene su tema y sube de fuerza en pelea y con los jefes */
+  const SON = window.MD_SONIDO, suena = (que, o) => SON.sonar(que, o);
+  let veia = "", tocaba = -1;
+  const ponerSonido = () => { const a = M.coleccion().ajustes; SON.ajustar({ efectos: a.efectos !== false, musica: a.musica !== false, volumen: a.volumen || "medio", silencio: !!a.silencio }); };
+  function ambientar() {
+    if (pantalla !== "juego" || !s) { veia = ""; tocaba = -1; SON.ambiente("portada"); return; }
+    const e = M.escenaDe(s), pelea = e === "combate" && s.combate, jefe = pelea && s.combate.enemigos.some((x) => ["D", "RO", "W"].includes(x.spr));
+    if (e === "tienda") SON.ambiente("tienda"); else if (e === "derrota") SON.ambiente(""); else if (e === "victoria_final") SON.ambiente("portada"); else SON.ambiente("zona" + M.tipoPiso(s), jefe ? 2 : pelea ? 1 : 0);
+    /* lo que aparece en pantalla por primera vez se oye una vez */
+    const it = e === "cofre" && s.cofre && s.cofre.cola[0], ve = [e, e === "cofre" ? s.cofre.cola.length : "", s.piso, !pelea && M.talentoPendiente(s) ? "T" : !pelea && s.puntosPendientes > 0 ? "N" + s.puntosPendientes : !pelea && s.paginaNueva ? "P" : ""].join();
+    if (ve !== veia) {
+      const [antes, , , hojaAntes] = veia.split(","), nueva = ve.split(",")[3];
+      if (nueva && nueva !== hojaAntes) suena(nueva === "T" ? "talento" : nueva === "P" ? "pagina" : !hojaAntes || hojaAntes[0] !== "N" ? "nivel" : "toque");
+      else if (it) suena("cofre", { v: it.item && it.clase === "equipo" ? M.nivelVisible(it.item) : 2 });
+      else if (e === "cofre" && antes !== "cofre") suena("cofre", { v: 1 });
+      else if (e === "intro_piso" && antes !== e) suena("derrumbe"); else if (e === "contrato" && antes !== e) suena("pagina");
+      veia = ve;
+    }
+    const t = pelea && sala ? s.combate.turnoDe : -1; if (t === yo && tocaba !== yo) suena("turno"); tocaba = t;
+  }
+
   function dibujar(golpeado = false, golpeados = []) {
     let html = "";
     guardarColeccion();
@@ -171,16 +195,32 @@
       else if (hoja === "frasco" && s.combate) html += UI.hojaFrasco(s);
       else if (hoja === "brebaje" && s.combate) html += UI.hojaBrebaje(s, brebDest);
       else if (hoja === "almas" && s.combate) html += UI.hojaAlmas(s);
+      else if (hoja === "trampas" && s.combate) html += UI.hojaTrampas(s);
+      else if (hoja === "runas" && s.combate) html += UI.hojaRunas(s);
+      else if (hoja === "circulo" && s.combate) html += UI.hojaCirculo(s);
+      else if (hoja === "canciones" && s.combate) html += UI.hojaCanciones(s);
       else if (hoja === "desc" && s.combate) html += UI.hojaDescripcion(s, piezaDesc, usarConToque());
       else if (hoja === "equipo") html += UI.hojaEquipo(s, cx, verHeroe);
     }
-    app.innerHTML = html + UI.avisos(avisosVisibles);
+    app.innerHTML = UI.altavoz() + html + UI.avisos(avisosVisibles);
+    ambientar();
+    montarEscena();
     ponerZona();
     publicar();
     const cr = document.getElementById("cronica");
     if (cr) cr.scrollTop = cr.scrollHeight;
     const foco = app.querySelector(".hoja .boton:not([disabled])") || null;
     if (foco && hoja) foco.focus({ preventScroll: true });
+  }
+
+  /* 0.14: la escena en pixel art cuelga su lienzo en el hueco que deja la pantalla */
+  function montarEscena() {
+    MD_ESCENA.retratos(app, UI.graficos());
+    const hueco = app.querySelector("[data-escena]");
+    if (!hueco) { if (!s || !s.combate) MD_ESCENA.olvidar(); return; }
+    if (hueco.dataset.escena === "tienda") MD_ESCENA.tienda(hueco, UI.graficos());
+    else if (hueco.dataset.escena === "pasillo") MD_ESCENA.pasillo(hueco, s, M, { graficos: UI.graficos(), tipo: hueco.dataset.tipo, luz: hueco.dataset.luz, origen: hueco.dataset.origen });
+    else MD_ESCENA.montar(hueco, s, M, { objetivo, graficos: UI.graficos(), elegir: (i) => { const b = app.querySelectorAll(".enemigo")[i]; if (b) b.click(); } });
   }
 
   /* El fondo cambia con la profundidad: cada piso tiene su luz y el Abismo su niebla */
@@ -246,6 +286,7 @@
   function mostrarNumeros(antes, critico) {
     if (!antes || !s) return;
     const tarjetas = app.querySelectorAll(".enemigo");
+    const conEscena = MD_ESCENA.activa(); // la escena ya muestra los golpes y sus numeros
     const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const porEnemigo = {};
     (s.fx || []).forEach((f) => { if (f.i >= 0) (porEnemigo[f.i] = porEnemigo[f.i] || []).push(f); });
@@ -255,24 +296,29 @@
       const t = tarjetas[i];
       if (!t) return;
       const golpes = porEnemigo[i];
-      if (golpes && golpes.length) golpes.slice(0, 5).forEach((f, k) => flotar(t, -f.d, f.t, k));
+      if (conEscena) { /* los numeros salen en la escena */ }
+      else if (golpes && golpes.length) golpes.slice(0, 5).forEach((f, k) => flotar(t, -f.d, f.t, k));
       else if (ahora !== hp) flotar(t, ahora - hp);
       if (ahora < hp) {
         rastro(t.querySelector(".medidor"), hp, ahora, (e && e.max) || antes.max[i] || 1);
-        if (!quieto) { t.classList.remove("golpeado", "reaccion"); void t.offsetWidth; t.classList.add("golpeado"); }
+        if (!quieto && !conEscena) { t.classList.remove("golpeado", "reaccion"); void t.offsetWidth; t.classList.add("golpeado"); }
         if (!quieto && golpes && golpes.some((f) => f.t === "reaccion")) t.classList.add("reaccion");
-        if (ahora === 0 && hp > 0 && !quieto) desarmar(t.querySelector(".sprite"));
+        if (ahora === 0 && hp > 0 && !quieto && !conEscena) desarmar(t.querySelector(".sprite"));
       }
     });
     const heroe = app.querySelector(".heroe");
-    if (heroe && s.vida !== antes.vida) flotar(heroe, s.vida - antes.vida);
+    if (heroe && s.vida !== antes.vida && !conEscena) flotar(heroe, s.vida - antes.vida);
     if (heroe && s.vida < antes.vida) rastro(heroe.querySelector(".medidor"), antes.vida, Math.max(0, s.vida), s.vidaMax);
     M.grupo(s).forEach((h) => {
       const f = app.querySelector(`.ficha[data-heroe="${h.i}"]`);
       if (f && antes.grupo[h.i] !== undefined && h.vida !== antes.grupo[h.i]) flotar(f, h.vida - antes.grupo[h.i]);
     });
     vibrar(critico, antes.vida - s.vida);
-    if (critico && !quieto) {
+    if (!conEscena || quieto) { /* sin escena animada, los golpes suenan igual */
+      if ((s.fx || []).some((f) => f.i >= 0)) suena(critico ? "crit" : "golpe"); if (s.combate && s.combate.enemigos.some((e, i) => e.hp <= 0 && antes.hp[i] > 0)) suena("muere", { tras: 160 });
+      if (s.vida < antes.vida) suena("dano", { tras: 260 }); else if (s.vida > antes.vida) suena("pocion");
+    }
+    if (critico && !quieto && !conEscena) {
       app.classList.remove("sacude");
       void app.offsetWidth;
       app.classList.add("sacude");
@@ -348,9 +394,13 @@
   /* Tu accion de pelea. El invitado se la manda a quien creo la sala. */
   function jugar(accion) {
     if (esInvitado()) { enviarAccion(accion); return; }
+    accionEscena = accion;
+    conjuroEscena = s.clase === "Runista" && accion === "hab2" ? (s.tablilla || []).slice(0, 2).join("") : "";
+    almaEscena = s.clase === "Nigromante" && /^habilidad/.test(accion) ? s.almas[+accion.split(":")[1]] || "ESQ" : "";
     procesar(() => M.como(s, yo, () => M.accionJugador(s, accion, objetivo)));
   }
 
+  let accionEscena = "", almaEscena = "", conjuroEscena = "";
   function procesar(hacer) {
     const antes = foto();
     historial = historial.concat(nuevas);
@@ -358,7 +408,9 @@
     let log = r.log;
     let fin = r.fin;
     if (!r.sinTurno) {
+      M.fxSeguir(true);
       const ia = correrIA();
+      M.fxSeguir(false);
       if (ia.log.length) log = log.concat(ia.log);
       fin = fin || ia.fin;
     }
@@ -372,10 +424,31 @@
   }
   /* Dibuja con los golpes de la ultima accion; despues de una victoria deja leer la cronica */
   function mostrarTras(antes, log, fin) {
+    const accion = accionEscena;
+    accionEscena = "";
+    if (MD_ESCENA.activa() && antes) {
+      const deltas = M.grupo(s).map((h) => (antes.grupo[h.i] === undefined ? 0 : h.vida - antes.grupo[h.i]));
+      if (fin) { // el ultimo golpe se ve antes de cambiar de pantalla
+        app.querySelectorAll(".velo").forEach((v) => v.remove());
+        bloquear(true);
+        let listo = false;
+        const seguir = () => { if (listo) return; listo = true; mostrarFinal(antes, log, fin); };
+        MD_ESCENA.animar(s, M, { accion, deltas, alma: almaEscena, conjuro: conjuroEscena }).then(seguir);
+        setTimeout(seguir, (s.piso - 1) % 5 === 4 ? 6500 : 3200); // la caida del dragon dura mas
+        return;
+      }
+      mostrarFinal(antes, log, fin);
+      if (MD_ESCENA.activa()) MD_ESCENA.animar(s, M, { accion, deltas, alma: almaEscena, conjuro: conjuroEscena });
+      return;
+    }
+    mostrarFinal(antes, log, fin);
+  }
+  function mostrarFinal(antes, log, fin) {
     const golpeados = antes ? M.grupo(s).filter((h) => antes.grupo[h.i] !== undefined && h.vida < antes.grupo[h.i]).map((h) => h.i) : [];
     dibujar(!!antes && s.vida < antes.vida, golpeados);
     if (s.combate || fin) mostrarNumeros(antes, log.some((l) => l.t === "crit" && (l.h === undefined || l.h === yo)));
     if (fin === "victoria" || fin === "victoria_final" || fin === "derrota") {
+      suena({ victoria: "triunfo", victoria_final: "victoria", derrota: "derrota" }[fin]);
       bloquear(true);
       setTimeout(() => { bloquear(false); historial = []; nuevas = []; dibujar(); }, 1400);
     }
@@ -519,7 +592,8 @@
     habilidad(v, directo) {
       if (!directo && mostrarDescripcion("habilidad")) return;
       if (s.clase === "Alquimista") { hoja = "frasco"; return; }
-      if (s.clase === "Nigromante") { hoja = "almas"; return; }
+      const h1 = { Nigromante: "almas", Cazadora: "trampas", Runista: "runas", Cantor: "canciones" }[s.clase];
+      if (h1) { hoja = h1; return; }
       jugar("habilidad"); return true;
     },
     hab2(v, directo) {
@@ -527,10 +601,20 @@
       if (s.clase === "Alquimista") { hoja = "brebaje"; return; }
       jugar("hab2"); return true;
     },
-    hab3(v, directo) { if (!directo && mostrarDescripcion("hab3")) return; jugar("hab3"); return true; },
+    hab3(v, directo) {
+      if (!directo && mostrarDescripcion("hab3")) return;
+      if (s.clase === "Runista") { hoja = "circulo"; return; }
+      jugar("hab3"); return true;
+    },
     definitiva(v, directo) { if (!directo && mostrarDescripcion("definitiva")) return; jugar("definitiva"); return true; },
     usar_hab(v) { hoja = null; return acciones[v](null, true); },
+    graficos(v) { M.coleccion().ajustes.graficos = v; guardarColeccion(); },
     toque(v) { M.coleccion().ajustes.toque = v === "si"; guardarColeccion(); },
+    /* sonido: el altavoz de arriba calla todo; en Ajustes se apagan por separado */
+    altavoz() { const a = M.coleccion().ajustes, no = a.efectos === false && a.musica === false; if (a.silencio || no) { a.silencio = false; if (no) a.efectos = a.musica = true; } else a.silencio = true; guardarColeccion(); ponerSonido(); },
+    efectos(v) { const a = M.coleccion().ajustes; if (v === "si" && a.silencio) { a.silencio = false; a.musica = false; } a.efectos = v === "si"; guardarColeccion(); ponerSonido(); },
+    musica(v) { const a = M.coleccion().ajustes; if (v === "si" && a.silencio) { a.silencio = false; a.efectos = false; } a.musica = v === "si"; guardarColeccion(); ponerSonido(); },
+    volumen(v) { const a = M.coleccion().ajustes; a.volumen = v; a.silencio = false; guardarColeccion(); ponerSonido(); },
     kit() { hoja = "equipo"; verHeroe = null; },
     breb_dest(v) { brebDest = v; },
     esquivar() { jugar("esquivar"); return true; },
@@ -564,6 +648,19 @@
     no_listo() { hacer("no_listo"); },
   };
 
+  /* el sonido de cada boton: comprar suena a moneda si te alcanzo y a error si no; forjar, a yunque */
+  const MUDOS = ["atacar", "esquivar", "usar", "usar_hab", "ia_turno"];
+  function sonarBoton(que, v, oro) {
+    if (MUDOS.includes(que)) return;
+    const pago = s && s.oro !== oro;
+    if (que === "cerrar" || que === "volver") suena("cerrar");
+    else if (que === "cofre") suena(v === "equipar" ? "equipa" : v === "seguir" ? "toque" : "moneda");
+    else if (que === "comprar") suena(!pago ? "error" : v === "forja" ? "yunque" : v === "descanso" ? "pocion" : "moneda");
+    else if (["forjar", "grabar", "desarmar"].includes(que)) suena(/^Tobías/.test(mensajeTaller) ? "yunque" : "error");
+    else if (["pieza", "vender", "fragmento"].includes(que)) suena(pago ? "moneda" : "error");
+    else if (que === "punto") suena("apoyo"); else if (que === "talento") suena("luz"); else if (que === "ver" || que === "cerrar_pagina") suena("pagina");
+    else suena("toque");
+  }
   app.addEventListener("click", (ev) => {
     const el = ev.target.closest("[data-accion]");
     if (!el || el.disabled) return;
@@ -572,7 +669,9 @@
     const fn = acciones[el.dataset.accion];
     if (!fn) return;
     if (suprimirClic) { suprimirClic = false; return; }
+    const que = el.dataset.accion, oro = s ? s.oro : 0;
     const yaDibujo = fn(el.dataset.valor);
+    sonarBoton(que, el.dataset.valor, oro);
     if (!yaDibujo) dibujar();
   });
 
@@ -730,7 +829,7 @@
       if (i <= 0 || !OPS_INVITADO.includes(a.op)) return;
       const args = Array.isArray(a.args) ? a.args.slice(0, 3) : [];
       if (a.op === "accion") {
-        if (!s.combate || s.combate.turnoDe !== i || typeof args[0] !== "string") return;
+        if (!s.combate || s.combate.turnoDe !== i || typeof args[0] !== "string") { publicar(); return; }
         procesar(() => M.como(s, i, () => M.accionJugador(s, args[0], +args[1] || 0)));
         return;
       }
@@ -750,9 +849,10 @@
     const txt = JSON.stringify(s);
     const lineas = historial.concat(nuevas).slice(-30);
     const log = JSON.stringify(lineas);
-    if (txt + log === ultimoPublicado) return;
-    ultimoPublicado = txt + log;
-    red.escribir(ruta("estado"), { s: txt, log, n: Math.min(nuevas.length, lineas.length), anfitrion: campos.nombre || "Anfitrión", hora: Date.now() }).catch(() => {});
+    const ack = JSON.stringify(ultimas);
+    if (txt + log + ack === ultimoPublicado) return;
+    ultimoPublicado = txt + log + ack;
+    red.escribir(ruta("estado"), { s: txt, log, n: Math.min(nuevas.length, lineas.length), ack, anfitrion: campos.nombre || "Anfitrión", hora: Date.now() }).catch(() => {});
   }
 
   /* Invitado: entra con el codigo, elige clase y juega con su heroe */
@@ -818,7 +918,9 @@
     historial = lineas.slice(0, lineas.length - n);
     nuevas = lineas.slice(lineas.length - n);
     const c = s.combate;
-    if (!c || c.turnoDe !== yo || c.idTurno !== enviado) enviado = false;
+    let ack = {};
+    try { ack = JSON.parse(v.ack || "{}"); } catch (e) { ack = {}; }
+    if (!c || c.turnoDe !== yo || c.idTurno !== enviado || (ack[uid] || 0) >= idAccion) enviado = false;
     if (c && (!c.enemigos[objetivo] || c.enemigos[objetivo].hp <= 0)) objetivo = primerVivo();
     if (!c && hoja !== "equipo") hoja = null;
     pantalla = "juego";

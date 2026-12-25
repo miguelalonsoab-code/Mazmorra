@@ -800,3 +800,93 @@ button.ficha:focus-visible { outline: 2px solid var(--heroe); outline-offset: 1p
 .grupo.compacto .ficha .estados { display: none; }
 .grupo.compacto .ficha .turno-marca { top: -8px; font-size: 0.64rem; }
 .grupo.compacto .ficha.caido .nombre::after { content: " caído"; color: #ff8f93; font-weight: 400; }
+
+/* ---------------------------------------------------------------- 0.13: Cazadora, Runista y Cantor */
+.flota.fx-trampa { color: #d9b47a; }
+.dib { font-family: var(--mono); color: var(--oro); white-space: pre; }
+/* El suelo: lo que esta puesto entre la horda y tu grupo */
+.suelo { display: flex; flex-wrap: wrap; gap: 6px; }
+.suelo > span {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 8px;
+  background: rgba(0, 0, 0, 0.25);
+  border-bottom: 2px solid #7a6238;
+  font-size: 0.8rem;
+}
+.suelo .trampa.sigue { border-bottom-color: var(--oro); }
+.suelo .trampa:not(.sigue) { opacity: 0.75; }
+.suelo .circulo { border-bottom-color: currentColor; }
+.glifo { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
+.glifo path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: square; stroke-linejoin: miter; }
+.gl-F { color: #ff9d57; }
+.gl-H { color: #9fd6ee; }
+.gl-T { color: #e9dd7a; }
+.tablilla, .cancion { display: flex; align-items: center; gap: var(--s2); margin-top: 6px; }
+.tablilla .huecos { display: inline-flex; gap: 3px; padding: 3px; background: #15191f; border: 1px solid var(--veta); }
+.tablilla .hueco { display: grid; place-items: center; width: 26px; height: 28px; background: var(--piedra-alta, #38424e); font-size: 1.05rem; }
+.tablilla .hueco.vacio { background: transparent; outline: 1px dashed var(--veta); outline-offset: -3px; }
+.tablilla .hueco.prox { box-shadow: 0 -2px 0 var(--oro) inset; }
+.ritmo { display: inline-flex; align-items: flex-end; gap: 3px; height: 22px; }
+.ritmo i { width: 6px; background: var(--veta); }
+.ritmo i:nth-child(1) { height: 36%; } .ritmo i:nth-child(2) { height: 52%; } .ritmo i:nth-child(3) { height: 68%; }
+.ritmo i:nth-child(4) { height: 84%; } .ritmo i:nth-child(5) { height: 100%; }
+.ritmo i.on { background: var(--oro); }
+.hoja .tablilla, .hoja .cancion { margin-bottom: var(--s2); }
+/* Enemigo marcado: una mira en las esquinas; atrapado: el sprite se queda en el suelo */
+.enemigo.marcado .sprite { outline: 2px dashed #e8785a; outline-offset: 3px; }
+.enemigo.atrapado .sprite { opacity: 0.65; }
+.enemigo.atrapado { border-bottom: 3px double #d9b47a; }
+@media (prefers-reduced-motion: no-preference) {
+  .ritmo i.on { transition: background 200ms ease; }
+}
+
+/* ---------------------------------------------------------------- 0.14: escena en pixel art */
+.escena { position: relative; margin: 0 calc(-1 * var(--s4)); overflow: hidden; background: #0c0e14; border-block: 1px solid #0c0e14; }
+.escena[data-escena=combate] { min-height: 252px; }
+.escena[data-escena=tienda] { min-height: 184px; }
+.escena[data-escena=pasillo] { min-height: 252px; }
+.escena[data-tipo=descanso], .escena[data-tipo=abierto] { min-height: 188px; }
+.escena[data-escena=pasillo] .lienzo { cursor: default; }
+.escena[data-tipo=nell] .lienzo { cursor: pointer; }
+.escena .lienzo { display: block; image-rendering: pixelated; cursor: pointer; touch-action: manipulation; }
+.escena[data-escena=tienda] .lienzo { cursor: default; }
+.horda-lista.con-escena { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
+.con-escena .enemigo { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 6px 10px 8px; clip-path: none; }
+.con-escena .enemigo .nombre { font-size: 0.9rem; line-height: 1.2; }
+.con-escena .enemigo .etiquetas, .con-escena .enemigo .chip { font-size: 0.8rem; line-height: 1.25; }
+.con-escena .enemigo.caido { opacity: 0.4; }
+.espectro.sin-sprite { grid-template-columns: minmax(0, 1fr); }
+.graficos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.graficos .pestana { display: grid; gap: 2px; align-content: start; padding: var(--s2); text-align: left; min-height: 72px; }
+.graficos .pestana .cifra { font-size: 0.8rem; line-height: 1.25; }
+.mando { z-index: 3; } /* las barras de los enemigos no se asoman por encima */
+.espectro.sin-sprite .pila { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: var(--s2) !important; }
+.espectro.sin-sprite .nombre { font-size: 0.9rem; }
+.espectro.sin-sprite { padding: 4px 10px; }
+
+/* ---------------------------------------------------------------- 0.15: retratos de las clases */
+.retrato canvas { display: block; width: 140px; height: 152px; image-rendering: pixelated; }
+.retrato.chico canvas { width: 70px; height: 76px; }
+.retrato.grande { display: grid; justify-items: center; padding: var(--s3) 0 var(--s2); background: rgba(15, 19, 24, 0.55); border: 1px solid var(--veta); }
+.retrato.grande canvas { width: 210px; height: 228px; }
+.boton.clase:has(.retrato) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s3); align-items: start; align-content: start; }
+.boton.clase:has(.retrato) > * { grid-column: 1; }
+.boton.clase:has(.retrato) > .retrato { grid-column: 2; grid-row: 1 / span 3; margin: -6px -10px 0 0; align-self: center; }
+.boton.clase:has(.retrato) > .detalle { grid-column: 1 / -1; }
+.boton.clase .retrato:not(.chico) ~ .numeros { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px var(--s4); }
+
+/* ---------------------------------------------------------------- 0.21: equipo visible */
+.retrato.amplio { display: grid; justify-items: center; }
+.retrato.amplio canvas { width: 138px; height: 135px; max-width: 100%; object-fit: contain; }
+.retrato.grande.amplio canvas { width: 184px; height: 180px; }
+.rz-2 { color: #8fc4ff; }
+.rz-3 { color: #d3a2ff; }
+.rz-4 { color: #ffc966; }
+/* 0.22: color de la runa, el mismo del filo */
+.gema { display: inline-block; width: 8px; height: 8px; margin-right: 6px; background: var(--g); transform: rotate(45deg); box-shadow: 0 0 6px var(--g); }
+#app { position: relative; }
+.altavoz { position: absolute; z-index: 2; top: max(var(--s2), env(safe-area-inset-top)); right: var(--s2); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--hueso); cursor: pointer; }
+.altavoz.mudo { color: var(--hueso-tenue); }
+.altavoz:focus-visible { outline: 2px solid var(--oro); }
+.barra-piso, .relato > h2:first-child { padding-right: 44px; }
+.hoja > * { flex-shrink: 0; } /* con mucho contenido los botones se aplastaban */

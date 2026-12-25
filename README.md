@@ -4,6 +4,99 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.22: la runa en el arma, sonidos y música
+
+- La runa del arma se ve: el filo se enciende con su color, deja un halo y suelta partículas propias (llamas, copos, chispas, gotas de sangre, humo...). Con dos runas se mezclan los dos colores. Al pegar, el golpe lleva el color de la runa. Los colores y movimientos están en `RUNAS`, en `js/arte_equipo.js`.
+- `js/sonido.js`: 54 efectos y 7 temas (portada, los 5 pisos y el puesto de Tobías) hechos por código con WebAudio, sin archivos de audio. El tema de cada piso suena en calma en el pasillo, sube en combate y sube otra vez con los jefes.
+- Altavoz en la esquina de todas las pantallas para callar todo; en Equipo y en Logros y récords se apagan por separado los efectos y la música, y se elige el volumen. Se recuerda entre partidas.
+- El navegador no permite sonar antes del primer toque; al salir de la app, se calla solo.
+- Arreglo: en la hoja de Equipo los botones se aplastaban.
+- Sin cambios de reglas ni de datos.
+
+## Versión 0.21: equipo visible
+
+- **Tu héroe lleva puesto lo que encuentras.** Arma, casco, pechera y botas se ven por separado, con el color de su rareza: común acero, raro azul, épico morado, legendario dorado con destellos.
+- **Las armas cambian de forma** al salir de un cofre: Guadaña, Arco, Alambique, Mandoble, Báculo con orbe, hacha doble y más.
+- **Cada clase tiene su remate** desde épico: cresta, estrellas, sol, astas, frascos, cuernos, penacho, corona... y la vela de la Runista se enciende.
+- **En los cofres** ves cómo te verías con la pieza nueva antes de equiparla.
+- **En la hoja de Equipo** aparece tu héroe vestido, y en grupo también el de los demás.
+- Con el equipo inicial todos se ven igual que antes. Las reglas y las partidas guardadas no cambian.
+- Archivo nuevo: `js/arte_equipo.js`. Se puede jugar online desde la 0.13.
+
+## Versión 0.20: Nell y el pasillo
+
+- **Arreglo:** los compañeros IA ahora esquivan el aliento de todos los dragones, no solo el del piso 5.
+- **Nell:** trenzas, pecas, las gafas en la frente y una mochila más grande que ella. Te saluda al llegar y si la tocas, te entrega lo que compras y se ven los frascos que le quedan.
+- **Altar de Sangre, Fuente y runas:** cada resultado tiene su color. La runa de Invisibilidad vuelve translúcido a tu héroe.
+- **Cofres:** se abren con luz según la rareza. El Mímico se ve igual a un cofre normal hasta que muerde.
+- **Entre hordas** tu grupo descansa junto a una fogata.
+- El fondo del pasillo es el del piso donde estás. En modo texto todo queda como antes.
+- Archivo nuevo: `js/arte_pasillo.js`. Se puede jugar online desde la 0.13.
+
+## Versión 0.19: Ashkar y El Nido (los 5 pisos en pixel art)
+
+- **Ashkar, el que guarda:** ocupa más de media pantalla. Duerme sobre la grieta y ruge cuando llegas.
+- **Lo que hace se ve:** el zarpazo; la inhalación, con el fuego subiendo por el pecho y un "!" que avisa; el aliento, que barre a todo el grupo; y la furia a mitad de vida, con los ojos rojos y las escamas rajadas por el fuego.
+- **Si esquivas el aliento,** tu héroe salta por encima del fuego y contraataca.
+- **Su caída** tiene su propia escena antes de la pantalla de victoria.
+- **El Nido:** columnas de basalto, coladas de lava, los sellos de Thrain y la grieta violeta que late en el suelo.
+- **Dragón del Abismo** (piso 10 en adelante): más viejo, con un cuerno roto, las alas rasgadas y fuego violeta.
+- Archivo nuevo: `js/arte_ashkar.js`. Las reglas no cambian y se puede jugar online desde la 0.13.
+
+## Versión 0.18: La Ciudadela Caída, el Guardián y el silencio del Chamán
+
+- **Regla que faltaba (igual que el .bat):** desde el piso 3, el Chamán tiene 25% de probabilidad por turno de silenciarte. En tu próximo turno no puedes usar activas ni definitiva, pero sí atacar, esquivar y usar objetos. Lo evitan el casco con Lucidez, el Sello de Claridad y el Campanario. En grupo le toca a un héroe al azar.
+- **Piso 4 en pixel art:** la muralla con el rastrillo bajado, pendones reales quemados, torres con fuego en las ventanas y ceniza que cae. También se ve en el piso 9 del Abismo.
+- **Enemigos:** Caballero Oscuro (armadura vacía con fuego adentro), Arquero Oscuro con ballesta de virotes ardientes y Nigromante Oscuro con mitra.
+- **El Guardián de la Cueva:** ocupa media escena delante de la reja con las runas de Thrain y tiene su propia barra de vida.
+- **Lo que hacen se ve:** el escudazo y el coletazo que aturden, estrellas sobre el héroe aturdido y una runa muda sobre el silenciado.
+- Archivo nuevo: `js/arte_ciudadela.js`. Se puede jugar online desde la 0.13 (manda la versión de quien crea la sala). El piso 5 sigue con los dibujos de texto.
+
+## Versión 0.17: Los Salones de Guerra y Gorrash
+
+- **Piso 3 en pixel art:** columnas enanas con filo de oro, estandartes orcos, braseros y la alfombra real hecha jirones. También se ve en el piso 8 del Abismo.
+- **Enemigos:** Orco con hombrera robada, Chamán Orco con cráneo de carnero y Ladrón con antifaz y saco.
+- **Gorrash, primer jefe grande:** ocupa media escena delante de su trono de huesos, entra haciendo temblar el piso, golpea con un yunque enano y tiene su propia barra de vida.
+- **Lo que hacen se ve:** los orcos se golpean el pecho antes del Grito de Guerra, las monedas vuelan de tu bolsa al saco, el Ladrón huye corriendo y los refuerzos de Gorrash entran caminando.
+- Archivo nuevo: `js/arte_salones.js`. Las reglas no cambian y se puede jugar online desde la 0.13. Los pisos 4 y 5 siguen con los dibujos de texto.
+
+## Versión 0.16: Las Criptas del Olvido y caras propias
+
+- **Piso 2 en pixel art:** la reja del osario, estantes de cráneos, velas verdes, niebla y el estandarte del Culto de la Ceniza. También se ve en el piso 7 del Abismo.
+- **Enemigos:** Esqueleto con el escudo de Valdren, Arquero Esqueleto y Nigromante del Culto con máscara de hueso e incensario.
+- **Lo que hacen se ve:** el Arquero tensa el arco y muestra un "!" cuando apunta (el siguiente tiro es doble), el Nigromante levanta a los caídos y el veneno te envuelve en verde.
+- **Cada héroe tiene su cara:** piel, ojos, cejas, nariz y boca distintos, con detalles propios (cicatrices, pecas, hollín, arrugas).
+- Las reglas no cambian y se puede jugar online desde la 0.13. Los pisos 3 a 5 siguen con los dibujos de texto.
+
+## Versión 0.15: las 10 clases en pixel art
+
+- **Los 9 héroes que faltaban**, dibujados con lo que cuenta su historia: el yelmo abollado del Guerrero, el sombrero de estrellas gastadas del Mago, el embozo del Pícaro, el sol naciente del Paladín, las astas de alce del Berserker, el mandil manchado de la Alquimista, la capucha de lobo de la Cazadora, el gorro con la vela apagada de la Runista y el cuerno del Cantor.
+- **Cada habilidad tiene su animación:** meteoros, lanza de hielo, danza de dagas, pilares de luz, frascos que vuelan, runas que se graban en el aire, notas y ondas de sonido.
+- **En el suelo** se ven las trampas de la Cazadora y los círculos de la Runista; sobre el Cantor flotan notas mientras suena su canción.
+- En grupo, cada aliado muestra lo que hizo en su turno.
+- **Retratos** al elegir tu clase, la dificultad y los compañeros.
+- Archivo nuevo: `js/arte_heroes.js`. Las reglas no cambian y se puede jugar online con la 0.13 y la 0.14.
+
+## Versión 0.14: pixel art en el piso 1
+
+- **Escena de combate:** tu héroe, los enemigos y tus espectros pelean en la mina con luz de antorcha. Cada golpe se ve en orden: atacas tú, tu espectro, tus aliados y después la horda.
+- **Dibujados:** Nigromante, Goblin, Chamán Goblin, Slime, Mímico, esqueleto común y Tobías en su puesto. Las otras 9 clases usan por ahora una capa de viajero de su color.
+- **Tocar a un enemigo** en la escena lo elige como objetivo.
+- **Gráficos** (Logros y récords): **Clásico**, **Oscuro** (el mismo dibujo en sombra) o **Texto** (los dibujos del CMD). El modo de 8 bits llega después. Los pisos 2 a 5 siguen con los dibujos de texto.
+- Las reglas y el balance no cambian. Se puede jugar online con la 0.13.
+- Archivos nuevos: `js/arte.js` (los dibujos, hechos con código) y `js/escena.js` (la escena y sus animaciones).
+
+## Versión 0.13 (igual que el .bat v8.3): Cazadora, Runista y Cantor de Guerra
+
+- **Cazadora de las Fauces:** pone trampas (Cepo, Mina, Abrojos, Red, Escarcha, Señuelo) y salta una por turno antes de que la horda ataque. **Señal de Caza** marca a un enemigo sin gastar el turno, **Disparo Certero** es crítico seguro contra uno atrapado o marcado y **Campo Minado** hace saltar todas las trampas a la vez.
+- **Runista:** graba runas de Fuego, Hielo y Trueno en su tablilla, que la fortalecen mientras las guarda. Combina las dos más viejas en 6 conjuros distintos o gasta una en un círculo en el suelo. **Palabra de la Montaña** golpea por cada runa y rellena la tablilla.
+- **Cantor de Guerra:** siempre suena una canción (6 en total) y el Ritmo sube cada turno. Repetirla suma Ritmo, cambiarla lo baja a la mitad y **Gran Final** lo gasta con un remate distinto según la canción.
+- En grupo, las canciones, los círculos y la marca ayudan a todos.
+- Compañeros nuevos: **Yara**, **Brunna** y **Halvar**.
+- Los jefes solo quedan atrapados 1 turno y después resisten las trampas por un rato.
+- **Online:** el invitado ya no espera de más después de una acción que no gasta turno. Todos necesitan la versión 0.13; las reglas de Firebase no cambian desde la 0.12.
+- El total del Códice cuenta los objetos de las clases nuevas (157).
+
 ## Versión 0.12: cooperativo de hasta 5 héroes completos
 
 - **Grupo de 1 a 5:** cada jugador es un héroe completo, con el mismo kit que en solitario (Don, 3 activas, pasiva y definitiva). En solitario todo sigue igual que en la 0.11.
