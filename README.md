@@ -4,6 +4,16 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.31: El Que Espera Abajo, el jefe final
+
+- **La última puerta**: se ofrece con Tobías después del dragón del piso 15 (y del 20, 25...). Es opcional. Si caes, termina la partida.
+- **La runa de Thrain**: el jefe tiene 3 fases y su vida no baja de fase sin dibujar los trazos (1, 2 y 2). Cada ronda la runa pide **Golpe** (atacar), **Arte** (una habilidad) o **Temple** (esquivar con éxito). El botón que sirve se enciende en violeta. Cada trazo le quema 8% de vida.
+- Poderes: Mano de sombra, Mil ojos (avisa; quita 60% de tu vida máxima; se esquiva), Olvido (borra una habilidad 2 turnos; lo evitan Lucidez y el Sello de Claridad), Ecos de los carceleros y La espera (+10% por turno sin trazo en la fase 3).
+- **Tres finales**: quedarte (tu nombre en el **Muro de los Carceleros**), subir con Tobías y Nell, o seguir bajando. Cada clase tiene su epílogo. Página 16 del Diario, entrada en el Bestiario, hazaña "La última puerta" y 2000 puntos en el desafío del día. Sin ventajas de juego.
+- Valores `cfg_puerta_*` en el `.bat` v8.4. Con la IA del simulador ganan 58% de los que cruzan en Normal, 32% en Difícil y cerca de 60% en grupo de 3 o de 5.
+- Archivos: `js/arte_puerta.js` (dibujo), bloque "LA ULTIMA PUERTA" en `js/motor.js`, `runaHTML`, `puerta`, `puertaFinal`, `epilogo` y `muro` en `js/ui.js`, `fondoPuerta` y `runaPared` en `js/escena.js`. La nube junta también el Muro. Salas online: todos necesitan la 0.31.
+- Pruebas nuevas: `pruebas/probar_puerta.js` y `pruebas/probar_puerta.py`. El resto del juego da los mismos resultados que la 0.30 (120 de 120 partidas iguales).
+
 ## Versión 0.30: desafío del día y hazañas
 
 - **Desafío del día** (Inicio): cada día una clase, una dificultad y un objeto de regalo. Las hordas, los cofres y los eventos son iguales para todos. El primer intento cuenta y los demás son práctica. Se guarda aparte: no toca tu partida. Sin ventajas de logros. 1000 puntos por piso superado, 25 por enemigo, -5 por turno. Lunes a viernes Normal, fin de semana Difícil.

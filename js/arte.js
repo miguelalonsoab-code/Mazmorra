@@ -350,6 +350,7 @@ window.MD_ARTE = (() => {
   if (window.MD_ARTE_SALONES) Object.entries(window.MD_ARTE_SALONES(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
   if (window.MD_ARTE_CIUDADELA) Object.entries(window.MD_ARTE_CIUDADELA(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
   if (window.MD_ARTE_ASHKAR) Object.entries(window.MD_ARTE_ASHKAR(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
+  if (window.MD_ARTE_PUERTA) Object.entries(window.MD_ARTE_PUERTA(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
   if (window.MD_ARTE_PASILLO) Object.entries(window.MD_ARTE_PASILLO(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
   const cache = {};
   function sprite(quien, pose = "quieto", n = 0, estilo = "clasico", modo = "", aura = "") {

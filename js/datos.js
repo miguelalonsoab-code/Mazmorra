@@ -1,6 +1,6 @@
 // Generado por herramientas/extraer_datos.py desde el juego .bat. No editar a mano.
 window.MD_DATOS = {
- "version_bat": "v8.3",
+ "version_bat": "v8.4",
  "tablas": {
   "cfg_bono_esquiva": 10,
   "cfg_inmune_aturdir": 2,
@@ -389,6 +389,7 @@ window.MD_DATOS = {
   "pagt_13": "Los otros carceleros",
   "pagt_14": "El Que Espera Abajo",
   "pagt_15": "La runa sin terminar",
+  "pagt_16": "La ultima pagina",
   "cfg_ultimo_golpe_base": 5,
   "cfg_ultimo_golpe_piso": 2,
   "cfg_runa_doble_turnos": 3,
@@ -400,6 +401,18 @@ window.MD_DATOS = {
   "cfg_guardian_vida": 400,
   "cfg_guardian_atk": 150,
   "cfg_prob_golpe_guardian": 25,
+  "cfg_puerta_piso": 15,
+  "cfg_puerta_vida": 6600,
+  "cfg_puerta_atk": 330,
+  "cfg_puerta_trazo": 8,
+  "cfg_puerta_ojos": 60,
+  "cfg_puerta_eco_vida": 12,
+  "cfg_puerta_eco_atk": 45,
+  "cfg_puerta_espera": 10,
+  "cfg_puerta_espera_max": 5,
+  "cfg_puerta_olvido": 2,
+  "cfg_puerta_compa_vida": 130,
+  "cfg_puerta_compa_atk": 125,
   "tal_Guerrero_3_1": "DESARME 1 Escudo Implacable: Golpe de Escudo desarma 1 turno mas",
   "tal_Guerrero_3_2": "VIDA 20 Coloso: +20 de Vida Maxima",
   "tal_Guerrero_5_1": "REFLEJO 20 Desafio Espinoso: Desafio te devuelve 20% del dano que recibes",
@@ -687,6 +700,8 @@ window.MD_DATOS = {
   "compa_nom_Cazadora": "Yara",
   "compa_nom_Runista": "Brunna",
   "compa_nom_Cantor": "Halvar",
+  "cfg_coop_marcha": 20,
+  "cfg_coop_circulo": 35,
   "alma_nom_ESQ": "Esqueleto comun",
   "alma_nom_B1": "Goblin",
   "alma_nom_C1": "Chaman Goblin",
@@ -732,7 +747,7 @@ window.MD_DATOS = {
   "bes_A4": "ARQUERO_OSC",
   "bes_N4": "NIGRO_OSC",
   "bes_D5": "ASHKAR",
-  "bes_total": 18,
+  "bes_total": 19,
   "nellf_1": "Dicen que los chamanes se callan con una campana. Yo no me acercaria tanto.",
   "nellf_2": "Mi tio graba runas si le llevas Piedras Runicas. Oro no te pide, milagro.",
   "nellf_3": "Si ves al dragon inhalar, no te quedes quieto. Eso lo se hasta yo.",
@@ -2653,6 +2668,16 @@ window.MD_DATOS = {
    ],
    "fuente": "Runas de Thrain"
   },
+  "BES_PUERTA": {
+   "nombre": "El Que Espera Abajo",
+   "texto": [
+    "No tiene forma. Los primeros enanos contaron sus ojos",
+    "hasta que dejaron de contar. Habla con la voz de",
+    "quien mas extranas. En combate: solo los trazos de la",
+    "runa de Thrain lo vencen. Haz lo que la runa pide."
+   ],
+   "fuente": "Ultima pagina del Diario"
+  },
   "BES_ELITES": {
    "nombre": "Elites de las Fauces",
    "texto": [
@@ -2735,6 +2760,23 @@ window.MD_DATOS = {
   "12": "Cerca de la grieta el acero bebe su poder: una runa llama a otra. Las armas que deje alli ya no tienen una runa. Tienen dos.",
   "13": "Ashkar no esta solo. Bajo su nido duermen mas dragones, viejos y cansados, cada uno sobre su pedazo de la grieta. Todos cuidan la misma puerta.",
   "14": "Lo que hay debajo no tiene nombre en nuestra lengua. Los primeros enanos lo llamaban el Que Espera Abajo. No duerme. Solo espera a que los carceleros caigan.",
-  "15": "Grabe una ultima runa para sellar la grieta, pero no me alcanzo la vida para terminarla. Si lees esto, termina mi trabajo. O huye. Las dos cosas son sabias."
+  "15": "Grabe una ultima runa para sellar la grieta, pero no me alcanzo la vida para terminarla. Si lees esto, termina mi trabajo. O huye. Las dos cosas son sabias.",
+  "16": "Cerre la puerta que Borin encontro y que Thrain no pudo cerrar. Lo que esperaba abajo sigue ahi, pero ya no tiene a quien esperar. Si lees esto, no caves mas hondo."
+ },
+ "finales": {
+  "Guerrero": "Dices en voz alta los nombres de tu compania, uno por uno, y la pared los va grabando sola. Bajaron contigo hasta el final. Nadie volvera a decir que cayeron por nada.",
+  "Mago": "Por fin lees la frase completa: no era un hechizo, era una promesa. Thrain la empezo y tu le pusiste el punto final. Cierras tu cuaderno. No queda nada que anotar.",
+  "Picaro": "Te revisas los bolsillos por costumbre. Vacios. Es el unico trabajo de tu vida que hiciste gratis, y lo peor es que no te molesta.",
+  "Paladin": "Tu dios no dijo nada en toda la pelea. Al final entiendes que no callaba: escuchaba. La luz de tu martillo se queda en la runa, y la grieta deja de oler a ceniza.",
+  "Berserker": "Buscas la ira y no la encuentras. Veinte inviernos gritando y ahora solo oyes tu respiracion. Tu clan te esperaba aqui, en este silencio. Te sientas un rato con ellos.",
+  "Alquimista": "La formula pedia ceniza de lo que duerme bajo la grieta. Recoges un punado y huele a hierbabuena, como el taller que compartias con la madre de Nell. Ella puso el frasco. Tu pones lo que faltaba.",
+  "Nigromante": "Miles de almas suben por la grieta antes de que se cierre. No llamas a ninguna. Una se detiene a tu lado, te da las gracias con una voz que apenas recuerdas, y sigue subiendo.",
+  "Cazadora": "Junto a la puerta hay una flecha clavada en la piedra, con las plumas de tu padre. Esta apunta hacia arriba. La sacas despacio: tu presa era esta, y la de el tambien.",
+  "Runista": "El trazo de Thrain estaba torcido. Por eso la runa nunca cerraba: le temblaba la mano. Lo corriges con un golpe de cincel y, abajo, muy chiquito, firmas con su nombre.",
+  "Cantor": "La ultima estrofa no hablaba de la guerra: decia como volver a casa. La cantas entera, una sola vez, y la montana la repite hasta arriba. Tobias jura que la oyo.",
+  "quedarse": "Te sientas sobre la runa, donde dormia el primer dragon. Ya no hace frio. En la pared de los carceleros aparece un nombre mas. La puerta vuelve a tener quien la cuide.",
+  "subir": "Clavas tu arma en la runa y la dejas ahi, sosteniendo la puerta. Subes sin ella. Tobias cuenta las monedas dos veces para que no le veas la cara. Nell corre a abrazarte.",
+  "frasco_lleno": "Le devuelves el frasco de su madre, todavia lleno. Lo pone en el estante mas alto y avisa que ese no se vende.",
+  "frasco_vacio": "Le devuelves el frasco de su madre, vacio. Lo mira un rato. Entonces si servia, dice, y se le escapa una sonrisa."
  }
 };

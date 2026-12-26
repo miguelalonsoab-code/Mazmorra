@@ -41,11 +41,15 @@
     pequena: "pequeña", anos: "años", manana: "mañana", ultima: "última", Ultima: "Última", buho: "búho", Pulmones: "Pulmones",
     Compania: "Compañía", cancionero: "cancionero", Dedicacion: "Dedicación", respiracion: "respiración", devocion: "devoción", atencion: "atención",
     vacio: "vacío", levantarias: "levantarías", haria: "haría",
+    volvera: "volverá", empezo: "empezó", Vacios: "Vacíos", unico: "único", formula: "fórmula", pedia: "pedía", punado: "puñado", compartias: "compartías", decia: "decía", oyo: "oyó", dormia: "dormía", dragon: "dragón", frio: "frío",
+    servia: "servía", Cerre: "Cerré", encontro: "encontró", extranas: "extrañas", lucido: "lúcido", miraran: "mirarán",
 
   };
   const RE_TILDES = new RegExp("\\b(" + Object.keys(TILDES).join("|") + ")\\b", "g");
   const t = (txt) => String(txt).replace(RE_TILDES, (w) => TILDES[w])
-    .replace(/\besta (atrapad|desarmad|aturdid|silenciad|agotad)/g, "está $1")
+    .replace(/\besta (atrapad|desarmad|aturdid|silenciad|agotad|vací)/g, "está $1")
+    /* 0.31: tildes que dependen de la frase */
+    .replace(/\by tu le pusiste/g, "y tú le pusiste").replace(/\bTu pones/g, "Tú pones").replace(/la de el también/g, "la de él también").replace(/decía como volver/g, "decía cómo volver").replace(/Entonces si servía/g, "Entonces sí servía").replace(/a quien esperar/g, "a quién esperar").replace(/Ahora si puede/g, "Ahora sí puede").replace(/Olvidas como se/g, "Olvidas cómo se").replace(/recuerdas como se/g, "recuerdas cómo se").replace(/"Nell, eres tu\?"/g, "\"Nell, ¿eres tú?\"")
     /* 0.30: la rareza concuerda con la pieza: Guadaña Épica, Botas Raras. El nombre guardado no cambia */
     .replace(/\b(Guadaña|Hacha|Armadura|Poción) (\[?)(Rar|Épic|Legendari)o\b/g, "$1 $2$3a").replace(/\b(Dagas Gemelas|Botas|Pociones) (\[?)(Rar|Épic|Legendari)o\b/g, "$1 $2$3as").replace(/\b(Elixires|Antídotos) (\[?)(Rar|Épic|Legendari)o\b/g, "$1 $2$3os").replace(/\b(Dagas Gemelas|Botas|Pociones|Elixires|Antídotos) (\[?)Común/g, "$1 $2Comunes");
   const esc = (txt) => t(txt).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -62,6 +66,7 @@
     4: "La guardia real sigue haciendo la ronda, aunque ya no recuerda a quién protege.",
     5: "El calor te seca los ojos. Al fondo, algo enorme respira.",
   };
+  const SPRITE_PUERTA = ["   .-~~~~~~~~~-.   ", " .~ o  (@) o  o~. ", "(  (o)  o  (o)   )", "/_~\\_~~_~~~_~~_/~\\"];
   const SPRITE_DRAGON = ["   __      __    ", " _/  \\____/  \\_  ", "<_   (o)(o)   _> ", "  \\__/VVVV\\__/   "];
   const SPRITE_PORTADA = [
     "        /\\                 /\\        ",
@@ -76,7 +81,7 @@
     `<div class="medidor ${tipo}" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.max(0, v)}"><span style="width:${Math.max(0, Math.min(100, (v / max) * 100))}%"></span></div>`;
   const pre = (lineas, vivo = true) => `<pre class="sprite${vivo ? " vivo" : ""}" aria-hidden="true">${lineas.map(esc).join("\n")}</pre>`;
   /* 0.15: hueco que MD_ESCENA.retratos llena con el dibujo de la clase */
-  const retrato = (c, extra = "") => (graficos() === "texto" ? "" : `<span class="retrato ${extra}" data-retrato="${c}" aria-hidden="true"></span>`);
+  const retrato = (c, extra = "") => (graficos() === "texto" ? "" : `<span class="retrato ${extra}${(M.coleccion().hazanas || {}).PUERTA ? " sellado" : ""}" data-retrato="${c}" aria-hidden="true"></span>`);
   const boton = (accion, titulo, detalle = "", extra = "", desactivado = false, valor = "") =>
     `<button class="boton ${extra}" data-accion="${accion}"${valor !== "" ? ` data-valor="${valor}"` : ""}${desactivado ? " disabled" : ""}>${titulo}${detalle ? `<span class="detalle">${detalle}</span>` : ""}</button>`;
 
@@ -171,7 +176,7 @@
       <p class="cuerpo"><b>${NOMBRE_CLASE[d.clase]}</b> en <b>${esc(M.DIFICULTAD[d.dificultad].nombre)}</b>. Empiezas con: ${esc(o ? o.nombre : "Piedra Runica")}.</p>
       ${v && !v.sigue ? `<div class="hazanas dia"><div class="hazana"><span>Tu puntaje de hoy</span><b>${puntos(v.p)}</b><span class="tenue">${v.gano ? "Venciste a Ashkar. " : ""}Piso ${v.piso}</span></div><div class="hazana"><span>Días seguidos</span><b>${racha}</b></div></div>` : ""}
       <p class="cuerpo">Hoy todos bajan a la misma mazmorra: las mismas hordas, cofres y eventos. Tu primer intento es el que cuenta. Se juega sin las ventajas de tus logros.</p>
-      <p class="cifra">1000 puntos por piso superado y 25 por enemigo. Cada turno resta 5.</p>
+      <p class="cifra">1000 puntos por piso superado, 25 por enemigo y 2000 por cerrar la última puerta. Cada turno resta 5.</p>
       ${guardado ? boton("diario_seguir", guardado.diario.cuenta ? "Continuar el desafío" : "Continuar la práctica", `Piso ${guardado.piso}, nivel ${guardado.nivel}`, "principal") : boton("diario_empezar", v ? "Practicar" : "Bajar a las Fauces", v ? "No cambia tu puntaje" : "Solo tienes un intento oficial", v && !v.sigue ? "" : "principal")}
       ${v && !v.sigue ? boton("compartir_dia", "Compartir mi puntaje") : ""}
       ${ant.length ? `<h3>Días anteriores</h3><table class="tabla-equipo">${ant.map((f) => `<tr><td>${diaDe(f)} ${fechaCorta(f)}</td><td>${NOMBRE_CLASE[todos[f].clase] || ""}</td><td>${todos[f].sigue ? "sin terminar" : `piso ${todos[f].piso}: ${puntos(todos[f].p)}`}</td></tr>`).join("")}</table>` : ""}
@@ -180,11 +185,71 @@
   }
   const textoDiario = (f, v, enlace) => `Desafío del ${fechaCorta(f)} en La Mazmorra del Dragón: ${puntos(v.p)} puntos con ${NOMBRE_CLASE[v.clase]} en ${conTilde(M.DIFICULTAD[v.dif].nombre)}, ${v.gano ? "vencí a Ashkar y llegué al" : "caí en el"} piso ${v.piso}. ¿Me ganas?${enlace ? " " + enlace : ""}`;
 
+  /* ------------------------------------------------------------ LA ULTIMA PUERTA [0.31] */
+  /* la runa de Thrain, cinco trazos: los dibujados arden */
+  const TRAZOS_T = ["M20 4V44", "M20 8L34 18", "M34 18L20 28", "M20 20L6 10", "M20 32L6 42"];
+  const runaThrain = (n, extra = "") => `<svg class="runa-svg ${extra}" viewBox="0 0 40 48" aria-hidden="true">${TRAZOS_T.map((d, i) => `<path d="${d}"${i < n ? ' class="hecho"' : ""}/>`).join("")}</svg>`;
+  const PIDE = { GOLPE: ["Golpe", "ataca con tu arma"], ARTE: ["Arte", "usa una habilidad"], TEMPLE: ["Temple", "esquiva con éxito"] };
+  const pideAhora = (s) => { const q = s.combate && s.combate.puerta; return q && !q.hecho && q.trazos < M.TRAZOS[q.fase] ? q.pide : ""; };
+  function runaHTML(s) {
+    const q = s.combate.puerta; if (!q) return ""; const p = pideAhora(s), fin = q.trazos >= 5;
+    const [a, b] = s.combate.cargando ? ["¡Mil ojos!", "Esquiva: su mirada ignora tu armadura"] : p ? [`Pide ${PIDE[p][0]}`, PIDE[p][1]] : fin ? ["Runa completa", "Ya puedes acabar con él"] : q.trazos >= M.TRAZOS[q.fase] ? ["Fase lista", `Baja su vida al ${q.fase === 1 ? 66 : 33}%`] : ["La runa se enfría", "Otro trazo después de su turno"];
+    return `<div class="runa-pide${s.combate.cargando ? " peligro" : p ? " pide" : ""}" role="status" aria-label="Runa de Thrain, ${q.trazos} de 5 trazos. ${a}: ${b}">${runaThrain(q.trazos)}<span><b>${a}</b><span class="cifra">${b}</span></span><span class="cifra fase">Fase ${q.fase} de 3${q.espera ? `<br>pega +${q.espera * M.cfg("puerta_espera")}%` : ""}</span></div>`;
+  }
+  function puerta(s, ctx = CTX0) {
+    return `<section class="relato de-puerta">
+      <h2>La última puerta</h2>
+      <span class="retrato puerta-ojos" data-retrato="Q" aria-hidden="true"></span>
+      <p class="cuerpo">Detrás del nido hay una puerta sin bisagras. En el centro está la runa que Thrain no pudo terminar. Del otro lado algo respira, al mismo ritmo que tú.</p>
+      <div class="regla-runa">${runaThrain(0, "grande")}<div><b>Solo la runa puede vencerlo</b><p class="cifra">Le faltan cinco trazos. Cada ronda pide uno: <b>Golpe</b> (atacar), <b>Arte</b> (una habilidad) o <b>Temple</b> (esquivar con éxito). Cada trazo lo quema.</p></div></div>
+      ${s.frasco === 2 ? "" : '<p class="aviso">En el suelo hay un frasco con una etiqueta escrita a mano: "Para la que baje después de mí". Es de la madre de Nell. Lo tendrás en Objetos y cura toda tu vida, una sola vez.</p>'}
+      <p class="cifra">Si caes, termina la partida.${M.enGrupo(s) ? " Entran todos, y los caídos se levantan." : ""}</p>
+      ${ctx.mando ? pie(boton("puerta_entrar", "Cruzar la puerta", "El jefe final", "principal"), boton("puerta_volver", "Volver con Tobías")) : esperaMando(ctx, "decide si cruzan la puerta")}
+    </section>`;
+  }
+  function puertaFinal(s, nombre, ctx = CTX0) {
+    return `<section class="relato de-puerta">
+      <h2>La puerta se cierra</h2>
+      ${runaThrain(5, "grande centro")}
+      <p class="cuerpo">El último trazo cierra la runa. La oscuridad retrocede y, por primera vez en tres siglos, ya no espera nada. Pero la runa necesita quien la sostenga.</p>
+      ${!ctx.mando ? esperaMando(ctx, "decide cómo termina la historia") : `<div class="final">
+        ${campo("nombre", "Tu nombre en el muro", nombre, 'maxlength="16" autocomplete="off"')}
+        ${boton("final", "Quedarme", "Seré el nuevo carcelero. Mi nombre queda en el Muro. Termina la partida", "", false, "quedarse")}
+        ${boton("final", "Subir", "Dejo mi arma sosteniendo la runa y vuelvo con Tobías y Nell. Termina la partida", "principal", false, "subir")}
+        ${boton("final", "Seguir bajando", "El Abismo no se acaba aquí", "", false, "seguir")}</div>`}
+    </section>`;
+  }
+  function epilogo(s, ctx = CTX0, marca = {}) {
+    const F = window.MD_DATOS.finales, sube = s.final === "subir", muro = M.coleccion().carceleros || [], yo = muro[muro.length - 1];
+    return `<section class="relato de-puerta">
+      <h2>${sube ? "De vuelta a casa" : "El nuevo carcelero"}</h2>
+      <p class="cuerpo pagina">${esc(F[s.clase])}</p>
+      <p class="cuerpo pagina">${esc(F[s.final] || F.subir)}</p>
+      ${sube ? `<p class="cuerpo pagina">${esc(F[s.frasco === 2 ? "frasco_vacio" : "frasco_lleno"])}</p>` : yo && ctx.mando ? `<p class="grabado">${esc2(yo.nom)}</p>` : ""}
+      ${s.puestoRecord ? `<p class="aviso">Nuevo récord: puesto ${s.puestoRecord} de tus 5 mejores partidas.</p>` : ""}
+      ${resumenHTML(s, ctx, marca)}
+      <p class="cifra">Escribiste la página 16 del Diario. Está en Crónicas de Valdren.</p>
+      ${boton("compartir", "Compartir mi partida")}
+      ${pie(sube || !ctx.mando ? "" : boton("ver", "Ver el Muro de los Carceleros", "", "", false, "muro"), ctx.mando ? boton("fin_puerta", "Terminar", "Vuelve al inicio", "principal") : boton("portada", "Salir de la sala"))}
+    </section>`;
+  }
+  const esc2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); /* un nombre propio no se toca con las tildes */
+  function muro(volver) {
+    const l = (M.coleccion().carceleros || []).slice().reverse();
+    return `<section class="relato de-puerta">
+      <h2>Muro de los Carceleros</h2>
+      <p class="cuerpo">Ashkar significa "el que guarda". Estos son los héroes que se quedaron a cuidar la última puerta.</p>
+      ${l.length ? `<ol class="muro">${l.map((x) => `<li><span class="grabado">${esc2(x.nom)}</span><span class="cifra">${NOMBRE_CLASE[x.clase] || ""} nivel ${x.nivel}, ${esc(M.DIFICULTAD[x.dif].nombre)}, ${x.fecha.split("-").reverse().join("/")}</span></li>`).join("")}</ol>` : '<p class="aviso">La pared está vacía. Vence al dragón del piso 15, cruza la última puerta y decide quedarte.</p>'}
+      ${boton("volver", volver === "juego" ? "Volver a la partida" : "Volver", "", "principal")}
+    </section>`;
+  }
+
   function botonesColeccion() {
     const n = M.contarColeccion();
     return `${boton("ver", "Crónicas de Valdren", `${n.paginas} de 15 páginas`, "", false, "cronicas")}
       ${boton("ver", "Códice del Armero", `${n.codice}/${n.codiceTotal} objetos | ${n.bes}/${n.besTotal} enemigos`, "", false, "codice")}
       ${boton("ver", "Logros y récords", `${Object.keys(M.coleccion().logros).length} de 6 logros | ${hechas()} de ${Object.keys(M.HAZANAS).length} hazañas`, "", false, "logros")}
+      ${boton("ver", "Muro de los Carceleros", ((n) => (n ? `${n} ${n > 1 ? "héroes cuidan" : "héroe cuida"} la puerta` : "Todavía nadie se quedó"))((M.coleccion().carceleros || []).length), "", false, "muro")}
       ${boton("ver", "Cancionero enano", "9 cantos con letra", "", false, "canciones")}`;
   }
 
@@ -250,7 +315,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.30 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.31 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
     </section>`;
   }
 
@@ -654,7 +719,8 @@
 
   /* ------------------------------------------------------------ COMBATE */
   function spriteDe(e) {
-    if (e.tipo === "D") return SPRITE_DRAGON;
+    if (e.tipo === "D" || e.eco === "D") return SPRITE_DRAGON;
+    if (e.tipo === "Q") return SPRITE_PUERTA;
     const l = M.sprite(e.spr);
     return l.length ? l : ["  ?  "];
   }
@@ -716,6 +782,8 @@
     if (e.tipo === "A") etq.push("ignora tu defensa");
     if (e.tipo === "W") etq.push("puede aturdirte");
     if (e.tipo === "J") etq.push("llama refuerzos");
+    if (e.tipo === "Q" && conEscena) etq.push("solo la runa puede vencerlo");
+    if (e.eco) etq.push("eco de un carcelero");
     if (e.afijo) etq.push(M.AFIJOS[e.afijo].txt);
     if (e.desarme > 0) etq.push("desarmado");
     if (e.atrapado > 0) etq.push("atrapado: no ataca");
@@ -747,7 +815,8 @@
     const c = s.combate;
     const est = [];
     if (c) {
-      if (c.cargando) est.push("¡Fuego: esquiva!");
+      if (c.cargando) est.push(c.puerta ? "¡Mil ojos: esquiva!" : "¡Fuego: esquiva!");
+      if (c.olvido) est.push(`Olvidaste ${M.INFO_CLASE[s.clase][{ habilidad: "hab", hab2: "a2", hab3: "a3" }[c.olvido.a]]}: ${c.olvido.t} turno${c.olvido.t > 1 ? "s" : ""}`);
       if (c.pjAturdido) est.push("Aturdido: pierdes este turno");
       if (c.pjSilencio) est.push("Silenciado: este turno sin habilidades");
       if (c.furia > 0) est.push(`Furia ${c.furia}`);
@@ -788,8 +857,8 @@
     const c = s.combate;
     const p = M.datosPiso(s);
     const aturdido = c.pjAturdido;
-    const habs = M.habilidades(s);
-    const consumibles = s.pociones + s.elixires + s.antidotos;
+    const habs = M.habilidades(s), pide = pideAhora(s);
+    const consumibles = s.pociones + s.elixires + s.antidotos + (c.puerta && s.frasco === 1 ? 1 : 0);
     const grupo = M.enGrupo(s) ? M.grupo(s) : null;
     const miTurno = !grupo || (c.turnoDe === ctx.yo && !s.caido);
     const conEscena = MD_ESCENA.puede(s, graficos());
@@ -806,21 +875,22 @@
       mando = `<div class="espera-turno" role="status"><p>Enviado. Esperando la respuesta...</p></div>`;
     } else {
       mando = `<nav class="acciones" aria-label="Acciones">
-        <div class="fila-hab">${habs.map((h) => botonHab(h, aturdido, s.clase)).join("")}</div>
+        <div class="fila-hab${pide === "ARTE" ? " pide" : ""}">${habs.map((h) => botonHab(h, aturdido, s.clase)).join("")}</div>
         <div class="fila-base">
-        ${boton("atacar", aturdido ? "Recuperarte" : "Atacar", aturdido ? "Estás aturdido" : `+${s.ganaAtk}${RAYO}`, "ataque")}
-        ${boton("esquivar", "Esquivar", `${Math.round((1 - 1 / s.probEsquiva) * 100)}%`, c.cargando ? "lista" : "", aturdido)}
+        ${boton("atacar", aturdido ? "Recuperarte" : "Atacar", aturdido ? "Estás aturdido" : `+${s.ganaAtk}${RAYO}`, pide === "GOLPE" ? "ataque pide" : "ataque")}
+        ${boton("esquivar", "Esquivar", `${Math.round((1 - 1 / s.probEsquiva) * 100)}%`, c.cargando ? "lista" : pide === "TEMPLE" ? "pide" : "", aturdido)}
         ${boton("objetos", "Objetos", String(consumibles), "", aturdido)}
         ${boton("equipo", "Equipo", `nivel ${s.nivel}`)}
         </div>
       </nav>`;
     }
     return `<header class="barra-piso">
-        <h2>${esc(p.piso_nombre)}</h2>
-        <span class="horda">${M.esFinal(s) ? "batalla final" : s.combate.extra ? "pelea extra" : `${s.piso > 5 ? `abismo ${s.piso} | ` : ""}horda ${s.horda} de ${s.hordasTotal}`}${ctx.online ? ` | sala ${esc(ctx.codigo)}` : ""}</span>
+        <h2>${c.puerta ? "La última puerta" : esc(p.piso_nombre)}</h2>
+        <span class="horda">${M.esFinal(s) || c.puerta ? "batalla final" : s.combate.extra ? "pelea extra" : `${s.piso > 5 ? `abismo ${s.piso} | ` : ""}horda ${s.horda} de ${s.hordasTotal}`}${ctx.online ? ` | sala ${esc(ctx.codigo)}` : ""}</span>
       </header>
       ${ctx.banner || ""}
       ${conEscena ? `<div class="escena" data-escena="combate">${tiraHTML(s)}</div>` : ""}
+      ${runaHTML(s)}
       <section class="horda-lista${conEscena ? " con-escena" : ""}" aria-label="Enemigos">${c.enemigos.map((e, k) => enemigoHTML(s, e, k, objetivo, conEscena)).join("")}</section>
       ${conEscena ? "" : hordaEstadosHTML(s)}
       ${cronicaHTML(historial, nuevas, ctx, grupo)}
@@ -841,6 +911,7 @@
       h.caido ? "lista" : "", s.pociones <= 0 || (!h.caido && h.vida >= h.vidaMax), `pocion:${h.i}`)).join("");
     return `<div class="velo" data-accion="cerrar"><div class="hoja" role="dialog" aria-label="Objetos">
       <h3>Mochila</h3>
+      ${s.combate.puerta ? boton("usar", "Frasco de la madre de Nell", s.frasco === 1 ? "Recuperas toda tu vida, una sola vez. Gasta tu turno." : "Ya está vacío", s.frasco === 1 ? "lista" : "", s.frasco !== 1, "frasco") : ""}
       ${campo}
       ${boton("usar", `Poción de Vida ×${s.pociones}`, `Recupera ${s.clase === "Alquimista" && s.pasR ? "más de " : ""}50 de vida. Gasta tu turno.`, "", s.pociones <= 0, "pocion")}
       ${boton("usar", `Elixir de Energía ×${s.elixires}`, "Llena tu energía. No gasta tu turno.", "", s.elixires <= 0, "elixir")}
@@ -951,7 +1022,7 @@
   }
 
   function textoPagina(n, conTitulo = true) {
-    return `<p class="tenue">${n > 10 ? "Notas de Thrain" : "Diario de Borin"} | página ${n} de 15</p>
+    return `<p class="tenue">${n > 15 ? "Escrita por ti, la última" : `${n > 10 ? "Notas de Thrain" : "Diario de Borin"} | página ${n} de 15`}</p>
       ${conTitulo ? `<h3>${esc(window.MD_DATOS.tablas["pagt_" + n] || "")}</h3>` : ""}
       <p class="cuerpo pagina">${esc(window.MD_DATOS.paginas[n])}</p>`;
   }
@@ -1120,6 +1191,7 @@
         <div>Vida<b>${s.vida}/${s.vidaMax}</b></div>
         <div>Pociones<b>${s.pociones}</b></div>
       </div>
+      ${s.puerta && ctx.mando ? `<button class="boton a-puerta" data-accion="cruzar">${runaThrain(0)}<span>La última puerta<span class="detalle">El jefe final te espera. Es opcional: compra antes lo que necesites</span></span></button>` : s.puerta ? `<p class="aviso">La última puerta está abierta. Quien creó la sala decide si cruzan.</p>` : ""}
       ${mensaje ? `<p class="aviso">${esc(mensaje)}</p>` : ""}
       <div class="puesto">
         ${boton("comprar", "Poción", `+50 de vida${precio(p.pocion)}`, "tercio", s.oro < p.pocion, "pocion")}
@@ -1214,7 +1286,7 @@
 
   function cronicas(volver) {
     const col = M.coleccion();
-    const items = [...Array(15).keys()].map((i) => i + 1).map((n) => {
+    const items = [...Array(col.paginas[16] ? 16 : 15).keys()].map((i) => i + 1).map((n) => {
       if (!col.paginas[n]) return `<div class="entrada oculta"><span>${n}. ???</span><span class="cifra">${n > 10 ? "aparece en el Abismo" : "cofres y jefes"}</span></div>`;
       return `<details class="entrada"><summary>${n}. ${esc(window.MD_DATOS.tablas["pagt_" + n] || "")}</summary>${textoPagina(n, false)}</details>`;
     }).join("");
@@ -1364,6 +1436,7 @@
         ${dato("Vencidos", M.enGrupo(s) ? z.bajas : s.estadisticas.enemigos)}${dato("Recibido", miles(z.recibido))}${dato("Curado", miles(z.curado))}
       </div>
       ${fav ? `<p class="favorita">${icono(s.clase, fav, "chico")}<span>Tu favorita: <b>${esc(nombreAccion(s.clase, fav))}</b>, ${z.usos[fav]} ${z.usos[fav] > 1 ? "veces" : "vez"}</span></p>` : ""}
+      ${s.sellada ? `<p class="cifra">${s.final === "subir" ? "Tu arma se quedó abajo, sosteniendo la runa de Thrain." : "Cerraste la última puerta."}</p>` : ""}
       ${jefes.length ? `<p class="cifra">Jefes vencidos: ${esc(juntar(jefes))}.</p>` : ""}
       ${M.enGrupo(s) ? tablaGrupo(s, ctx) : ""}
       ${s.hazanas.parcial ? '<p class="cifra tenue">Esta partida empezó antes de la versión 0.25: el daño cuenta desde que actualizaste.</p>' : ""}`;
@@ -1376,7 +1449,7 @@
   function textoCompartir(s, yo, enlace) {
     if (s.diario) return textoDiario(s.diario.fecha, { p: M.puntosDiario(s), clase: s.clase, dif: s.dificultad, piso: s.piso, gano: s.piso > 5 || s.escena === "victoria_final" }, enlace);
     const z = M.haz(s, yo), gano = s.escena === "victoria_final", tit = M.HAZANAS[M.coleccion().ajustes.titulo];
-    return `${gano ? "¡Vencí a Ashkar" : `Llegué al piso ${s.piso}`} con mi ${conTilde(s.clase)}${tit ? ` (${tit.titulo})` : ""}${gano ? "!" : ""} en La Mazmorra del Dragón (${conTilde(M.DIFICULTAD[s.dificultad].nombre)}): ${miles(z.dano)} de daño, ${s.estadisticas.enemigos} enemigos y un golpe de ${miles(z.mejor)}. ¿Llegas más hondo?${enlace ? " " + enlace : ""}`;
+    return `${s.sellada ? "¡Cerré la última puerta" : gano ? "¡Vencí a Ashkar" : `Llegué al piso ${s.piso}`} con mi ${conTilde(s.clase)}${tit ? ` (${tit.titulo})` : ""}${gano || s.sellada ? "!" : ""} en La Mazmorra del Dragón (${conTilde(M.DIFICULTAD[s.dificultad].nombre)}): ${miles(z.dano)} de daño, ${s.estadisticas.enemigos} enemigos y un golpe de ${miles(z.mejor)}. ¿Llegas más hondo?${enlace ? " " + enlace : ""}`;
   }
   const conTilde = (x) => t(String(x));
 
@@ -1407,7 +1480,7 @@
   window.MD_UI = {
     conTildes: t, nube, textoCompartir, hojaEstados, altavoz, portada, elegirClase, elegirDificultad, introPiso, contrato, guardian, evento, combate, hojaObjetos, hojaEquipo, hojaNivel, hojaTalento, hojaFrasco, hojaBrebaje,
     hojaDescripcion, hojaAlmas,
-    entreHordas, cofre, tienda, taller, derrota, victoriaFinal, t,
+    entreHordas, cofre, tienda, taller, derrota, victoriaFinal, puerta, puertaFinal, epilogo, muro, t,
     hojaPagina, cronicas, canciones, diario, textoDiario, codice, logros, avisos, elegirModo, elegirCompa,
     online, unirse, salaAnfitrion, graficos, salaInvitado, espera, grupoHTML, enTercera, hojaTrampas, hojaRunas, hojaCirculo, hojaCanciones,
   };

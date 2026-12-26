@@ -235,7 +235,7 @@
   const CLAVES_COMBATE_HEROE = ["furia", "sed", "defCd", "venenoPj", "venPjAcum", "pjAturdido", "pjSilencio", "golpeFurtivo", "egida",
     "bastion", "a2Cd", "a3Cd", "desafio", "humo", "consagrar", "rugido", "espectros", "almaGrito", "almaGuardia", "breb",
     "pocCampo", "critSeguro", "fueCrit", "pjInmune", "espejo", "golpesBasicos",
-    "trampas", "circulo", "ritmo", "cancion2", "contra", "himnoFin"];
+    "trampas", "circulo", "ritmo", "cancion2", "contra", "himnoFin", "olvido"];
   /* La horda crece con el grupo: % de vida y de ataque de cada enemigo segun cuantos heroes son */
   const ESCALA_GRUPO = { vida: [100, 210, 330, 470, 640], atk: [100, 195, 170, 225, 205], golpes: [1, 1, 2, 2, 3] };
   /* Bonos de equipo que no estan en el .bat [solo existen en el grupo de la web] */
@@ -256,7 +256,7 @@
       critSeguro: 0, fueCrit: 0, pjInmune: 0, espejo: 0, golpesBasicos: 0,
       trampas: h.clase === "Cazadora" ? ["CEPO"] : [], circulo: null,
       ritmo: h.clase === "Cantor" ? Math.min(cfg("ritmo_max"), 1 + ((h.tal && h.tal.compas) || 0)) : 0,
-      cancion2: null, contra: 0, himnoFin: 0 };
+      cancion2: null, contra: 0, himnoFin: 0, olvido: null };
   }
   /* Intercambia el heroe activo por el heroe i [estado y, en pelea, su parte del combate] */
   function activar(s, i) {
@@ -430,13 +430,13 @@
     return COL;
   }
   const CLAVES_LORE = Object.keys(D.lore);
-  const TOTAL_BES = CLAVES_LORE.filter((k) => k.startsWith("BES_")).length;
+  const TOTAL_BES = CLAVES_LORE.filter((k) => k.startsWith("BES_")).length; /* el logro del Bestiario no pide al jefe final */
   const TOTAL_CODICE = CLAVES_LORE.length - TOTAL_BES;
   function contarColeccion() {
     const v = Object.keys(COL.vistos);
     const bes = v.filter((k) => k.startsWith("BES_")).length;
     return { codice: v.length - bes, bes, codiceTotal: TOTAL_CODICE, besTotal: TOTAL_BES,
-      paginas: Object.keys(COL.paginas).length };
+      paginas: Object.keys(COL.paginas).filter((k) => +k <= 15).length };
   }
   const LOGROS = {
     horda: { nombre: "Cazador de Hordas", premio: "+15 de vida al empezar", como: "Vence una horda de 3 enemigos" },
@@ -457,12 +457,12 @@
     COL.recientes.push({ tipo: clave.startsWith("BES_") ? "bestiario" : "codice", txt: D.lore[clave].nombre });
     const n = contarColeccion();
     if (n.codice >= cfg("logro_codice")) logro("codice");
-    if (n.bes >= TOTAL_BES) logro("bestias");
+    if (n.bes - (COL.vistos.BES_PUERTA ? 1 : 0) >= TOTAL_BES - 1) logro("bestias");
   }
   function registrarRecord(s) {
     if (s.diario) return 0; // el desafio del dia tiene su propia tabla
     const otros = enGrupo(s) ? Array.from({ length: nGrupo(s) - 1 }, (_, k) => heroeDe(s, k + 1).clase) : [];
-    const txt = `${s.sinVentajas ? "★ " : ""}${s.clase}${otros.length ? ` con ${otros.join(", ")}` : ""} nivel ${s.nivel} | ${DIFICULTAD[s.dificultad].nombre}${s.sinVentajas ? " sin ventajas" : ""}`;
+    const txt = `${s.sinVentajas ? "★ " : ""}${s.clase}${otros.length ? ` con ${otros.join(", ")}` : ""} nivel ${s.nivel} | ${DIFICULTAD[s.dificultad].nombre}${s.sinVentajas ? " sin ventajas" : ""}${s.sellada ? " | cerró la última puerta" : ""}`;
     COL.records.push({ piso: s.piso, txt });
     COL.records.sort((a, b) => b.piso - a.piso);
     COL.records = COL.records.slice(0, 5);
@@ -736,6 +736,7 @@
     if (e.tipo === "J") k = "GORRASH";
     if (e.tipo === "X") k = "MIMIC";
     if (e.tipo === "W") k = "GUARDIAN";
+    if (e.tipo === "Q") k = "PUERTA";
     if (k) descubrir("BES_" + k);
     if (e.afijo) descubrir("BES_ELITES");
   }
@@ -1100,6 +1101,8 @@
     } else if (extra === "guardian") {
       enemigos.push(solo("W", "Guardian de la Cueva", "W", cfg("guardian_vida"), cfg("guardian_atk")));
       log.push({ t: "jefe", m: "El Guardian despierta. La reja con las runas de Thrain se abre sola." });
+    } else if (extra === "puerta") {
+      enemigos.push(nuevaPuerta(s)); log.push({ t: "jefe", m: "No tiene forma. Solo ojos, y paciencia. Lleva siglos esperando este dia." });
     } else if (pd(s) === 5) {
       const m = multDif(s).enemigo;
       const hp = div(p.hp_base * m, 100);
@@ -1135,6 +1138,7 @@
       ...combateHeroeBase(s),
     };
     const c = s.combate;
+    if (extra === "puerta") { c.puerta = { fase: 1, trazos: 0, pide: "", espera: 0, hecho: 0, tj: 0 }; pedirTrazo(c.puerta); }
     if (c.runa === "DOBLE") c.runaTurnos = cfg("runa_doble_turnos");
     if (c.runa === "REGEN") c.runaTurnos = cfg("runa_regen_turnos");
     if (c.runa === "INVIS") c.invisible = 1;
@@ -1148,7 +1152,7 @@
   }
 
   const vivos = (s) => s.combate.enemigos.filter((e) => e.hp > 0);
-  const esJefe = (e) => e.tipo === "J" || e.tipo === "D" || e.tipo === "W";
+  const esJefe = (e) => e.tipo === "J" || e.tipo === "D" || e.tipo === "W" || e.tipo === "Q";
 
   /* ------------------------------------------------------------ DANO */
   function modHab(s, d) {
@@ -1229,7 +1233,8 @@
       if (rompe) d = div(d * (100 + rompe), 100);
       else if (e.afijo === "BLIND") d = div(d * (100 - cfg("blindado_reduccion")), 100);
     }
-    e.hp = Math.max(0, e.hp - d);
+    e.hp = Math.max(e.tipo === "Q" ? sueloPuerta(s, e) : 0, e.hp - d);
+    if (e.tipo === "Q") pasarFase(s, log);
     if (e.afijo === "ESPIN" && origen === "espectro") {
       // el espectro no siente las espinas
     } else if (e.afijo === "ESPIN" && origen !== "estado" && d > 0) {
@@ -1253,7 +1258,7 @@
 
   function alMorir(s, e, log) {
     s.estadisticas.enemigos += 1;
-    haz(s).bajas += 1; if (["J", "W", "D"].includes(e.tipo)) s.hazanas.jefes.push(e.nombre);
+    haz(s).bajas += 1; if (["J", "W", "D", "Q"].includes(e.tipo)) s.hazanas.jefes.push(e.nombre); if (e.tipo === "Q") s.combate.enemigos.forEach((x) => { if (x !== e) x.hp = 0; });
     log.push({ t: "muerte", m: `${e.nombre} cae.` });
     // El Saco de Almas guarda cualquier muerte, la haga quien la haga
     if (!enGrupo(s)) { if (s.clase === "Nigromante") { capturarAlma(s, e, log); cosecha(s, log); } }
@@ -1639,7 +1644,8 @@
   /* ------------------------------------------------------------ v8.2: NIGROMANTE */
   /* Codigo del alma: tipo + tipo de piso [B1 Goblin, C3 Chaman Orco...], o J W X para los jefes */
   function codigoAlma(s, e) {
-    if (e.tipo === "D") return null;
+    if (e.tipo === "D" || e.tipo === "Q" || e.eco === "D") return null;
+    if (e.eco) return e.eco;
     const k = ["J", "W", "X"].includes(e.tipo) ? e.tipo : e.tipo + pd(s);
     return T["alma_nom_" + k] ? k : null;
   }
@@ -1800,16 +1806,17 @@
   function puedeDefinitiva(s) { return s.nivel >= 3 && s.defR >= 1 && s.combate.defCd <= 0 && !s.combate.pjSilencio && s.energia >= s.costoDef; }
   /* v8.0: Activas 2 y 3 [necesitan un rango, tienen recarga y costo] */
   const costoTajo = (s) => div(s.vidaMax * Math.max(0, cfg("a2_Berserker") - s.tal.a2costo), 100);
+  const olvidada = (s, a) => !!(s.combate && s.combate.olvido && s.combate.olvido.t > 0 && s.combate.olvido.a === a);
   function puedeHab2(s) {
     const c = s.combate;
-    if (!c || s.a2R < 1 || c.a2Cd > 0 || c.pjAturdido || c.pjSilencio) return false;
+    if (!c || s.a2R < 1 || c.a2Cd > 0 || olvidada(s, "hab2") || c.pjAturdido || c.pjSilencio) return false;
     if (s.clase === "Berserker") return s.vida > costoTajo(s);
     if (s.clase === "Runista" && s.tablilla.length < 2) return false;
     return s.energia >= s.costoA2;
   }
   function puedeHab3(s) {
     const c = s.combate;
-    if (!c || s.a3R < 1 || c.a3Cd > 0 || c.pjAturdido || c.pjSilencio) return false;
+    if (!c || s.a3R < 1 || c.a3Cd > 0 || olvidada(s, "hab3") || c.pjAturdido || c.pjSilencio) return false;
     if (s.clase === "Alquimista" && !acumHorda(s)) return false;
     if (s.clase === "Nigromante" && !c.espectros.length) return false;
     if (s.clase === "Runista" && !s.tablilla.length) return false;
@@ -1825,6 +1832,7 @@
       let estado;
       if (rango < 1) estado = s.nivel >= nivelMin ? "aprendela con un punto" : `se aprende en el nivel ${nivelMin}`;
       else if (s.nivel < nivelMin) estado = `se desbloquea en el nivel ${nivelMin}`;
+      else if (olvidada(s, accion)) estado = `olvidada ${c.olvido.t} turno${c.olvido.t > 1 ? "s" : ""}`;
       else if (c.pjSilencio) estado = "silenciado este turno";
       else if (cd > 0) estado = `lista en ${cd} turno${cd > 1 ? "s" : ""}`;
       else estado = costo;
@@ -1854,7 +1862,7 @@
     return c;
   }
   function puedeHabilidad(s) {
-    if (s.combate.pjAturdido || s.combate.pjSilencio) return false;
+    if (s.combate.pjAturdido || s.combate.pjSilencio || olvidada(s, "habilidad")) return false;
     if (s.clase === "Berserker") return s.vida > costoSalvaje(s);
     return s.energia >= s.costoHab;
   }
@@ -1896,9 +1904,11 @@
     };
     let opc = [];
     if (c.pjSilencio && /^(habilidad|hab2|hab3|definitiva)/.test(accion)) return { log: [{ t: "info", m: "Estas SILENCIADO: este turno solo puedes atacar, esquivar o usar objetos." }], sinTurno: true };
+    if (olvidada(s, accion.split(":")[0])) return { log: [{ t: "info", m: "No recuerdas como se hace. Espera a que vuelva el recuerdo." }], sinTurno: true };
     if (/^(habilidad|hab2|hab3|definitiva):/.test(accion)) { opc = accion.split(":").slice(1); accion = accion.split(":")[0]; }
 
     if (accion === "atacar") {
+      trazar(s, "GOLPE", log);
       const e = objetivo();
       let d = s.ataque + azar(6) - 2;
       d = critico(s, d, log, e);
@@ -1919,28 +1929,31 @@
       if (!puedeHabilidad(s)) return { log: [{ t: "info", m: "No puedes usar tu habilidad ahora." }], sinTurno: true };
       if (s.clase === "Cazadora" && !opcionValida(s, TRAMPAS, opc[0] || "CEPO")) return { log: [{ t: "info", m: "Todavia no sabes armar esa trampa." }], sinTurno: true };
       if (s.clase === "Cantor" && !opcionValida(s, CANCIONES, opc[0] || s.cancion)) return { log: [{ t: "info", m: "Todavia no te sabes esa cancion." }], sinTurno: true };
-      habilidad(s, objetivo(), log, opc);
+      trazar(s, "ARTE", log); habilidad(s, objetivo(), log, opc);
     } else if (accion === "hab2") {
       if (!puedeHab2(s)) return { log: [{ t: "info", m: `${INFO_CLASE[s.clase].a2} no esta lista.` }], sinTurno: true };
       if (s.clase === "Alquimista" && !brebajeValido(s, opc[0])) return { log: [{ t: "info", m: "Todavia no sabes preparar ese brebaje." }], sinTurno: true };
-      habilidad2(s, objetivo(), log, opc);
+      trazar(s, "ARTE", log); habilidad2(s, objetivo(), log, opc);
       if (s.clase === "Alquimista") return { log, sinTurno: true };
     } else if (accion === "hab3") {
       if (!puedeHab3(s)) return { log: [{ t: "info", m: `${INFO_CLASE[s.clase].a3} no esta lista.` }], sinTurno: true };
       if (s.clase === "Runista" && opc[0] && !s.tablilla.includes(opc[0])) return { log: [{ t: "info", m: "No tienes esa runa en la tablilla." }], sinTurno: true };
-      habilidad3(s, log, objetivo(), opc);
+      trazar(s, "ARTE", log); habilidad3(s, log, objetivo(), opc);
       if (s.clase === "Cazadora") return { log, sinTurno: true };
     } else if (accion === "definitiva") {
       if (!puedeDefinitiva(s)) return { log: [{ t: "info", m: "Tu definitiva no esta lista." }], sinTurno: true };
       s.energia -= s.costoDef;
       c.defCd = Math.max(2, cfg("def_enfriamiento") + 1 - s.itm.reloj - s.tal.enfr);
-      definitiva(s, objetivo(), log);
+      trazar(s, "ARTE", log); definitiva(s, objetivo(), log);
       equipoDefinitiva(s, log);
     } else if (accion === "pocion") {
       if (s.pociones <= 0) return { log: [{ t: "info", m: "No tienes pociones." }], sinTurno: true };
       s.pociones -= 1;
       if (s.registroPiso) s.registroPiso.pociones += 1;
       curar(s, destilar(s, 50 + acc(s, "CALQUIMIA")), log, "Pocion");
+    } else if (accion === "frasco") {
+      if (s.frasco !== 1 || !c.puerta) return { log: [{ t: "info", m: "El frasco ya esta vacio." }], sinTurno: true };
+      s.frasco = 2; c.venenoPj = 0; c.venPjAcum = 0; curar(s, s.vidaMax, log, "El frasco de la madre de Nell");
     } else if (accion === "campo" || accion.startsWith("campo:")) {
       if (!c.pocCampo) return { log: [{ t: "info", m: "Ya usaste tu Pocion de Campo en esta pelea." }], sinTurno: true };
       const j = accion === "campo" ? activoDe(s) : +accion.split(":")[1];
@@ -1965,7 +1978,8 @@
       if (r === "no") return { log, sinTurno: true };
     } else if (accion === "esquivar") {
       if (azar(s.probEsquiva) !== 0) {
-        if (pd(s) === 5 && c.cargando) { c.cargando = 0; fxHorda(s, "esquivado", vivos(s)[0], activoDe(s)); log.push({ t: "bien", m: "Esquivas el aliento de fuego justo a tiempo." }); }
+        if (pd(s) === 5 && c.cargando) { c.cargando = 0; fxHorda(s, "esquivado", vivos(s)[0], activoDe(s)); log.push({ t: "bien", m: c.puerta ? "Cierras los ojos justo a tiempo: la mirada pasa de largo." : "Esquivas el aliento de fuego justo a tiempo." }); }
+        trazar(s, "TEMPLE", log);
         const e = vivos(s)[0];
         let d = s.ataque + cfg("bono_esquiva");
         d = critico(s, d, log);
@@ -2488,6 +2502,7 @@
   function rondaHeroe(s, log) {
     const c = s.combate;
     c.pjSilencio = 0;
+    if (c.olvido) { c.olvido.t -= 1; if (c.olvido.t <= 0) { c.olvido = null; log.push({ t: "bien", m: "Vuelves a recordar tu habilidad." }); } }
     if (c.furia > 0) c.furia -= 1;
     if (c.sed > 0) c.sed -= 1;
     if (c.defCd > 0) c.defCd -= 1;
@@ -2527,7 +2542,7 @@
     c.turno += 1;
     cadaHeroe(s, () => rondaHeroe(s, log), true);
     if (c.inmuneAturdir > 0) c.inmuneAturdir -= 1;
-    if (pd(s) === 5 && !c.furiaDragon) {
+    if (pd(s) === 5 && !c.furiaDragon && !c.puerta) {
       const d = c.enemigos[0];
       if (d.hp > 0 && d.hp <= div(d.max, 2)) {
         c.furiaDragon = 1;
@@ -2726,6 +2741,7 @@
   function turnoHorda(s, log) {
     const c = s.combate;
     const p = datosPiso(s);
+    if (s.combate.puerta) return turnoPuerta(s, log);
     if (pd(s) === 5) return turnoDragon(s, log);
     const sil = c.hordaSil > 0;
     const n = nGrupo(s);
@@ -2935,6 +2951,82 @@
     });
   }
 
+  /* ------------------------------------------------------------ LA ULTIMA PUERTA [0.31, igual que el .bat v8.4]
+   * El Que Espera Abajo tiene 3 fases. Su vida no baja de 66% ni de 33%, ni llega a 0, hasta dibujar los trazos de la runa de Thrain
+   * de esa fase [1, 3 y 5 en total]. Cada ronda la runa pide GOLPE [Atacar], ARTE [una habilidad] o TEMPLE [esquivar con exito]. */
+  const PEDIDOS = { GOLPE: "Golpe", ARTE: "Arte", TEMPLE: "Temple" }, TRAZOS = [0, 1, 3, 5], SUELOS = [0, 66, 33, 0];
+  const PUERTA_GRUPO = { vida: [100, 130, 160, 190, 230], atk: [100, 125, 145, 165, 190] }; /* un grupo que llega aqui ya vence casi todo: sube mas que una horda normal */
+  const jefePuerta = (s) => (s.combate && s.combate.puerta ? s.combate.enemigos[0] : null);
+  const sueloPuerta = (s, e) => { const q = s.combate && s.combate.puerta; if (!q || e.tipo !== "Q") return 0; return q.fase === 3 ? (q.trazos >= TRAZOS[3] ? 0 : 1) : div(e.max * SUELOS[q.fase], 100); };
+  function pedirTrazo(q) { const l = Object.keys(PEDIDOS).filter((k) => k !== q.pide); q.pide = elegir(l); }
+  function trazar(s, que, log) {
+    const q = s.combate && s.combate.puerta; if (!q || q.hecho || q.pide !== que || q.trazos >= TRAZOS[q.fase]) return;
+    q.trazos += 1; q.hecho = 1; q.espera = 0; fxHorda(s, "trazo", s.combate.enemigos[0], activoDe(s), { n: q.trazos });
+    log.push({ t: "combo", m: q.trazos >= 5 ? "La runa de Thrain queda completa. Ahora si puede cerrarse la puerta." : `Dibujas un trazo de la runa de Thrain: ${q.trazos} de 5.` });
+    /* cada trazo libera a un soldado de Valdren que el habia hecho olvidar: el Nigromante guarda su alma */
+    cadaHeroe(s, () => { if (s.clase === "Nigromante" && s.almas.length < maxAlmas(s)) { s.almas.push("B4"); log.push({ t: "bien", m: "El trazo libera un alma olvidada, y viene a tu saco." }); } }, true);
+    /* cada trazo lo quema: asi la runa pesa igual para la clase que pega mucho y para la que pega poco */
+    const e = s.combate.enemigos[0], d = Math.min(e.hp - Math.max(1, sueloPuerta(s, e)), div(e.max * cfg("puerta_trazo"), 100)); if (d > 0) { fxTipo = "luz"; danar(s, e, d, log, "estado"); fxTipo = null; log.push({ t: "bien", m: `El trazo arde en la oscuridad y le quita ${d}.` }); } else pasarFase(s, log);
+  }
+  function pasarFase(s, log) {
+    const q = s.combate.puerta, e = s.combate.enemigos[0]; if (q.fase === 3 || q.trazos < TRAZOS[q.fase] || e.hp <= 0 || e.hp > div(e.max * SUELOS[q.fase], 100)) return;
+    q.fase += 1; q.tj = 0; s.combate.cargando = 0; fxHorda(s, "fase", e, -1, { n: q.fase });
+    log.push({ t: "jefe", m: q.fase === 2 ? "La oscuridad se cierra sobre ti. Una voz de mujer pregunta: \"Nell, eres tu?\"" : "La puerta se abre de par en par. El Que Espera Abajo ya no quiere esperar." });
+  }
+  function nuevaPuerta(s) {
+    const pr = div(presionAbismo(s.piso) * 100, presionAbismo(cfg("puerta_piso"))), m = multDif(s).enemigo, g = nGrupo(s) - 1, n = (v, q) => div(div(div(v * pr, 100) * m, 100) * PUERTA_GRUPO[q][g], 100), hp = n(cfg("puerta_vida"), "vida");
+    return { tipo: "Q", nombre: "El Que Espera Abajo", hp, max: hp, atk: n(cfg("puerta_atk"), "atk"), spr: "Q", estados: {}, turnos: 0, desarme: 0, sang: 0, sangF: 0, afijo: null };
+  }
+  function llamarEco(s, log) {
+    const c = s.combate, d = c.enemigos[0], k = ["J", "W", "D"][azar(3)], hp = Math.max(1, div(d.max * cfg("puerta_eco_vida"), 100));
+    const e = { tipo: "Z", eco: k, nombre: { J: "Eco de Gorrash", W: "Eco del Guardian", D: "Eco de Ashkar" }[k], hp, max: hp, atk: div(d.atk * cfg("puerta_eco_atk"), 100), spr: { J: "RO", W: "W", D: "D" }[k], estados: {}, turnos: 0, desarme: 0, sang: 0, sangF: 0, afijo: null };
+    c.enemigos = [d, ...c.enemigos.slice(1).filter((x) => x.hp > 0), e]; fxHorda(s, "eco", e, -1); log.push({ t: "jefe", m: `Algo que ya venciste vuelve a levantarse: ${e.nombre}.` });
+  }
+  function olvidar(s, log) {
+    const c = s.combate, d = c.enemigos[0];
+    conHeroe(s, alAzarGrupo(s), () => {
+      const hc = s.combate, l = [["habilidad", "hab"], s.a2R > 0 && ["hab2", "a2"], s.a3R > 0 && ["hab3", "a3"]].filter(Boolean), [a, n] = l[azar(l.length)];
+      fxHorda(s, "olvido", d, activoDe(s));
+      if (armadura(s, "casco", "LUCIDEZ")) { log.push({ t: "info", m: "Intenta borrarte un recuerdo, pero tu casco te mantiene lucido." }); return; }
+      if (s.itm.claro) { log.push({ t: "info", m: "Intenta borrarte un recuerdo, pero tu Sello de Claridad lo impide." }); return; }
+      hc.olvido = { a, t: cfg("puerta_olvido") }; log.push({ t: "malo", m: `Olvidas como se hace: ${INFO_CLASE[s.clase][n]} [${cfg("puerta_olvido")} turnos].` });
+    });
+  }
+  function turnoPuerta(s, log) {
+    const c = s.combate, d = c.enemigos[0], q = c.puerta, sil = c.hordaSil > 0, ecos = vivos(s).filter((e) => e.tipo === "Z"); if (c.hordaSil > 0) c.hordaSil -= 1;
+    const mano = (e, pct_, txt) => {
+      if (e.desarme > 0) { e.desarme -= 1; log.push({ t: "bien", m: `${e.nombre} esta desarmado y no ataca.` }); return; } if (e.atrapado > 0) { log.push({ t: "bien", m: `${e.nombre} esta atrapado y no ataca.` }); return; }
+      const mh = menosHorda(s), atk = div(div(div(e.atk * pct_, 100) * (100 - mh.m), 100) * (100 - mh.ab), 100);
+      if (c.senuelo) { fxHorda(s, "ataca", e, "sen"); romperSenuelo(s, div(atk, 2), log); const j = alAzarGrupo(s); conHeroe(s, j, () => golpearJugador(s, Math.max(2, div(atk, 2) - div(s.defensa, 2)), log, "No se deja enganar del todo: la otra mitad del golpe te quita {d} HP.")); return; }
+      (e.tipo === "Q" ? blancosHorda(s) : [blancoHorda(s)]).forEach((b) => b === "esp" ? (fxHorda(s, "ataca", e, "esp"), conHeroe(s, vivosGrupo(s).find((i) => combateDe(s, i).espectros.length), () => golpearEspectro(s, atk, log))) : conHeroe(s, b, () => fxHorda(s, "ataca", e, b) || golpearJugador(s, Math.max(2, atk - s.defensa), log, txt)));
+    };
+    if (q.fase === 3 && q.trazos < 5) { if (!q.hecho && q.espera < cfg("puerta_espera_max")) { q.espera += 1; log.push({ t: "malo", m: `La espera: sin un trazo nuevo, pega ${q.espera * cfg("puerta_espera")}% mas fuerte.` }); } } else q.espera = 0;
+    const fza = 100 + q.espera * cfg("puerta_espera"), golpe = () => mano(d, fza, "Una mano de sombra sale de la grieta: pierdes {d} HP.");
+    if (c.cargando) {
+      c.cargando = 0; fxHorda(s, "ojos", d, -1); cadaHeroe(s, () => golpearJugador(s, div(s.vidaMax * cfg("puerta_ojos"), 100), log, "MIL OJOS te miran a la vez: tu armadura no sirve de nada y pierdes {d} HP."), true);
+    } else {
+      q.tj += 1;
+      if (q.fase !== 2 && q.tj % 3 === 0 && !sil) { c.cargando = 1; fxHorda(s, "abre", d, -1); log.push({ t: "jefe", m: "Mil ojos se abren en la oscuridad: el proximo turno te miraran a ti. Esquiva." }); }
+      else if (q.fase === 2 && q.tj % 3 === 1 && !sil) olvidar(s, log);
+      else if (q.fase === 2 && q.tj % 3 === 2 && !sil && !ecos.length) llamarEco(s, log);
+      else golpe();
+    }
+    ecos.forEach((e) => { if (e.hp > 0) mano(e, 100, `${e.nombre} te golpea: pierdes {d} HP.`); });
+    q.hecho = 0; if (q.trazos < TRAZOS[q.fase]) pedirTrazo(q);
+    cadaHeroe(s, () => tickJugador(s, log), true);
+  }
+  /* La puerta se ofrece en la tienda despues del dragon del piso 15, 20, 25... */
+  function cruzarPuerta(s) { if (!s.puerta || s.escena !== "tienda") return false; cadaHeroe(s, () => { s.listo = false; }); s.escena = "puerta"; return true; }
+  function volverPuerta(s) { if (s.escena === "puerta") s.escena = "tienda"; }
+  function entrarPuerta(s) { s.puerta = 0; if (!s.frasco) s.frasco = 1; cadaHeroe(s, () => { if (s.caido) { s.caido = false; s.vida = Math.max(1, div(s.vidaMax, 4)); } }); return nuevaHorda(s, "puerta"); }
+  /* como: quedarse | subir | seguir. nombre: el que se graba en el Muro de los Carceleros */
+  function elegirFinal(s, como, nombre) {
+    if (s.escena !== "puerta_final") return false; s.final = como;
+    if (como === "seguir") { fijo(s, "puerta", () => cadaHeroe(s, () => { s.cofre = generarCofre(s, 0, "tienda", "piso"); })); s.escena = "cofre"; cerrarDiario(s, false); return true; }
+    const h = heroeDe(s, 0); if (como === "quedarse") { const l = COL.carceleros || (COL.carceleros = []); l.push({ nom: String(nombre || h.nom || h.clase).slice(0, 16), clase: h.clase, nivel: s.nivel, dif: s.dificultad, fecha: hoy() }); if (l.length > 60) l.shift(); }
+    s.puestoRecord = registrarRecord(s); s.escena = "epilogo"; return true;
+  }
+
   function turnoDragon(s, log) {
     const c = s.combate;
     const d = c.enemigos[0];
@@ -3006,7 +3098,7 @@
     viejo.total += nuevo.total;
     return viejo;
   }
-  function victoria(s, log) { mirarHazanas(s); const r = fijo(s, `botin${s.horda}${s.combate.extra || ""}`, () => ganar(s, log)); if (s.escena === "victoria_final") cerrarDiario(s); return r; }
+  function victoria(s, log) { mirarHazanas(s); const r = fijo(s, `botin${s.horda}${s.combate.extra || ""}`, () => ganar(s, log)); if (s.escena === "victoria_final" || s.escena === "puerta_final") cerrarDiario(s); return r; }
   function ganar(s, log) {
     LOGH = null;
     const c = s.combate;
@@ -3082,13 +3174,15 @@
       });
     }
     const extra = c.extra;
+    if (pd(s) === 5 && s.piso >= cfg("puerta_piso") && !extra && !s.sellada) s.puerta = 1;
     finHordaGrupo(s, log);
     s.combate = null;
     if (s.grupo) s.grupo.forEach((h) => { if (h) delete h._c; });
     if (extra === "mimic") {
       cadaHeroe(s, () => { s.cofre = unirCofre(s.cofre, generarCofre(s, 1, "entre_hordas", "mimic")); });
       s.escena = "cofre";
-    } else if (extra === "guardian") s.escena = "entre_hordas";
+    } else if (extra === "puerta") { s.sellada = 1; s.escena = "puerta_final"; log.push({ t: "jefe", m: "El ultimo trazo cierra la runa. La oscuridad retrocede, y por primera vez no espera nada." }); }
+    else if (extra === "guardian") s.escena = "entre_hordas";
     else if (s.horda >= s.hordasTotal) {
       const ks = {};
       cadaHeroe(s, (i) => { ks[i] = evaluarContrato(s); });
@@ -3412,7 +3506,7 @@
   /* Lo que le toca hacer a este heroe ahora [en grupo, cada uno abre su cofre y vive su evento] */
   function escenaDe(s) {
     const e = s.escena;
-    if (e === "combate" || e === "derrota" || e === "victoria_final" || e === "intro_piso" || e === "contrato" || e === "guardian") return e;
+    if (e === "combate" || e === "derrota" || e === "victoria_final" || e === "intro_piso" || e === "contrato" || e === "guardian" || e === "puerta" || e === "puerta_final" || e === "epilogo") return e;
     if (s.cofre) return "cofre";
     if (s.evento) return "evento";
     if (e === "cofre" || e === "evento") return "espera";
@@ -3446,6 +3540,7 @@
     PESADILLA: { titulo: "terror de las Fauces", nombre: "Terror de las Fauces", como: "Vence a Ashkar en Pesadilla" },
     HONDO: { titulo: "ojos de abismo", nombre: "Ojos de abismo", como: "Llega al piso 10" },
     MASHONDO: { titulo: "donde no llega la luz", nombre: "Donde no llega la luz", como: "Llega al piso 20" },
+    PUERTA: { titulo: "guarda de la última puerta", nombre: "La última puerta", como: "Vence a El Que Espera Abajo, tras el dragón del piso 15" },
     CAMINOS: { titulo: "de los diez caminos", nombre: "Diez caminos", como: "Vence a Ashkar con las 10 clases" },
     SEMANA: { titulo: "constancia enana", nombre: "Constancia enana", como: "Juega el desafío del día 7 días seguidos" },
   };
@@ -3457,7 +3552,8 @@
     const c = s.combate, h = heroeDe(s, 0), z = haz(s, 0); if (!c) return; const jefe = (t) => c.enemigos.some((e) => e.tipo === t);
     if (jefe("J") && s.registroPiso && !s.registroPiso.pociones) hazana("SECO"); if (c.cant === 3 && !c.extra && c.recibidoAntes !== undefined && z.recibido === c.recibidoAntes) hazana("INTACTO"); if (c.cant === 3 && !c.extra && c.turno <= 1) hazana("RAYO");
     if (h.vida > 0 && h.vida * 10 <= h.vidaMax) hazana("FILO"); if (c.elites >= 2) hazana("ELITES"); if (c.extra === "guardian") hazana("CUEVA"); if (c.extra === "mimic") hazana("DIENTES"); if (z.mejor >= GOLPE_PESADO) hazana("GOLPE");
-    if (!esFinal(s)) return;
+    if (c.extra === "puerta") { hazana("PUERTA"); COL.paginas[16] = 1; }
+    if (!esFinal(s) || c.extra) return;
     if (!c.quemo) hazana("PULMONES"); if (!s.hazanas.compro && !s.hazanas.parcial) hazana("AUSTERO"); if (nGrupo(s) >= 3 && !c.cayo) hazana("JUNTOS"); if (s.sinVentajas) hazana("PURO"); if (s.dificultad >= 2) hazana("DURO"); if (s.dificultad >= 3) hazana("PESADILLA");
     (COL.hazanas = COL.hazanas || {})["C_" + h.clase] = 1; if (clasesVencedoras().length === CLASES.length) hazana("CAMINOS");
   }
@@ -3479,7 +3575,7 @@
     darObjeto(s, d.regalo); recalcular(s); s.vida = s.vidaMax; if (s.clase !== "Berserker") s.energia = s.energiaMax; const l = Object.keys(dias()).sort(); while (l.length > 40) delete dias()[l.shift()]; return s;
   }
   /* 1000 por piso superado, 25 por enemigo, y cada turno resta 5: gana quien baja mas, y a igual piso, quien pelea mejor */
-  const puntosDiario = (s) => (s.diario && s.diario.puntos !== undefined ? s.diario.puntos : Math.max(0, (s.piso - 1 + (s.escena === "victoria_final" ? 1 : 0)) * 1000 + s.estadisticas.enemigos * 25 - haz(s, 0).turnos * 5));
+  const puntosDiario = (s) => (s.diario && s.diario.puntos !== undefined ? s.diario.puntos : Math.max(0, (s.piso - 1 + (s.escena === "victoria_final" ? 1 : 0)) * 1000 + (s.sellada ? 2000 : 0) + s.estadisticas.enemigos * 25 - haz(s, 0).turnos * 5));
   function cerrarDiario(s, acabo = true) {
     if (!s.diario) return; delete s.diario.puntos; const total = puntosDiario(s); if (acabo) s.diario.puntos = total; if (!s.diario.cuenta) return; const d = dias()[s.diario.fecha] || {}; dias()[s.diario.fecha] = { ...d, p: total, piso: s.piso, clase: s.clase, dif: s.dificultad, gano: d.gano || (s.piso > 5 || s.escena === "victoria_final" ? 1 : 0), sigue: acabo ? 0 : 1 };
     if (rachaDiaria() >= 7) hazana("SEMANA");
@@ -3635,7 +3731,7 @@
     s.listo = true;
     for (let i = 0; i < nGrupo(s); i++) if (!heroeDe(s, i).listo) return false;
     cadaHeroe(s, () => { s.listo = false; });
-    s.piso += 1;
+    s.piso += 1; s.puerta = 0;
     entrarPiso(s);
     return true;
   }
@@ -3802,6 +3898,11 @@
     if (s.clase === "Cazadora") a = iaCazadora(s, a).a;
     if (s.clase === "Runista") a = iaRunista(s, a);
     if (s.clase === "Cantor") a = iaCantor(s, a);
+    if (s.combate.puerta) { /* la IA sigue lo que pide la runa y guarda el frasco para una emergencia */
+      const q = s.combate.puerta, falta = !q.hecho && q.trazos < TRAZOS[q.fase];
+      if (s.vida < s.vidaMax * 0.35 && s.frasco === 1 && !s.pociones) a = "frasco";
+      else if (s.vida >= s.vidaMax * 0.35 && falta) { if (q.pide === "GOLPE") a = "atacar"; else if (q.pide === "TEMPLE") a = "esquivar"; else if (!/^(hab|def)/.test(a) && puedeHabilidad(s)) a = s.clase === "Nigromante" ? "habilidad:ESQ" : "habilidad"; }
+    }
     if (pd(s) === 5 && s.combate.cargando) a = "esquivar"; // 0.20: tambien los dragones del Abismo [pisos 10, 15...]
     return a;
   }
@@ -3895,6 +3996,7 @@
     aspecto, nivelVisible, cancelarListo, como: conHeroe, vistaDe, indiceDe, iaAccion, iaFuera, iaGrupoFuera, jugarIA, iaGastarPunto, iaCofre, iaTienda,
     nuevaPartida, migrar, recalcular, atributos, precios, datosPiso, entrarPiso, nuevaHorda, vivos,
     accionJugador: (s, a, i) => conDados(s, () => accionJugador(s, a, i)), fxSeguir,
+    PEDIDOS, TRAZOS, jefePuerta, cruzarPuerta, volverPuerta, entrarPuerta, elegirFinal, olvidada,
     HAZANAS, clasesVencedoras, desafio, nuevoDiario, puntosDiario, rachaDiaria, cerrarDiario, hoy, diasDiario: dias, puedeHabilidad, puedeDefinitiva, costoSalvaje, habilidadNecesitaObjetivo, definitivaNecesitaObjetivo,
     opcionesPunto, elegirPunto, resolverCofre, comprar, avanzarPiso,
     objeto, recetas, componentesTienda, estadoReceta, forjarReceta, desarmarObjeto, venderObjeto, comprarComponente,

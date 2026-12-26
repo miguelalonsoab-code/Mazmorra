@@ -1,6 +1,6 @@
 /* Service worker: guarda el juego en el celular para que funcione sin internet.
  * Al publicar una version nueva, cambia CACHE para que los celulares la descarguen. */
-const CACHE = "mazmorra-web-0.30";
+const CACHE = "mazmorra-web-0.31";
 // los cantos pesan: se guardan la primera vez que suenan y no se borran al cambiar de version
 const VOCES = "mazmorra-voces-1";
 const ARCHIVOS = [
@@ -17,6 +17,7 @@ const ARCHIVOS = [
   "js/arte_salones.js",
   "js/arte_ciudadela.js",
   "js/arte_ashkar.js",
+  "js/arte_puerta.js",
   "js/arte_pasillo.js",
   "js/arte.js",
   "js/arte_iconos.js",

@@ -1091,3 +1091,32 @@ button.entrada[aria-pressed="true"] { border-color: var(--oro); color: var(--oro
 button.entrada:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
 .titulo-heroe { text-align: center; margin: 0 0 6px; }
 .entrada.oculta { opacity: 0.78; }
+
+/* 0.31: la ultima puerta */
+.runa-svg { width: 26px; height: 32px; flex: 0 0 auto; }
+.runa-svg path { fill: none; stroke: #5a4a78; stroke-width: 4; stroke-linecap: square; }
+.runa-svg .hecho { stroke: var(--oro); }
+.runa-svg.grande { width: 66px; height: 80px; }
+.runa-svg.centro { justify-self: center; align-self: center; }
+.runa-pide { display: flex; align-items: center; gap: 10px; padding: 3px 10px; background: rgba(35, 26, 54, 0.75); border: 1px solid #5a4a78; line-height: 1.2; }
+.runa-pide > span:nth-child(2) { flex: 1 1 0; min-width: 0; }
+.runa-pide b { display: block; font-size: 0.95rem; }
+.runa-pide .cifra { font-size: 0.8rem; }
+.runa-pide .fase { text-align: right; white-space: nowrap; }
+.runa-pide.pide { border-color: #b795ff; }
+.runa-pide.pide b { color: #d3bcff; }
+.runa-pide.peligro { border-color: var(--granate); background: rgba(90, 24, 30, 0.7); }
+.acciones .boton.pide, .acciones .fila-hab.pide .boton:not(.apagado) { border-color: #b795ff; box-shadow: inset 0 0 0 1px #b795ff, 0 0 10px rgba(183, 149, 255, 0.45); } /* lo que pide la runa: violeta, para no confundirse con el dorado de siempre */
+.de-puerta .centro { margin: var(--s2) auto; }
+.puerta-ojos { display: grid; justify-items: center; background: #0d0a14; border: 1px solid #3b3152; }
+.retrato.puerta-ojos canvas { width: 100%; max-width: 380px; height: auto; }
+.regla-runa { display: flex; gap: var(--s4); align-items: center; }
+.regla-runa p { margin: 4px 0 0; }
+.boton.a-puerta { display: flex; align-items: center; gap: 12px; text-align: left; border-color: var(--morado); background: rgba(35, 26, 54, 0.75); width: 100%; }
+.boton.a-puerta .runa-svg path { stroke: var(--morado); }
+.final { display: grid; gap: 10px; }
+.grabado { font-family: var(--titulo); font-size: 1.7rem; line-height: 1.15; color: var(--hueso); text-shadow: 0 -1px 0 #0c0f13, 0 1px 0 rgba(255, 255, 255, 0.12); overflow-wrap: anywhere; }
+p.grabado { text-align: center; margin: 0; }
+.muro { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.muro li { display: grid; padding: 10px 14px; background: var(--piedra); border-bottom: 2px solid #171c22; }
+.retrato.sellado canvas { filter: drop-shadow(0 0 5px rgba(170, 130, 255, 0.75)); }
