@@ -400,7 +400,10 @@ window.MD_ESCENA = (() => {
     for (let j = 0; j < v.height; j += paso) for (let i = 0; i < v.width; i += paso) { const n = (j * v.width + i) * 4; if (d[n + 3] && (i + j) % 3) parts.push({ x: e.x + e.dx + i - v.ex, y: e.y + j - v.ey, vx: azar(-10, 14), vy: azar(-46, -8) - (v.height - j) * 0.5, v: azar(300, 950), c: Math.random() < 0.4 ? "#6b6f7c" : `rgb(${d[n]},${d[n + 1]},${d[n + 2]})`, n: paso }); }
     e.ver = false;
   }
+  /* 0.27: aviso a la pantalla en el instante del golpe [que: "enemigo" | "heroe"; i: cual; d: cuanto cambia] */
+  let hud = () => {};
   async function golpear(n, golpes, cols) {
+    golpes.forEach((g) => { if (enemigos[g.i]) hud("enemigo", g.i, -g.d, g); });
     const visto = {}; let fuerte = false; const tipo = golpes[0] && golpes[0].t; son(golpes.some((g) => g.t === "crit") ? "crit" : SON_TIPO[tipo] || "golpe");
     golpes.forEach((g) => { const e = enemigos[g.i]; if (!e) return; const k = (visto[g.i] = (visto[g.i] || 0) + 1) - 1; if (k === 0 && !quieto && (g.t === "golpe" || g.t === "crit") && heroes[g.h]) impactoRuna(heroes[g.h], e); e.hp = Math.max(0, e.hp - g.d); e.flash = 110; if (g.t === "crit") fuerte = true; if (k < 4) cartel(e, g.d, TINTA[g.t] || TINTA.golpe, ALTURA[e.spr] - 4, k, g.t === "crit" ? 3 : 2); if (k === 0) chispas(e.x + e.dx - (GRANDE[e.spr] ? 18 : 6), e.y - (GRANDE[e.spr] ? 44 : 20), cols, fuerte ? 22 : 12, fuerte ? 95 : 70); });
     tiembla = Math.max(tiembla, fuerte ? 5 : 2);
@@ -607,7 +610,7 @@ window.MD_ESCENA = (() => {
   }
   async function ataqueHorda(n, evs, deltas) {
     const dado = new Set();
-    const recibe = (j) => { const h = heroes[j]; if (!h || dado.has(j)) return; dado.add(j); const d = deltas[j]; if (!(d < 0)) return; son("dano"); h.flash = 110; h.pose = "herido"; chispas(h.x + 6, h.y - 26, ["#ff9a8a", "#b5383e"], 14); cartel(h, -d, "#ff9a8a", 58 + (heroes.length > 2 ? [0, 22, 11, 30, 6][j % 5] - 20 : 0)); tiembla = 3; mover(n, 260, (q) => { h.dx = -6 * Math.sin(q * 3.14); }).then(() => { if (!h.caido) h.pose = "quieto"; h.dx = 0; }); };
+    const recibe = (j) => { const h = heroes[j]; if (!h || dado.has(j)) return; dado.add(j); const d = deltas[j]; if (!(d < 0)) return; hud("heroe", j, d); son("dano"); h.flash = 110; h.pose = "herido"; chispas(h.x + 6, h.y - 26, ["#ff9a8a", "#b5383e"], 14); cartel(h, -d, "#ff9a8a", 58 + (heroes.length > 2 ? [0, 22, 11, 30, 6][j % 5] - 20 : 0)); tiembla = 3; mover(n, 260, (q) => { h.dx = -6 * Math.sin(q * 3.14); }).then(() => { if (!h.caido) h.pose = "quieto"; h.dx = 0; }); };
     const uno = async (v, k) => {
       if (k && !(await espera(n, k * 170))) return; const e = enemigos[v.de]; if (!e || !e.ver) return; son(SON_HORDA[v.t]);
       if (v.t === "cura") { e.pose = "invoca"; enemigos.forEach((x) => { if (x.ver) for (let i = 0; i < 6; i++) parts.push({ x: x.x + azar(-12, 12), y: x.y - azar(0, 20), vx: 0, vy: azar(-36, -14), v: 650, c: "#9be08a", n: 2 }); }); await espera(n, 380); e.pose = "quieto"; return; }
@@ -683,7 +686,7 @@ window.MD_ESCENA = (() => {
   async function secuencia(n, s, fin, info) {
     final = fin;
     conjuro = info.conjuro || ""; ganado = info.deltas || []; if (fin.trampas.length < trampas.length && !/^(habilidad|definitiva)/.test(info.accion || "")) trampas = fin.trampas.slice();
-    const fx = s.fx || [], deltas = info.deltas || [], accion = info.accion || "", o = heroes[yo];
+    const fx = s.fx || [], VV = s.fxV || [], deltas = info.deltas || [], dado = heroes.map(() => 0), accion = info.accion || "", o = heroes[yo];
     const salen = fin.espectros.length ? fin.espectros : info.alma ? [{ alma: info.alma }] : [], nuevos = salen.length - espectros.length;
     /* levantar un alma: baja del saco, se abre el circulo y sale el espectro */
     if (/^habilidad/.test(accion) && o && o.clase === "Nigromante" && salen.length && (nuevos > 0 || /:/.test(accion))) {
@@ -693,23 +696,29 @@ window.MD_ESCENA = (() => {
       if (!(await mover(n, 380, (q) => { sn.corte = 1 - q; tinte = 1 - q; }))) return; tinte = 0; circulo = null; o.pose = "quieto";
     }
     /* golpes seguidos del mismo origen van juntos */
-    const tandas = []; fx.forEach((f) => { const k = f.t === "accion" ? "accion" : f.i < 0 ? "horda" : ["golpe", "crit", "compa", "reaccion"].includes(f.t) ? "h" + f.h : f.t; const u = tandas[tandas.length - 1]; if (u && u.k === k && k !== "accion") u.g.push(f); else tandas.push({ k, g: [f] }); });
+    const tandas = []; fx.forEach((f) => { const k = f.t === "accion" ? "accion" : f.i < 0 ? "horda" : ["golpe", "crit", "compa", "reaccion"].includes(f.t) ? "h" + f.h : f.t; const u = tandas[tandas.length - 1]; if (u && u.k === k && k !== "accion") { u.g.push(f); u.b++; } else { const a = u ? u.b : 0; tandas.push({ k, g: [f], a, b: a + 1 }); } });
+    /* vida que gano o perdio cada heroe dentro de una tanda; muestra() la dibuja y la descuenta de lo que falta */
+    const enTanda = (b, sg) => heroes.map((_, j) => VV.reduce((t, v) => t + (v.h === j && v.n > b.a && v.n <= b.b && Math.sign(v.d) === sg ? v.d : 0), 0));
+    const muestra = (j, d) => { const h = heroes[j]; if (!h || !d) return; dado[j] += d; hud("heroe", j, d); cartel(h, d > 0 ? "+" + d : -d, d > 0 ? "#9be08a" : "#ff9a8a", 58); };
+    hud("empieza");
     let hizo = null; /* la accion que anuncio cada heroe, hasta que se usa */
     for (const [i, b] of tandas.entries()) {
       if (!vivo(n)) return;
       if (b.k === "accion") {
         hizo = b.g[0]; const sig = tandas[i + 1], pega = sig && sig.k === "h" + hizo.h;
         if (!pega) { await apoyo(n, hizo.h, hizo.a); hizo = null; }
+        if (!vivo(n)) return; [1, -1].forEach((sg) => enTanda(b, sg).forEach((d, j) => muestra(j, d)));
         continue;
       }
-      if (b.k === "horda") await ataqueHorda(n, b.g, deltas);
+      if (b.k === "horda") { const quita = enTanda(b, -1); await ataqueHorda(n, b.g, VV.length ? quita : deltas); if (!vivo(n)) return; if (VV.length) { const dio = b.g.some(duele); quita.forEach((d, j) => { if (dio) dado[j] += d; else muestra(j, d); }); enTanda(b, 1).forEach((d, j) => muestra(j, d)); } else deltas.forEach((d, j) => { if (d < 0 && b.g.some(duele)) dado[j] = d; }); continue; }
+      if (b.k === "horda") { /* ya */ }
       else if (b.k[0] === "h") { const mio = hizo && hizo.h === +b.k.slice(1); await ataqueHeroe(n, +b.k.slice(1), b.g, mio, mio ? hizo.a : "atacar"); hizo = null; }
       else if (b.k === "espectro") await ataqueEspectro(n, b.g);
       else await golpear(n, b.g, [TINTA[b.k] || "#fff4d0", "#fff4d0"]);
+      if (!vivo(n)) return; [1, -1].forEach((sg) => enTanda(b, sg).forEach((d, j) => muestra(j, d)));
     }
     if (!vivo(n)) return;
-    const huboHorda = tandas.some((b) => b.k === "horda" && b.g.some(duele));
-    deltas.forEach((d, j) => { const h = heroes[j]; if (!h || !d || (d < 0 && huboHorda)) return; cartel(h, d > 0 ? "+" + d : -d, d > 0 ? "#9be08a" : "#ff9a8a", 58); });
+    deltas.forEach((d, j) => muestra(j, d - dado[j])); /* lo que no tuvo un momento propio [un costo en vida, revivir] */
     await espera(n, 120);
   }
 
@@ -832,6 +841,7 @@ window.MD_ESCENA = (() => {
   function animar(s, M, info) {
     const f = foto(s, M); if (!f.enemigos) f.enemigos = enemigos.map((e) => ({ ...e, hp: 0 }));
     if (animando && ultimo) asentar(ultimo); /* tocaste antes de que terminara: se salta al resultado */
+    hud = (info && info.hud) || (() => {});
     lento = 1; camara(1, 0, 0, 120);
     ultimo = f; ficha++; const n = ficha; pend = null; circulo = rayo = bomba = null; tinte = 0; parts = parts.filter((p) => !p.alma && !(p.v > 5e4)); efs = efs.filter((e) => e.k === "nota");
     if (!cv.isConnected || quieto) { asentar(f); if (quieto && info) (info.deltas || []).forEach((d, j) => { if (d && heroes[j]) cartel(heroes[j], d > 0 ? "+" + d : -d, d > 0 ? "#9be08a" : "#ff9a8a", 58); }); return Promise.resolve(); }

@@ -1,6 +1,8 @@
 /* Service worker: guarda el juego en el celular para que funcione sin internet.
  * Al publicar una version nueva, cambia CACHE para que los celulares la descarguen. */
-const CACHE = "mazmorra-web-0.26";
+const CACHE = "mazmorra-web-0.30";
+// los cantos pesan: se guardan la primera vez que suenan y no se borran al cambiar de version
+const VOCES = "mazmorra-voces-1";
 const ARCHIVOS = [
   "./",
   "index.html",
@@ -18,6 +20,8 @@ const ARCHIVOS = [
   "js/arte_pasillo.js",
   "js/arte.js",
   "js/arte_iconos.js",
+  "js/letras.js",
+  "js/musica.js",
   "js/sonido.js",
   "js/escena.js",
   "js/nube.js",
@@ -43,7 +47,7 @@ self.addEventListener("install", (ev) => {
 self.addEventListener("activate", (ev) => {
   ev.waitUntil(
     caches.keys()
-      .then((claves) => Promise.all(claves.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((claves) => Promise.all(claves.filter((k) => k !== CACHE && k !== VOCES).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -61,6 +65,13 @@ self.addEventListener("fetch", (ev) => {
       caches.open(CACHE).then((c) => c.put(ev.request, copia));
       return r;
     }).catch(() => caches.match(ev.request)));
+    return;
+  }
+  if (url.pathname.includes("/voces/")) {
+    ev.respondWith(caches.match(ev.request).then((r) => r || fetch(ev.request).then((n) => {
+      if (n.ok) { const copia = n.clone(); caches.open(VOCES).then((c) => c.put(ev.request, copia)); }
+      return n;
+    })));
     return;
   }
   ev.respondWith(caches.match(ev.request).then((r) => r || fetch(ev.request)));

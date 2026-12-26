@@ -17,7 +17,7 @@
     mas: "más", Mas: "Más", todavia: "todavía", proximo: "próximo", Tobias: "Tobías", aqui: "aquí",
     tambien: "también", despues: "después", gritaran: "gritarán", escupira: "escupirá", Jubon: "Jubón",
     Tunica: "Túnica", Fragil: "Frágil", Criticos: "Críticos",
-    alli: "allí",
+    alli: "allí", Dificil: "Difícil", dificil: "difícil",
 
     jamas: "jamás", ultimo: "último", rapido: "rápido", Rapido: "Rápido",
     Vampirico: "Vampírico", Antidotos: "Antídotos", Pociones: "Pociones", Runica: "Rúnica", Runicas: "Rúnicas", Runico: "Rúnico", Guardian: "Guardián",
@@ -45,7 +45,9 @@
   };
   const RE_TILDES = new RegExp("\\b(" + Object.keys(TILDES).join("|") + ")\\b", "g");
   const t = (txt) => String(txt).replace(RE_TILDES, (w) => TILDES[w])
-    .replace(/\besta (atrapad|desarmad|aturdid|silenciad|agotad)/g, "está $1");
+    .replace(/\besta (atrapad|desarmad|aturdid|silenciad|agotad)/g, "está $1")
+    /* 0.30: la rareza concuerda con la pieza: Guadaña Épica, Botas Raras. El nombre guardado no cambia */
+    .replace(/\b(Guadaña|Hacha|Armadura|Poción) (\[?)(Rar|Épic|Legendari)o\b/g, "$1 $2$3a").replace(/\b(Dagas Gemelas|Botas|Pociones) (\[?)(Rar|Épic|Legendari)o\b/g, "$1 $2$3as").replace(/\b(Elixires|Antídotos) (\[?)(Rar|Épic|Legendari)o\b/g, "$1 $2$3os").replace(/\b(Dagas Gemelas|Botas|Pociones|Elixires|Antídotos) (\[?)Común/g, "$1 $2Comunes");
   const esc = (txt) => t(txt).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   const NOMBRE_CLASE = { Guerrero: "Guerrero", Mago: "Mago", Picaro: "Pícaro", Paladin: "Paladín", Berserker: "Berserker", Alquimista: "Alquimista", Nigromante: "Nigromante",
@@ -143,11 +145,47 @@
   /* "Esperando a..." cuando le toca decidir a otro */
   const esperaMando = (ctx, que) => `<p class="aviso espera-mando" role="status">${esc(ctx.anfitrion || "Quien creó la sala")} ${que}.</p>`;
 
+  const hechas = () => Object.keys(M.HAZANAS).filter((k) => (M.coleccion().hazanas || {})[k]).length;
+  /* 0.30: hazanas. Las ganadas se tocan para lucir su titulo */
+  function hazanasHTML() {
+    const col = M.coleccion(), h = col.hazanas || {}, puesto = col.ajustes.titulo, n = M.clasesVencedoras().length;
+    return `<div class="lista-lore">${Object.entries(M.HAZANAS).map(([k, z]) => (h[k]
+      ? `<button class="entrada logrado hazana-ganada" data-accion="titulo" data-valor="${puesto === k ? "" : k}" aria-pressed="${puesto === k}"><span>✓ ${esc(z.nombre)}</span><span class="cifra">${puesto === k ? "Lo llevas puesto" : `Título: ${esc(z.titulo)}`}</span></button>`
+      : `<div class="entrada oculta"><span>${esc(z.nombre)}</span><span class="cifra">${esc(z.como)}${k === "CAMINOS" ? ` [${n}/${M.CLASES.length}]` : ""}</span></div>`)).join("")}</div>`;
+  }
+  const conTitulo = (clase) => { const z = M.HAZANAS[M.coleccion().ajustes.titulo]; return `${NOMBRE_CLASE[clase]}${z ? `, ${z.titulo}` : ""}`; };
+
+  /* ------------------------------------------------------------ DESAFIO DEL DIA [0.30] */
+  const fechaCorta = (f) => f.split("-").reverse().slice(0, 2).join("/"), DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const diaDe = (f) => { const [a, m, d] = f.split("-").map(Number); return DIA[new Date(a, m - 1, d).getDay()]; };
+  const puntos = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
+  function botonDiario(guardado) {
+    const d = M.desafio(), v = M.diasDiario()[d.fecha], txt = guardado ? `Continúa en el piso ${guardado.piso}` : v && !v.sigue ? `Hecho: ${puntos(v.p)} puntos` : v ? "Hoy ya usaste tu intento" : `${NOMBRE_CLASE[d.clase]} en ${esc(M.DIFICULTAD[d.dificultad].nombre)}`;
+    return boton("diario", "Desafío del día", txt, guardado || !v ? "lista" : "");
+  }
+  function diario(guardado) {
+    const d = M.desafio(), todos = M.diasDiario(), v = todos[d.fecha], racha = M.rachaDiaria(), o = M.objeto(d.regalo), ant = Object.keys(todos).filter((f) => f !== d.fecha).sort().reverse().slice(0, 6);
+    return `<section class="relato">
+      <h2>Desafío del ${diaDe(d.fecha)} ${fechaCorta(d.fecha)}</h2>
+      ${retrato(d.clase, "grande")}
+      <p class="cuerpo"><b>${NOMBRE_CLASE[d.clase]}</b> en <b>${esc(M.DIFICULTAD[d.dificultad].nombre)}</b>. Empiezas con: ${esc(o ? o.nombre : "Piedra Runica")}.</p>
+      ${v && !v.sigue ? `<div class="hazanas dia"><div class="hazana"><span>Tu puntaje de hoy</span><b>${puntos(v.p)}</b><span class="tenue">${v.gano ? "Venciste a Ashkar. " : ""}Piso ${v.piso}</span></div><div class="hazana"><span>Días seguidos</span><b>${racha}</b></div></div>` : ""}
+      <p class="cuerpo">Hoy todos bajan a la misma mazmorra: las mismas hordas, cofres y eventos. Tu primer intento es el que cuenta. Se juega sin las ventajas de tus logros.</p>
+      <p class="cifra">1000 puntos por piso superado y 25 por enemigo. Cada turno resta 5.</p>
+      ${guardado ? boton("diario_seguir", guardado.diario.cuenta ? "Continuar el desafío" : "Continuar la práctica", `Piso ${guardado.piso}, nivel ${guardado.nivel}`, "principal") : boton("diario_empezar", v ? "Practicar" : "Bajar a las Fauces", v ? "No cambia tu puntaje" : "Solo tienes un intento oficial", v && !v.sigue ? "" : "principal")}
+      ${v && !v.sigue ? boton("compartir_dia", "Compartir mi puntaje") : ""}
+      ${ant.length ? `<h3>Días anteriores</h3><table class="tabla-equipo">${ant.map((f) => `<tr><td>${diaDe(f)} ${fechaCorta(f)}</td><td>${NOMBRE_CLASE[todos[f].clase] || ""}</td><td>${todos[f].sigue ? "sin terminar" : `piso ${todos[f].piso}: ${puntos(todos[f].p)}`}</td></tr>`).join("")}</table>` : ""}
+      ${boton("portada", "Volver")}
+    </section>`;
+  }
+  const textoDiario = (f, v, enlace) => `Desafío del ${fechaCorta(f)} en La Mazmorra del Dragón: ${puntos(v.p)} puntos con ${NOMBRE_CLASE[v.clase]} en ${conTilde(M.DIFICULTAD[v.dif].nombre)}, ${v.gano ? "vencí a Ashkar y llegué al" : "caí en el"} piso ${v.piso}. ¿Me ganas?${enlace ? " " + enlace : ""}`;
+
   function botonesColeccion() {
     const n = M.contarColeccion();
     return `${boton("ver", "Crónicas de Valdren", `${n.paginas} de 15 páginas`, "", false, "cronicas")}
       ${boton("ver", "Códice del Armero", `${n.codice}/${n.codiceTotal} objetos | ${n.bes}/${n.besTotal} enemigos`, "", false, "codice")}
-      ${boton("ver", "Logros y récords", `${Object.keys(M.coleccion().logros).length} de 6 logros`, "", false, "logros")}`;
+      ${boton("ver", "Logros y récords", `${Object.keys(M.coleccion().logros).length} de 6 logros | ${hechas()} de ${Object.keys(M.HAZANAS).length} hazañas`, "", false, "logros")}
+      ${boton("ver", "Cancionero enano", "9 cantos con letra", "", false, "canciones")}`;
   }
 
   /* ------------------------------------------------------------ PORTADA */
@@ -196,7 +234,7 @@
     </section>`;
   }
 
-  function portada(hayGuardado, puedeInstalar, nb = null) {
+  function portada(hayGuardado, puedeInstalar, nb = null, dia = null) {
     return `<section class="portada">
       ${pre(SPRITE_PORTADA)}
       <h1>La Mazmorra del Dragón</h1>
@@ -204,6 +242,7 @@
       <div class="pila">
         ${hayGuardado ? boton("continuar", "Continuar la partida", hayGuardado, "principal") : ""}
         ${boton("nueva", "Nueva partida", "Elige clase y dificultad", hayGuardado ? "" : "principal")}
+        ${botonDiario(dia)}
         ${boton("online", "Cooperativo online", "Juega con otra persona desde su celular")}
         ${!nb ? "" : nb.activa ? boton("nube", `Nube${nb.nombre ? ` de ${esc(nb.nombre)}` : ""}`, esc(estadoNube(nb)), nb.fase === "choque" ? "lista" : "") : boton("nube", "Guardar en la nube", "Entra con Google y sigue tu partida en otro equipo")}
         ${puedeInstalar ? boton("instalar", "Instalar en el celular", "Se abre como una app, también sin internet") : ""}
@@ -211,7 +250,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.26 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.30 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
     </section>`;
   }
 
@@ -1160,6 +1199,19 @@
   }
 
   /* ------------------------------------------------------------ COLECCIONES */
+  /* 0.29: los cantos con su letra. La cancion abierta suena y el verso que toca se enciende */
+  function canciones(id, volver) {
+    const { L, ORDEN, limpio } = window.MD_LETRAS;
+    const una = (k) => { const c = L[k], ab = k === id; return `<div class="canto-fila${ab ? " abierta" : ""}"><button class="boton" data-accion="cantar" data-valor="${k}" aria-expanded="${ab}">${ab ? "Detener: " : ""}${esc(c.titulo)}<span class="detalle">${esc(c.donde)}</span></button>
+      ${ab ? `<p class="cargando-voz" role="status">El coro está afinando...</p><div class="letra">${ORDEN.map((e, i) => `<p${e === "coro" ? ' class="coro"' : ""}>${c[e].map((v, j) => `<span data-v="${i}-${j}">${esc(limpio(v))}</span>`).join("")}</p>`).join("")}</div>` : ""}</div>`; };
+    return `<section class="relato">
+      <h2>Cancionero enano</h2>
+      <p class="cuerpo">Los cantos de Valdren, uno por cada lugar de las Fauces. Toca uno para escucharlo y seguir la letra.</p>
+      <div class="cancionero">${Object.keys(L).map(una).join("")}</div>
+      ${boton("volver", volver === "juego" ? "Volver a la partida" : "Volver", "", "principal")}
+    </section>`;
+  }
+
   function cronicas(volver) {
     const col = M.coleccion();
     const items = [...Array(15).keys()].map((i) => i + 1).map((n) => {
@@ -1218,6 +1270,7 @@
     const a = M.coleccion().ajustes, ef = a.efectos !== false && !a.silencio, mu = a.musica !== false && !a.silencio, vol = a.volumen || "medio", sig = { bajo: "medio", medio: "alto", alto: "bajo" }[vol];
     return `${boton("efectos", `Efectos de sonido: ${ef ? "activados" : "apagados"}`, "Golpes, magia, monedas y botones", "", false, ef ? "no" : "si")}
       ${boton("musica", `Música: ${mu ? "activada" : "apagada"}`, "Cada piso tiene su tema; sube con los jefes", "", false, mu ? "no" : "si")}
+      <div class="estilos" role="group" aria-label="Estilo de la música">${[["mazmorra", "Mazmorra", "Laúd, violín y tambores, para jugar"], ["enano", "Canto enano", "Coro de enanos con letra"], ["epica", "Épica", "Cuernos, cuerdas y tambores"], ["aventura", "Aventura", "La de siempre, estilo retro"], ["tranquila", "Tranquila", "Flauta, arpa y cuerdas"]].map(([v, n, d]) => `<button class="boton${mu && (a.estilo || "mazmorra") === v ? " elegido" : ""}" data-accion="estilo" data-valor="${v}" aria-pressed="${mu && (a.estilo || "mazmorra") === v}">${n}<span class="detalle">${d}</span></button>`).join("")}</div>
       ${boton("volumen", `Volumen: ${vol}`, `Toca para pasarlo a ${sig}`, "", false, sig)}`;
   }
   function logros(volver) {
@@ -1234,6 +1287,9 @@
       <h2>Logros y récords</h2>
       <p class="cuerpo">Cada logro te da una ventaja en todas tus partidas siguientes.</p>
       <div class="lista-lore">${filas}</div>
+      <h3>Hazañas</h3>
+      <p class="cuerpo">Dan un título, no ventajas. Toca una que hayas ganado para llevar su título en tus resúmenes.</p>
+      ${hazanasHTML()}
       <h3>Tus 5 mejores partidas</h3>
       <table class="tabla-equipo">${recs}</table>
       <h3>Gráficos</h3>
@@ -1296,7 +1352,9 @@
     const z = M.haz(s, ctx.yo), i = M.INFO_CLASE[s.clase], fav = ["habilidad", "hab2", "hab3", "definitiva"].filter((a) => z.usos[a]).sort((a, b) => z.usos[b] - z.usos[a])[0];
     const dato = (n, v) => `<div>${n}<b>${v}</b></div>`, nuevo = '<span class="nueva-marca">¡Tu mejor marca!</span>';
     const jefes = s.hazanas.jefes;
-    return `<div class="hazanas">
+    return `${s.diario ? `<p class="aviso">Desafío del ${fechaCorta(s.diario.fecha)}: <b>${puntos(M.puntosDiario(s))} puntos</b>${s.diario.cuenta ? "" : ", de práctica"}</p>` : ""}
+      <p class="cifra titulo-heroe">${esc(conTitulo(s.clase))}</p>
+      <div class="hazanas">
         ${retrato(traje(s), "chico")}
         <div class="hazana"><span>Daño total</span><b>${miles(z.dano)}</b>${marca.dano ? nuevo : ""}</div>
         <div class="hazana"><span>Mejor golpe</span><b>${miles(z.mejor)}</b>${marca.mejor ? nuevo : ""}${z.mejor ? `<span class="tenue">con ${esc(nombreAccion(s.clase, z.con))}</span>` : ""}</div>
@@ -1316,8 +1374,9 @@
   }
   /* texto para mandar por mensaje */
   function textoCompartir(s, yo, enlace) {
-    const z = M.haz(s, yo), gano = s.escena === "victoria_final";
-    return `${gano ? "¡Vencí a Ashkar" : `Llegué al piso ${s.piso}`} con mi ${conTilde(s.clase)}${gano ? "!" : ""} en La Mazmorra del Dragón (${conTilde(M.DIFICULTAD[s.dificultad].nombre)}): ${miles(z.dano)} de daño, ${s.estadisticas.enemigos} enemigos y un golpe de ${miles(z.mejor)}. ¿Llegas más hondo?${enlace ? " " + enlace : ""}`;
+    if (s.diario) return textoDiario(s.diario.fecha, { p: M.puntosDiario(s), clase: s.clase, dif: s.dificultad, piso: s.piso, gano: s.piso > 5 || s.escena === "victoria_final" }, enlace);
+    const z = M.haz(s, yo), gano = s.escena === "victoria_final", tit = M.HAZANAS[M.coleccion().ajustes.titulo];
+    return `${gano ? "¡Vencí a Ashkar" : `Llegué al piso ${s.piso}`} con mi ${conTilde(s.clase)}${tit ? ` (${tit.titulo})` : ""}${gano ? "!" : ""} en La Mazmorra del Dragón (${conTilde(M.DIFICULTAD[s.dificultad].nombre)}): ${miles(z.dano)} de daño, ${s.estadisticas.enemigos} enemigos y un golpe de ${miles(z.mejor)}. ¿Llegas más hondo?${enlace ? " " + enlace : ""}`;
   }
   const conTilde = (x) => t(String(x));
 
@@ -1330,7 +1389,7 @@
       ${c ? `<p class="consejo"><b>Para la próxima:</b> ${esc(c)}</p>` : ""}
       ${s.puestoRecord ? `<p class="aviso">Nuevo récord: puesto ${s.puestoRecord} de tus 5 mejores partidas.</p>` : ""}
       ${boton("compartir", "Compartir mi partida")}
-      ${pie(ctx.online ? "" : boton("nueva", "Otra vez", "", "principal"), boton("portada", "Inicio"))}
+      ${pie(ctx.online ? "" : s.diario ? boton("diario", "Ver el desafío", "", "principal") : boton("nueva", "Otra vez", "", "principal"), boton("portada", "Inicio"))}
     </section>`;
   }
   function victoriaFinal(s, ctx = CTX0, marca = {}) {
@@ -1349,7 +1408,7 @@
     conTildes: t, nube, textoCompartir, hojaEstados, altavoz, portada, elegirClase, elegirDificultad, introPiso, contrato, guardian, evento, combate, hojaObjetos, hojaEquipo, hojaNivel, hojaTalento, hojaFrasco, hojaBrebaje,
     hojaDescripcion, hojaAlmas,
     entreHordas, cofre, tienda, taller, derrota, victoriaFinal, t,
-    hojaPagina, cronicas, codice, logros, avisos, elegirModo, elegirCompa,
+    hojaPagina, cronicas, canciones, diario, textoDiario, codice, logros, avisos, elegirModo, elegirCompa,
     online, unirse, salaAnfitrion, graficos, salaInvitado, espera, grupoHTML, enTercera, hojaTrampas, hojaRunas, hojaCirculo, hojaCanciones,
   };
 })();

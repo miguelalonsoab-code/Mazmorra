@@ -1066,3 +1066,28 @@ button.ficha:focus-visible { outline: 2px solid var(--heroe); outline-offset: 1p
 .puntos { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 .puntos li::marker { color: var(--oro); }
 .comparar > div:has([data-accion=nube_elegir]) { display: grid; align-content: space-between; gap: 6px; }
+
+/* ---------------------------------------------------------------- 0.27: estilo de la musica */
+.estilos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.estilos .boton { padding: 8px 12px; min-height: 70px; align-content: start; }
+.estilos .boton .detalle { font-size: 0.78rem; line-height: 1.2; }
+.estilos .boton.elegido { border-color: var(--oro); background: #4a3a1d; }
+
+/* 0.29: Cancionero */
+.cancionero { display: grid; gap: 10px; }
+.cancionero .boton { width: 100%; }
+.canto-fila { scroll-margin-top: 12px; }
+.canto-fila.abierta .boton { border-color: var(--oro); color: var(--oro); }
+.cargando-voz { margin: 12px 4px 0; color: var(--hueso-tenue); }
+.letra { padding: 6px 4px 14px; font-size: 1.08rem; line-height: 1.7; }
+.letra p { margin: 14px 0; }
+.letra p.coro { padding-left: 1.4em; }
+.letra span { display: block; color: var(--hueso-tenue); transition: color 0.15s; }
+.letra span.suena { color: var(--oro); font-weight: 700; }
+
+/* 0.30: hazanas y desafio del dia */
+button.entrada { font: inherit; color: inherit; background: transparent; text-align: left; width: 100%; cursor: pointer; }
+button.entrada[aria-pressed="true"] { border-color: var(--oro); color: var(--oro); }
+button.entrada:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+.titulo-heroe { text-align: center; margin: 0 0 6px; }
+.entrada.oculta { opacity: 0.78; }

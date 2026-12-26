@@ -22,7 +22,15 @@
   const cfg = (n) => T["cfg_" + n];
   /* Tipo del golpe que se anota para la pantalla [veneno, fuego, sangrado]; null = segun el origen */
   let fxTipo = null;
-  const azar = (n) => Math.floor(Math.random() * n);
+  /* 0.30: fuera del desafio del dia, dado es null y todo usa Math.random como siempre.
+   * En el desafio hay dos clases de dados. fijo(): lo que arma la mazmorra [hordas, cofres, eventos] sale de la fecha y del lugar,
+   * asi es igual para todos sin importar como peleo cada uno. conDados(): los de la pelea, que siguen una fila guardada en la partida. */
+  let dado = null;
+  const azar = (n) => Math.floor((dado ? dado() : Math.random()) * n);
+  const revuelve = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; };
+  const fila = (o) => () => { o.n = (o.n + 0x6d2b79f5) >>> 0; let x = o.n; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  function fijo(s, lugar, fn) { if (!s.diario) return fn(); const antes = dado; dado = fila({ n: revuelve(`${s.diario.fecha}|${s.piso}|${lugar}`) }); try { return fn(); } finally { dado = antes; } }
+  function conDados(s, fn) { if (!s || !s.diario || dado) return fn(); dado = fila(s.diario.fila); try { return fn(); } finally { dado = null; } }
   const pct = (p) => azar(100) < p;
   const div = (a, b) => Math.trunc(a / b);
   const elegir = (lista) => lista[azar(lista.length)];
@@ -452,6 +460,7 @@
     if (n.bes >= TOTAL_BES) logro("bestias");
   }
   function registrarRecord(s) {
+    if (s.diario) return 0; // el desafio del dia tiene su propia tabla
     const otros = enGrupo(s) ? Array.from({ length: nGrupo(s) - 1 }, (_, k) => heroeDe(s, k + 1).clase) : [];
     const txt = `${s.sinVentajas ? "★ " : ""}${s.clase}${otros.length ? ` con ${otros.join(", ")}` : ""} nivel ${s.nivel} | ${DIFICULTAD[s.dificultad].nombre}${s.sinVentajas ? " sin ventajas" : ""}`;
     COL.records.push({ piso: s.piso, txt });
@@ -998,7 +1007,8 @@
   };
   const textoContrato = (c) => CONTRATOS[c].replace("{t}", cfg("contrato_turnos"));
 
-  function entrarPiso(s) {
+  function entrarPiso(s) { if (s.piso === 10) hazana("HONDO"); if (s.piso === 20) hazana("MASHONDO"); return fijo(s, "piso", () => abrirPiso(s)); }
+  function abrirPiso(s) {
     s.horda = 0;
     s.hordasTotal = pd(s) === 5 ? 1 : s.piso >= 3 ? cfg("hordas_pisos_altos") : cfg("hordas_pisos_bajos");
     s.contrato = null;
@@ -1069,7 +1079,8 @@
     if (conVida) { e.max = div(e.max * ESCALA_GRUPO.vida[n], 100); e.hp = e.max; }
     e.atk = div(e.atk * ESCALA_GRUPO.atk[n], 100);
   }
-  function nuevaHorda(s, extra = null) {
+  function nuevaHorda(s, extra = null) { const l = fijo(s, `horda${s.horda + (extra ? 0 : 1)}${extra || ""}`, () => armarHorda(s, extra)); s.combate.recibidoAntes = haz(s, 0).recibido; return l; }
+  function armarHorda(s, extra = null) {
     if (!extra) s.horda += 1;
     const p = datosPiso(s);
     let enemigos = [];
@@ -1188,6 +1199,8 @@
      [los dos ultimos no usan las runas del arma ni sufren las espinas] */
   /* 0.25: hazanas de cada heroe para el resumen final. Solo se anota, ninguna regla las lee */
   let accionDe = "";
+  /* 0.27: cada cambio de vida de un heroe y cuantos eventos de s.fx habia en ese momento, para que la pantalla lo muestre a tiempo */
+  const anotaVida = (s, d) => { if (s.combate && d) (s.fxV = s.fxV || []).push({ n: (s.fx || []).length, h: activoDe(s), d }); };
   function haz(s, i = activoDe(s)) {
     if (!s.hazanas) s.hazanas = { h: [], jefes: [], parcial: s.estadisticas.enemigos > 0 };
     return s.hazanas.h[i] || (s.hazanas.h[i] = { dano: 0, mejor: 0, con: "", a: "", bajas: 0, recibido: 0, curado: 0, turnos: 0, usos: {} });
@@ -1221,7 +1234,7 @@
       // el espectro no siente las espinas
     } else if (e.afijo === "ESPIN" && origen !== "estado" && d > 0) {
       const reb = Math.max(1, div(d * cfg("espinoso_rebote"), 100));
-      s.vida -= reb; haz(s).recibido += reb;
+      s.vida -= reb; haz(s).recibido += reb; anotaVida(s, -reb);
       log.push({ t: "malo", m: `Las espinas de ${e.nombre} te devuelven ${reb} de dano.` });
     }
     if (s.fx && d > 0) {
@@ -1284,7 +1297,7 @@
   function curar(s, n, log, origen) {
     const antes = s.vida;
     s.vida = Math.min(s.vidaMax, s.vida + n);
-    if (s.vida > antes) haz(s).curado += s.vida - antes;
+    if (s.vida > antes) { haz(s).curado += s.vida - antes; anotaVida(s, s.vida - antes); }
     if (s.vida > antes) log.push({ t: "bien", m: `${origen}: recuperas ${s.vida - antes} HP.` });
   }
   function ganarEnergia(s, n) { s.energia = Math.min(s.energiaMax, s.energia + n); }
@@ -1869,7 +1882,7 @@
   function accionHeroe(s, accion, idx) {
     const c = s.combate;
     const log = nuevoLog();
-    if (!fxSigue) s.fx = [];
+    if (!fxSigue) { s.fx = []; s.fxV = []; }
     s.fx.push({ i: -1, t: "accion", h: activoDe(s), a: accion }); // que hizo cada heroe, para la escena
     s.fxCrit = 0;
     if (c.pjAturdido && accion !== "pasar") {
@@ -2636,7 +2649,7 @@
       const d = cfg("veneno_jugador") * n;
       c.venenoPj -= 1;
       if (c.venenoPj === 0) c.venPjAcum = 0;
-      s.vida -= d; haz(s).recibido += d;
+      s.vida -= d; haz(s).recibido += d; anotaVida(s, -d);
       log.push({ t: "malo", m: `El veneno x${n} te quita ${d} HP.`, pj: d });
     }
   }
@@ -2645,7 +2658,7 @@
     const c = s.combate;
     dano = reducirDano(s, dano, log);
     if (dano <= 0) return 0;
-    s.vida -= dano; haz(s).recibido += dano;
+    s.vida -= dano; haz(s).recibido += dano; anotaVida(s, -dano);
     log.push({ t: "dano", m: texto.replace("{d}", dano), pj: dano });
     const espinas = armadura(s, "pechera", "ESPINAS");
     if (espinas) { danarTodos(s, espinas, log, "estado"); log.push({ t: "bien", m: `Tu armadura de Espinas devuelve ${espinas} a cada enemigo.` }); }
@@ -2930,6 +2943,7 @@
     if (c.cargando) {
       c.cargando = 0;
       fxHorda(s, "aliento", d, -1);
+      c.quemo = 1;
       cadaHeroe(s, () => golpearJugador(s, d.atk * 2 + 10, log, "ALIENTO DE FUEGO: las llamas atraviesan tu armadura y te quitan {d} HP."), true);
     } else {
       c.turnoJefe += 1;
@@ -2992,7 +3006,8 @@
     viejo.total += nuevo.total;
     return viejo;
   }
-  function victoria(s, log) {
+  function victoria(s, log) { mirarHazanas(s); const r = fijo(s, `botin${s.horda}${s.combate.extra || ""}`, () => ganar(s, log)); if (s.escena === "victoria_final") cerrarDiario(s); return r; }
+  function ganar(s, log) {
     LOGH = null;
     const c = s.combate;
     const p = datosPiso(s);
@@ -3102,6 +3117,7 @@
     if (s.caido) return false;
     if (s.vida > 0) return true;
     const c = s.combate;
+    if (c) c.cayo = 1;
     if (bastion && c && s.clase === "Guerrero" && s.pasR >= 3 && c.bastion) {
       c.bastion = 0;
       s.vida = 1;
@@ -3133,6 +3149,7 @@
   function derrotaFinal(s, log) {
     LOGH = null;
     activar(s, 0);
+    cerrarDiario(s);
     s.escena = "derrota";
     s.puestoRecord = registrarRecord(s);
     log.push({ t: "dano", m: enGrupo(s) ? "Cae el ultimo de vosotros. La oscuridad de las Fauces os traga." : "Caes en la oscuridad de las Fauces." });
@@ -3144,10 +3161,11 @@
     s.abismo = true;
     s.combate = null;
     if (s.grupo) s.grupo.forEach((h) => { if (h) delete h._c; });
-    cadaHeroe(s, () => { s.cofre = generarCofre(s, 0, "tienda", "piso"); });
+    fijo(s, "grieta", () => cadaHeroe(s, () => { s.cofre = generarCofre(s, 0, "tienda", "piso"); }));
     s.escena = "cofre";
+    cerrarDiario(s, false);
   }
-  function terminarPartida(s) { return registrarRecord(s); }
+  function terminarPartida(s) { cerrarDiario(s); return registrarRecord(s); }
 
   /* ------------------------------------------------------------ NIVEL */
   /* v8.0: nivel que pide cada rango [Activa 1: 1/3/5/7, Activa 2: 2/4/6/8, Activa 3: 3/5/7/9, Pasiva: 2/4/6, Definitiva: 3/6/9] */
@@ -3208,7 +3226,7 @@
     const p = precio(s, o.precio);
     if (s.oro < p) return "Te falta oro.";
     if (hueco(s) < 0) return "Tu mochila esta llena: vende algo primero.";
-    s.oro -= p;
+    s.oro -= p; gasto(s);
     darObjeto(s, cod);
     return null;
   }
@@ -3242,7 +3260,7 @@
     if (e.falta) return `Te falta ${e.falta}: sale de cofres o de jefes.`;
     if (s.oro < e.total) return `Te falta oro: la receta completa cuesta ${e.total}.`;
     if (e.sinLugar) return "Tu mochila esta llena: vende algo para hacer lugar.";
-    s.oro -= e.total;
+    s.oro -= e.total; gasto(s);
     s.piedras -= e.piezas.filter((p) => p.bolsa).length;
     const ranuras = e.piezas.filter((p) => p.ranura >= 0).map((p) => p.ranura);
     ranuras.forEach((i) => { s.inv[i] = null; });
@@ -3261,7 +3279,7 @@
     if (s.oro < p) return "Te falta oro.";
     const libre = s.inv.findIndex((x, k) => !x && k !== i);
     if (libre < 0) return "Necesitas una ranura libre para la segunda pieza.";
-    s.oro -= p;
+    s.oro -= p; gasto(s);
     s.inv[i] = { cod: r.c1, cd: 0 };
     s.inv[libre] = { cod: r.c2, cd: 0 };
     recalcular(s);
@@ -3410,6 +3428,64 @@
     return r;
   }
 
+  /* ------------------------------------------------------------ HAZANAS [0.30]: logros por como ganaste. Dan un titulo, no ventajas: el balance queda igual */
+  const HAZANAS = {
+    SECO: { titulo: "sin una gota", nombre: "Sin una gota", como: "Vence a Gorrash sin beber pociones en ese piso" },
+    INTACTO: { titulo: "piel de granito", nombre: "Piel de granito", como: "Vence una horda de 3 sin perder vida" },
+    FILO: { titulo: "en pie hasta el final", nombre: "Al filo", como: "Gana una pelea con 10% de vida o menos" },
+    RAYO: { titulo: "manos de rayo", nombre: "Manos de rayo", como: "Vence una horda de 3 en 2 turnos" },
+    ELITES: { titulo: "rompeélites", nombre: "Rompeélites", como: "Vence una horda con 2 élites o más" },
+    CUEVA: { titulo: "llave de la cueva", nombre: "La cueva vacía", como: "Vence al Guardián de la Cueva" },
+    DIENTES: { titulo: "abrecofres", nombre: "No era un cofre", como: "Vence a un Mímico" },
+    GOLPE: { titulo: "mano pesada", nombre: "Mano pesada", como: "Quita {n} de vida o más de un solo golpe" },
+    PULMONES: { titulo: "pulmones de hierro", nombre: "Pulmones de hierro", como: "Vence a Ashkar sin que te toque su aliento" },
+    AUSTERO: { titulo: "bolsillos cosidos", nombre: "Bolsillos cosidos", como: "Vence a Ashkar sin comprarle nada a Tobías ni a Nell" },
+    JUNTOS: { titulo: "guarda de la compañía", nombre: "Nadie se queda atrás", como: "Vence a Ashkar en grupo de 3 o más sin que nadie caiga en esa pelea" },
+    PURO: { titulo: "solo hierro", nombre: "Solo hierro", como: "Vence a Ashkar jugando sin ventajas" },
+    DURO: { titulo: "nervios de acero", nombre: "Nervios de acero", como: "Vence a Ashkar en Difícil" },
+    PESADILLA: { titulo: "terror de las Fauces", nombre: "Terror de las Fauces", como: "Vence a Ashkar en Pesadilla" },
+    HONDO: { titulo: "ojos de abismo", nombre: "Ojos de abismo", como: "Llega al piso 10" },
+    MASHONDO: { titulo: "donde no llega la luz", nombre: "Donde no llega la luz", como: "Llega al piso 20" },
+    CAMINOS: { titulo: "de los diez caminos", nombre: "Diez caminos", como: "Vence a Ashkar con las 10 clases" },
+    SEMANA: { titulo: "constancia enana", nombre: "Constancia enana", como: "Juega el desafío del día 7 días seguidos" },
+  };
+  const GOLPE_PESADO = 250; HAZANAS.GOLPE.como = HAZANAS.GOLPE.como.replace("{n}", GOLPE_PESADO);
+  function hazana(id) { const h = COL.hazanas || (COL.hazanas = {}); if (h[id]) return; h[id] = 1; COL.recientes.push({ tipo: "logro", txt: `Hazaña: ${HAZANAS[id].nombre}. Ganas el título "${HAZANAS[id].titulo}".` }); }
+  const clasesVencedoras = () => CLASES.filter((k) => (COL.hazanas || {})["C_" + k]);
+  /* se mira al ganar cada pelea, antes de repartir premios. Vale para el heroe de este celular [el primero del grupo] */
+  function mirarHazanas(s) {
+    const c = s.combate, h = heroeDe(s, 0), z = haz(s, 0); if (!c) return; const jefe = (t) => c.enemigos.some((e) => e.tipo === t);
+    if (jefe("J") && s.registroPiso && !s.registroPiso.pociones) hazana("SECO"); if (c.cant === 3 && !c.extra && c.recibidoAntes !== undefined && z.recibido === c.recibidoAntes) hazana("INTACTO"); if (c.cant === 3 && !c.extra && c.turno <= 1) hazana("RAYO");
+    if (h.vida > 0 && h.vida * 10 <= h.vidaMax) hazana("FILO"); if (c.elites >= 2) hazana("ELITES"); if (c.extra === "guardian") hazana("CUEVA"); if (c.extra === "mimic") hazana("DIENTES"); if (z.mejor >= GOLPE_PESADO) hazana("GOLPE");
+    if (!esFinal(s)) return;
+    if (!c.quemo) hazana("PULMONES"); if (!s.hazanas.compro && !s.hazanas.parcial) hazana("AUSTERO"); if (nGrupo(s) >= 3 && !c.cayo) hazana("JUNTOS"); if (s.sinVentajas) hazana("PURO"); if (s.dificultad >= 2) hazana("DURO"); if (s.dificultad >= 3) hazana("PESADILLA");
+    (COL.hazanas = COL.hazanas || {})["C_" + h.clase] = 1; if (clasesVencedoras().length === CLASES.length) hazana("CAMINOS");
+  }
+  const gasto = (s) => { haz(s); if (activoDe(s) === 0) s.hazanas.compro = 1; };
+
+  /* ------------------------------------------------------------ DESAFIO DEL DIA [0.30] */
+  const hoy = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const numDia = (f) => { const [a, m, d] = f.split("-").map(Number); return Math.round(Date.UTC(a, m - 1, d) / 86400000); };
+  /* la clase cambia cada dia y no se repite hasta que pasan las 10; de lunes a viernes Normal, el fin de semana Dificil */
+  function desafio(fecha = hoy()) {
+    const n = numDia(fecha), vuelta = Math.floor(n / CLASES.length), o = { n: revuelve("orden" + vuelta) }, r = fila(o), l = CLASES.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+    const obj = String(T.lista_obj_2).split(" "), sem = (n + 4) % 7; return { fecha, clase: l[n % CLASES.length], dificultad: sem === 0 || sem === 6 ? 2 : 1, regalo: obj[revuelve("regalo" + fecha) % obj.length] };
+  }
+  const dias = () => (COL.diario || (COL.diario = {}));
+  /* el primer intento del dia es el que cuenta; los demas son practica */
+  function nuevoDiario(fecha = hoy()) {
+    const d = desafio(fecha), s = nuevaPartida(d.clase, d.dificultad, false, true, null); s.diario = { fecha, fila: { n: revuelve("pelea" + fecha) }, cuenta: !dias()[fecha] };
+    if (s.diario.cuenta) dias()[fecha] = { p: 0, piso: 1, clase: d.clase, dif: d.dificultad, sigue: 1 };
+    darObjeto(s, d.regalo); recalcular(s); s.vida = s.vidaMax; if (s.clase !== "Berserker") s.energia = s.energiaMax; const l = Object.keys(dias()).sort(); while (l.length > 40) delete dias()[l.shift()]; return s;
+  }
+  /* 1000 por piso superado, 25 por enemigo, y cada turno resta 5: gana quien baja mas, y a igual piso, quien pelea mejor */
+  const puntosDiario = (s) => (s.diario && s.diario.puntos !== undefined ? s.diario.puntos : Math.max(0, (s.piso - 1 + (s.escena === "victoria_final" ? 1 : 0)) * 1000 + s.estadisticas.enemigos * 25 - haz(s, 0).turnos * 5));
+  function cerrarDiario(s, acabo = true) {
+    if (!s.diario) return; delete s.diario.puntos; const total = puntosDiario(s); if (acabo) s.diario.puntos = total; if (!s.diario.cuenta) return; const d = dias()[s.diario.fecha] || {}; dias()[s.diario.fecha] = { ...d, p: total, piso: s.piso, clase: s.clase, dif: s.dificultad, gano: d.gano || (s.piso > 5 || s.escena === "victoria_final" ? 1 : 0), sigue: acabo ? 0 : 1 };
+    if (rachaDiaria() >= 7) hazana("SEMANA");
+  }
+  function rachaDiaria(fecha = hoy()) { const v = new Set(Object.keys(dias()).filter((f) => dias()[f].p > 0 || !dias()[f].sigue).map(numDia)); let n = numDia(fecha), r = 0; if (!v.has(n)) n--; while (v.has(n)) { r++; n--; } return r; }
+
   /* ------------------------------------------------------------ EVENTOS DE PASILLO */
   // v7.1: el Cofre solitario sale el doble que los demas eventos
   const TIPOS_EVENTO = ["altar", "fuente", "nell", "cofre", "runa", "cofre"];
@@ -3456,7 +3532,8 @@
   }
 
   /* accion: "si" acepta el evento [ofrecer sangre, beber, abrir]; devuelve un log si empieza una pelea */
-  function resolverEvento(s, accion) {
+  function resolverEvento(s, accion) { return fijo(s, `evento${s.horda}`, () => vivirEvento(s, accion)); }
+  function vivirEvento(s, accion) {
     const ev = s.evento;
     if (!ev || ev.hecho) return null;
     if (accion !== "si") { cerrarEvento(s); return null; }
@@ -3493,7 +3570,7 @@
     if (ev.stock <= 0) return "Ya no me queda nada. Cuidate ahi abajo, de verdad.";
     const p = ev.precios[que];
     if (s.oro < p) return "Con eso no me alcanza. Junta un poco mas y vuelve.";
-    s.oro -= p;
+    s.oro -= p; gasto(s);
     s[{ pocion: "pociones", elixir: "elixires", antidoto: "antidotos" }[que]] += 1;
     ev.stock -= 1;
     ev.frase = T[`nellp_${{ pocion: "P", elixir: "E", antidoto: "A" }[que]}${azar(2) + 1}`];
@@ -3512,7 +3589,7 @@
     if (s.fragmento) return "Ya tienes el Fragmento de Runa.";
     const p = precios(s).fragmento;
     if (s.oro < p) return "Te falta oro.";
-    s.oro -= p;
+    s.oro -= p; gasto(s);
     s.fragmento = true;
     descubrir("REL_FRAG");
     recalcular(s);
@@ -3545,7 +3622,7 @@
   function comprar(s, que) {
     const p = precios(s);
     if (s.oro < p[que]) return "Te falta oro.";
-    s.oro -= p[que];
+    s.oro -= p[que]; gasto(s);
     if (que === "pocion") s.pociones += 1;
     if (que === "elixir") s.elixires += 1;
     if (que === "antidoto") s.antidotos += 1;
@@ -3817,7 +3894,8 @@
     textoCirculo, textoCancion, cancionesDisponibles, cancionEquipo, contarRuna, iaObjetivo,
     aspecto, nivelVisible, cancelarListo, como: conHeroe, vistaDe, indiceDe, iaAccion, iaFuera, iaGrupoFuera, jugarIA, iaGastarPunto, iaCofre, iaTienda,
     nuevaPartida, migrar, recalcular, atributos, precios, datosPiso, entrarPiso, nuevaHorda, vivos,
-    accionJugador, fxSeguir, puedeHabilidad, puedeDefinitiva, costoSalvaje, habilidadNecesitaObjetivo, definitivaNecesitaObjetivo,
+    accionJugador: (s, a, i) => conDados(s, () => accionJugador(s, a, i)), fxSeguir,
+    HAZANAS, clasesVencedoras, desafio, nuevoDiario, puntosDiario, rachaDiaria, cerrarDiario, hoy, diasDiario: dias, puedeHabilidad, puedeDefinitiva, costoSalvaje, habilidadNecesitaObjetivo, definitivaNecesitaObjetivo,
     opcionesPunto, elegirPunto, resolverCofre, comprar, avanzarPiso,
     objeto, recetas, componentesTienda, estadoReceta, forjarReceta, desarmarObjeto, venderObjeto, comprarComponente,
     puedeGrabar, grabarRuna, valorRuna, textoRuna, textoAccesorio, darObjeto,

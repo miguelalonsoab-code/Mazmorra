@@ -9,6 +9,7 @@
   const UI = window.MD_UI;
   const app = document.getElementById("app");
   const CLAVE = "md_partida_v1"; // se mantiene: las partidas viejas se convierten con M.migrar
+  const CLAVE_DIA = "md_diario_v1"; // 0.30: el desafio del dia se guarda aparte y no pisa tu partida
   const CLAVE_COL = "md_coleccion_v1"; // Codice, Cronicas, logros, records y ajustes: duran entre partidas
 
   let piezaDesc = null; // 0.11: habilidad cuya descripcion se esta mostrando
@@ -30,6 +31,7 @@
   let mensajeTaller = "";
   let mensajePasillo = "";
   let instalador = null;        // evento beforeinstallprompt
+  let canta = null, siguiendo = 0; // 0.29: cancion abierta en el Cancionero
   let coleccionVista = null;    // cronicas | codice | logros [encima de la portada o de la partida]
   let volverA = "portada";
   let categoria = "Guerrero";
@@ -111,19 +113,21 @@
     } catch (e) { /* sin almacenamiento */ }
   }
   cargarColeccion();
-  { const a = M.coleccion().ajustes; window.MD_SONIDO.ajustar({ efectos: a.efectos !== false, musica: a.musica !== false, volumen: a.volumen || "medio", silencio: !!a.silencio }); }
+  { const a = M.coleccion().ajustes; window.MD_SONIDO.ajustar({ estilo: a.estilo || "mazmorra", efectos: a.efectos !== false, musica: a.musica !== false, volumen: a.volumen || "medio", silencio: !!a.silencio }); }
 
   /* ------------------------------------------------------------ guardado */
   function guardar() {
     if (esInvitado()) return; // la partida es de quien creo la sala
-    try { if (s && s.escena !== "derrota") localStorage.setItem(CLAVE, JSON.stringify(s)); } catch (e) { /* sin almacenamiento */ }
-    window.MD_NUBE.cambio();
+    try { if (s && s.escena !== "derrota") localStorage.setItem(s.diario ? CLAVE_DIA : CLAVE, JSON.stringify(s)); } catch (e) { /* sin almacenamiento */ }
+    if (!s || !s.diario) window.MD_NUBE.cambio();
   }
   // Pruebas automaticas: estado de la sala sin tocar la pantalla
   window.MD_APP_DEBUG = () => ({ pantalla, sala: sala && { codigo: sala.codigo, rol: sala.rol }, escena: s && s.escena, yo,
     turno: s && s.combate ? s.combate.turnoDe : null, grupo: s ? M.nGrupo(s) : 0, piso: s && s.piso,
     miEscena: s && pantalla === "juego" ? M.escenaDe(s) : null, espera: !!(s && s.combate && M.enGrupo(s) && s.combate.turnoDe !== yo) });
-  function borrarGuardado() { try { localStorage.removeItem(CLAVE); } catch (e) { /* nada */ } window.MD_NUBE.cambio(1500); }
+  function borrarGuardado() { const dia = s && s.diario; try { localStorage.removeItem(dia ? CLAVE_DIA : CLAVE); } catch (e) { /* nada */ } if (!dia) window.MD_NUBE.cambio(1500); }
+  /* solo vale el de hoy: el de ayer ya cerro */
+  function leerDia() { try { const g = JSON.parse(localStorage.getItem(CLAVE_DIA) || "null"); return g && g.diario && g.diario.fecha === M.hoy() ? g : null; } catch (e) { return null; } }
   function leerGuardado() {
     try { const t = localStorage.getItem(CLAVE); return t ? JSON.parse(t) : null; } catch (e) { return null; }
   }
@@ -141,7 +145,20 @@
   /* 0.22: la musica sigue a la pantalla; cada piso tiene su tema y sube de fuerza en pelea y con los jefes */
   const SON = window.MD_SONIDO, suena = (que, o) => SON.sonar(que, o);
   let veia = "", tocaba = -1;
-  const ponerSonido = () => { const a = M.coleccion().ajustes; SON.ajustar({ efectos: a.efectos !== false, musica: a.musica !== false, volumen: a.volumen || "medio", silencio: !!a.silencio }); };
+  const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* enciende el verso que se esta cantando, sin volver a dibujar la pantalla */
+  let versoVisto = "";
+  function seguir() {
+    const v = SON.verso(), k = v ? v.join("-") : "", n = document.querySelector(".letra"); if (!n) return; if (k === versoVisto && n.querySelector(".suena")) return; versoVisto = k;
+    n.querySelectorAll(".suena").forEach((x) => x.classList.remove("suena")); const x = k && n.querySelector(`[data-v="${k}"]`); if (x) { x.classList.add("suena"); const r = x.getBoundingClientRect(); if (r.top < 60 || r.bottom > window.innerHeight - 60) x.scrollIntoView({ block: "center", behavior: quieto() ? "auto" : "smooth" }); }
+    const e = document.querySelector(".cargando-voz"); if (e) e.hidden = !!v;
+  }
+  const enlaceWeb = () => (/^https:$/.test(location.protocol) && !/claude/.test(location.hostname) ? location.origin + location.pathname : "");
+  function mandar(texto) {
+    const copiar = () => { const ok = () => { avisar("", "Resumen copiado. Pégalo donde quieras."); dibujar(); }, no = () => { avisar("", texto); dibujar(); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, no); else no(); };
+    if (navigator.share) navigator.share({ text: texto }).catch((e) => { if (e.name !== "AbortError") copiar(); }); else copiar();
+  }
+  const ponerSonido = () => { const a = M.coleccion().ajustes; SON.ajustar({ estilo: a.estilo || "mazmorra", efectos: a.efectos !== false, musica: a.musica !== false, volumen: a.volumen || "medio", silencio: !!a.silencio }); };
   function ambientar() {
     if (pantalla !== "juego" || !s) { veia = ""; tocaba = -1; SON.ambiente("portada"); return; }
     const e = M.escenaDe(s), pelea = e === "combate" && s.combate, jefe = pelea && s.combate.enemigos.some((x) => ["D", "RO", "W"].includes(x.spr));
@@ -173,8 +190,8 @@
       partida: () => { try { return localStorage.getItem(CLAVE) || ""; } catch (e) { return ""; } },
       ponerPartida(t) { try { if (t) localStorage.setItem(CLAVE, t); else localStorage.removeItem(CLAVE); } catch (e) { /* sin almacenamiento */ } },
       coleccion: () => M.coleccion(),
-      ponerColeccion(c) { const col = M.coleccion(); ["vistos", "paginas", "logros", "records", "marcas"].forEach((k) => { if (c[k]) col[k] = c[k]; }); },
-      jugando: () => pantalla === "juego" && !!s && !esInvitado(),
+      ponerColeccion(c) { const col = M.coleccion(); ["vistos", "paginas", "logros", "records", "marcas", "hazanas", "diario"].forEach((k) => { if (c[k]) col[k] = c[k]; }); },
+      jugando: () => pantalla === "juego" && !!s && !s.diario && !esInvitado(),
       resumen: (t) => { try { return textoDe(JSON.parse(t)); } catch (e) { return ""; } },
       alCambiar() {
         const n = window.MD_NUBE.estado();
@@ -210,7 +227,9 @@
     if (coleccionVista === "cronicas") html = UI.cronicas(volverA);
     else if (coleccionVista === "codice") html = UI.codice(categoria, volverA);
     else if (coleccionVista === "logros") html = UI.logros(volverA);
-    else if (pantalla === "portada") html = UI.portada(textoGuardado(), !!instalador, datosNube());
+    else if (coleccionVista === "canciones") html = UI.canciones(canta, volverA);
+    else if (pantalla === "portada") html = UI.portada(textoGuardado(), !!instalador, datosNube(), leerDia());
+    else if (pantalla === "diario") html = UI.diario(leerDia());
     else if (pantalla === "nube") html = UI.nube(datosNube(true) || window.MD_NUBE.estado(), borrarNube);
     else if (pantalla === "clase") html = UI.elegirClase();
     else if (pantalla === "dificultad") html = UI.elegirDificultad(claseElegida, sinVentajas);
@@ -256,6 +275,7 @@
     app.classList.toggle("peleando", !!app.querySelector("[data-escena=combate]")); /* 0.23: la pelea ocupa justo la pantalla */
     ambientar();
     montarEscena();
+    if (hud && s && hud.k === hudClave() && s.combate && app.querySelector(".peleando, .enemigo")) hudPinta(true); /* abriste una hoja a mitad del golpe */
     tutor();
     ponerZona();
     publicar();
@@ -329,7 +349,7 @@
     if (!s) return null;
     M.activar(s, yo);
     return {
-      vida: s.vida,
+      vida: s.vida, energia: s.energia, objetivo,
       hp: s.combate ? s.combate.enemigos.map((e) => Math.max(0, e.hp)) : [],
       max: s.combate ? s.combate.enemigos.map((e) => e.max) : [],
       grupo: M.grupo(s).map((h) => h.vida),
@@ -338,11 +358,53 @@
   }
 
   /* Numeros que flotan sobre cada enemigo, sobre tu heroe y sobre tu grupo */
+  /* ------------------------------------------------------------ BARRAS AL RITMO DE LOS GOLPES [0.27]
+   * La partida ya se resolvio, pero la pantalla vuelve al "antes" y cada barra cambia cuando la escena avisa que el golpe llego. */
+  let hud = null;
+  const quietoYa = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function barra(med, v, max, seco) {
+    if (!med) return; const b = med.querySelector("span"); if (seco) b.style.transition = "none";
+    b.style.width = `${Math.max(0, Math.min(100, (v / max) * 100))}%`; med.setAttribute("aria-valuenow", Math.max(0, v)); if (seco) { void b.offsetWidth; b.style.transition = ""; }
+  }
+  function pintaEnemigo(i, seco) {
+    const t = app.querySelectorAll(".enemigo")[i]; if (!t || hud.hp[i] === undefined) return; const v = Math.max(0, hud.hp[i]), m = hud.max[i] || 1;
+    barra(t.querySelector(".medidor"), v, m, seco); const c = t.querySelector(".pila > .cifra"); if (c) c.textContent = `${v} / ${m}`; t.classList.toggle("caido", v <= 0);
+  }
+  function pintaHeroe(i, seco) {
+    const v = Math.max(0, hud.vida[i]), h = M.grupo(s)[i], m = h ? h.vidaMax : 1;
+    if (i === yo) { const c = app.querySelectorAll(".heroe .barras > div"); if (c[0]) { barra(c[0].querySelector(".medidor"), v, m, seco); c[0].querySelector(".cifra").textContent = `Vida ${v} / ${m}`; } }
+    const f = app.querySelector(`.ficha[data-heroe="${i}"]`); if (f) { barra(f.querySelector(".barra-vida .medidor"), v, m, seco); const c = f.querySelector(".cifra"); if (c) c.textContent = `${v}/${m}`; }
+  }
+  function pintaEnergia(seco) { const c = app.querySelectorAll(".heroe .barras > div")[1]; if (c) { barra(c.querySelector(".medidor"), hud.energia, s.energiaMax, seco); c.querySelector(".cifra").textContent = `${s.clase === "Berserker" ? "Ira" : "Energía"} ${hud.energia} / ${s.energiaMax}`; } }
+  const apunta = (i) => app.querySelectorAll(".enemigo").forEach((t, k) => t.classList.toggle("objetivo", k === i));
+  function hudPinta(seco) { hud.hp.forEach((_, i) => pintaEnemigo(i, seco)); hud.vida.forEach((_, i) => pintaHeroe(i, seco)); pintaEnergia(seco); apunta(hud.ojo); }
+  const hudClave = () => (s && s.combate ? [s.piso, s.horda].join() : "");
+  function hudArranca(antes) {
+    hud = { hp: antes.hp.slice(), max: antes.max.slice(), vida: antes.grupo.slice(), energia: antes.energia, ojo: antes.objetivo, k: hudClave() }; const mio = hud; hudPinta(true); setTimeout(() => hudFin(mio), 9000);
+    return (que, i, d, g) => {
+      if (hud !== mio || !s) return;
+      if (que === "empieza") { if (s.energia < hud.energia) { hud.energia = s.energia; pintaEnergia(); } return; } /* el costo se paga al empezar */
+      if (que === "enemigo") {
+        const v = hud.hp[i]; if (v === undefined) return; hud.hp[i] = Math.max(0, v + d); hud.ojo = i; apunta(i); pintaEnemigo(i); const t = app.querySelectorAll(".enemigo")[i]; if (t && v > hud.hp[i]) rastro(t.querySelector(".medidor"), v, hud.hp[i], hud.max[i] || 1);
+        if (g && g.h === yo && hud.energia !== s.energia) { hud.energia = s.energia; pintaEnergia(); } if (g && g.t === "crit" && g.h === yo) vibrar(true, 0);
+      } else if (que === "heroe") {
+        const v = hud.vida[i]; if (v === undefined) return; const h = M.grupo(s)[i]; hud.vida[i] = Math.min(h ? h.vidaMax : v + d, v + d); pintaHeroe(i); const f = app.querySelector(`.ficha[data-heroe="${i}"]`), el = i === yo ? app.querySelector(".heroe") : f;
+        if (d < 0) { const m = h ? h.vidaMax : 1; if (i === yo) rastro(app.querySelector(".heroe .barras .medidor"), v, hud.vida[i], m); if (el) { el.classList.remove("golpeado"); void el.offsetWidth; el.classList.add("golpeado"); } }
+        if (f) flotar(f, d); if (i === yo) vibrar(false, -d);
+      }
+    };
+  }
+  /* al terminar [o si tocas otra cosa antes], todo queda en el valor real */
+  function hudFin(mio) {
+    if (hud !== mio || !hud) return; if (s && s.combate && hud.k === hudClave() && app.querySelector(".enemigo")) { hud.hp = s.combate.enemigos.map((e) => Math.max(0, e.hp)); hud.max = s.combate.enemigos.map((e) => e.max); hud.vida = M.grupo(s).map((h) => h.vida); hud.energia = s.energia; hud.ojo = objetivo; hudPinta(false); } hud = null;
+  }
+
   function mostrarNumeros(antes, critico) {
     if (!antes || !s) return;
     const tarjetas = app.querySelectorAll(".enemigo");
     const conEscena = MD_ESCENA.activa(); // la escena ya muestra los golpes y sus numeros
     const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (conEscena && !quieto) return; // 0.27: con escena, cada golpe mueve su barra al llegar [hudArranca]
     const porEnemigo = {};
     (s.fx || []).forEach((f) => { if (f.i >= 0) (porEnemigo[f.i] = porEnemigo[f.i] || []).push(f); });
     antes.hp.forEach((hp, i) => {
@@ -488,20 +550,21 @@
         app.querySelectorAll(".velo").forEach((v) => v.remove());
         bloquear(true);
         let listo = false;
-        const seguir = () => { if (listo) return; listo = true; mostrarFinal(antes, log, fin); };
-        MD_ESCENA.animar(s, M, { accion, deltas, alma: almaEscena, conjuro: conjuroEscena }).then(seguir);
+        const seguir = () => { if (listo) return; listo = true; hud = null; mostrarFinal(antes, log, fin); };
+        MD_ESCENA.animar(s, M, { accion, deltas, alma: almaEscena, conjuro: conjuroEscena, hud: quietoYa() ? null : hudArranca(antes) }).then(seguir);
         setTimeout(seguir, (s.piso - 1) % 5 === 4 ? 8000 : 5200); // la caida del dragon dura mas
         return;
       }
-      mostrarFinal(antes, log, fin);
-      if (MD_ESCENA.activa()) MD_ESCENA.animar(s, M, { accion, deltas, alma: almaEscena, conjuro: conjuroEscena });
+      hud = null; mostrarFinal(antes, log, fin);
+      if (MD_ESCENA.activa()) { const paso = quietoYa() ? null : hudArranca(antes), mio = hud; MD_ESCENA.animar(s, M, { accion, deltas, alma: almaEscena, conjuro: conjuroEscena, hud: paso }).then(() => hudFin(mio)); }
       return;
     }
     mostrarFinal(antes, log, fin);
   }
   function mostrarFinal(antes, log, fin) {
     const golpeados = antes ? M.grupo(s).filter((h) => antes.grupo[h.i] !== undefined && h.vida < antes.grupo[h.i]).map((h) => h.i) : [];
-    dibujar(!!antes && s.vida < antes.vida, golpeados);
+    const seco = MD_ESCENA.activa() && !quietoYa(); // el temblor de la ficha llega con el golpe
+    dibujar(!seco && !!antes && s.vida < antes.vida, seco ? [] : golpeados);
     if (s.combate || fin) mostrarNumeros(antes, log.some((l) => l.t === "crit" && (l.h === undefined || l.h === yo)));
     if (fin === "victoria" || fin === "victoria_final" || fin === "derrota") {
       suena({ victoria: "triunfo", victoria_final: "victoria", derrota: "derrota" }[fin]);
@@ -586,6 +649,11 @@
       return true;
     },
     nueva() { pantalla = "clase"; },
+    diario() { pantalla = "diario"; window.scrollTo(0, 0); },
+    diario_empezar() { s = M.nuevoDiario(); yo = 0; historial = []; nuevas = []; M.entrarPiso(s); pantalla = "juego"; guardar(); guardarColeccion(); },
+    diario_seguir() { const g = leerDia(); if (g) acciones.continuar(g); },
+    compartir_dia() { const f = M.hoy(), v = M.diasDiario()[f]; if (v) mandar(UI.textoDiario(f, v, enlaceWeb())); return true; },
+    titulo(v) { M.coleccion().ajustes.titulo = v; guardarColeccion(); },
     clase(v) { claseElegida = v; pantalla = "dificultad"; },
     sin_ventajas(v) { sinVentajas = v === "si"; },
     dificultad(v) {
@@ -605,12 +673,14 @@
     nube_salir() { window.MD_NUBE.salir(); return true; },
     nube_borrar(v) { if (v !== "si") { borrarNube = true; return; } borrarNube = false; window.MD_NUBE.borrarTodo(); return true; },
     nube_elegir(v) { window.MD_NUBE.elegir(v); return true; },
-    continuar() {
+    continuar(dia = null) {
+      if (!dia || !dia.diario) {
       /* si justo se esta buscando en la nube, espera un momento: quizas hay una partida mas nueva */
       const p = esperoNube ? null : window.MD_NUBE.espera();
       if (p) { esperoNube = true; p.then(() => { if (pantalla === "portada") acciones.continuar(); esperoNube = false; dibujar(); }); return true; }
       if (window.MD_NUBE.estado().choque) { pantalla = "nube"; return; }
-      s = leerGuardado();
+      }
+      s = dia && dia.diario ? dia : leerGuardado();
       if (!s) return;
       M.migrar(s);
       yo = 0;
@@ -640,7 +710,8 @@
     cerrar_evento() { hacer("cerrar_evento"); mensajePasillo = ""; },
     pocion_pasillo() { const c = hacer("pocion_pasillo"); mensajePasillo = c ? `Bebes una Poción: recuperas ${c} HP.` : ""; },
     ver(v) { volverA = coleccionVista ? volverA : (pantalla === "juego" ? "juego" : "portada"); coleccionVista = v; hoja = null; window.scrollTo(0, 0); },
-    volver() { coleccionVista = null; window.scrollTo(0, 0); },
+    volver() { coleccionVista = null; canta = null; SON.cantar(null); clearInterval(siguiendo); window.scrollTo(0, 0); },
+    cantar(id) { const abre = canta !== id; canta = abre ? id : null; if (abre) { const a = M.coleccion().ajustes; if (a.silencio) { a.silencio = false; ponerSonido(); } } SON.cantar(canta); clearInterval(siguiendo); if (canta) siguiendo = setInterval(seguir, 150); setTimeout(() => { const n = document.querySelector(".canto-fila.abierta"); if (n) n.scrollIntoView({ block: "start", behavior: quieto() ? "auto" : "smooth" }); }, 30); },
     categoria(v) { categoria = v; },
     vibracion(v) {
       M.coleccion().ajustes.vibrar = v === "si";
@@ -677,9 +748,7 @@
     graficos(v) { M.coleccion().ajustes.graficos = v; guardarColeccion(); },
     tutorial() { M.coleccion().ajustes.tutorial = 0; hoja = null; guardarColeccion(); },
     compartir() {
-      const web = /^https:$/.test(location.protocol) && !/claude/.test(location.hostname) ? location.origin + location.pathname : "", texto = UI.textoCompartir(s, yo, web);
-      const copiar = () => { const ok = () => { avisar("", "Resumen copiado. Pégalo donde quieras."); dibujar(); }, no = () => { avisar("", texto); dibujar(); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, no); else no(); };
-      if (navigator.share) navigator.share({ text: texto }).catch((e) => { if (e.name !== "AbortError") copiar(); }); else copiar();
+      mandar(UI.textoCompartir(s, yo, enlaceWeb()));
       return true;
     },
     toque(v) { M.coleccion().ajustes.toque = v === "si"; guardarColeccion(); },
@@ -687,6 +756,7 @@
     altavoz() { const a = M.coleccion().ajustes, no = a.efectos === false && a.musica === false; if (a.silencio || no) { a.silencio = false; if (no) a.efectos = a.musica = true; } else a.silencio = true; guardarColeccion(); ponerSonido(); },
     efectos(v) { const a = M.coleccion().ajustes; if (v === "si" && a.silencio) { a.silencio = false; a.musica = false; } a.efectos = v === "si"; guardarColeccion(); ponerSonido(); },
     musica(v) { const a = M.coleccion().ajustes; if (v === "si" && a.silencio) { a.silencio = false; a.efectos = false; } a.musica = v === "si"; guardarColeccion(); ponerSonido(); },
+    estilo(v) { const a = M.coleccion().ajustes; if (a.silencio) { a.silencio = false; a.efectos = false; } a.estilo = v; a.musica = true; guardarColeccion(); ponerSonido(); },
     volumen(v) { const a = M.coleccion().ajustes; a.volumen = v; a.silencio = false; guardarColeccion(); ponerSonido(); },
     kit() { hoja = "equipo"; seccionEquipo = "kit"; verHeroe = null; },
     ver_seccion(v) { seccionEquipo = v; },

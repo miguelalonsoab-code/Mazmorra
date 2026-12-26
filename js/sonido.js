@@ -8,7 +8,7 @@
   "use strict";
   const Ctx = window.AudioContext || window.webkitAudioContext;
   const VOLUMEN = { bajo: 0.35, medio: 0.7, alto: 1 };
-  let C = null, salida, busFx, busMus, eco, blanco, op = { efectos: true, musica: true, volumen: "medio", silencio: false };
+  let C = null, salida, busFx, busMus, eco, blanco, op = { efectos: true, musica: true, estilo: "mazmorra", volumen: "medio", silencio: false };
   const az = (a, b) => a + Math.random() * (b - a);
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -140,12 +140,17 @@
   const valor = (c) => (c === "z" ? -1 : c === "x" ? -2 : c >= "a" ? c.charCodeAt(0) - 87 : +c);
   let act = null, reloj = 0, pedida = ["", 0];
   const CAPAS = { colchon: [0.75, 0.6, 0.7], mel: [0.55, 0.8, 0.95], bajo: [0.35, 0.85, 1], perc: [0, 0.8, 1], arp: [0, 0.5, 0.75] };
+  /* 0.27: "aventura" es la musica de la 0.22; "epica" y "tranquila" salen de js/musica.js, con un eco mas grande */
+  let salon = null, lim0 = null;
+  let cancion = null; /* 0.29: el Cancionero manda sobre la musica del juego */
+  const estiloDe = () => (cancion ? "enano" : op.estilo), deMusica = () => estiloDe() !== "aventura" && window.MD_MUSICA;
   function abrir(id, fuerza) {
+    if (deMusica()) { if (!salon || salon.context !== C) { lim0 = C.createGain(); lim0.connect(busMus); salon = window.MD_MUSICA.sala(C, lim0); } const a = window.MD_MUSICA.abrir(C, busMus, salon, id, fuerza, estiloDe()); a.estilo = estiloDe(); return a; }
     const p = PISTAS[id], g = C.createGain(); g.gain.setValueAtTime(0.0001, C.currentTime); g.gain.linearRampToValueAtTime(1, C.currentTime + 0.9); g.connect(busMus);
     const capas = {}; for (const k in CAPAS) { capas[k] = C.createGain(); capas[k].gain.value = CAPAS[k][fuerza]; capas[k].connect(g); }
-    return { id, p, g, capas, fuerza, i: 0, vuelta: 0, t: C.currentTime + 0.12 };
+    return { id, p, g, capas, fuerza, estilo: "aventura", i: 0, vuelta: 0, t: C.currentTime + 0.12 };
   }
-  function cerrar(a, seg = 0.8) { const t = C.currentTime, q = a.g.gain; q.cancelScheduledValues(t); q.setValueAtTime(q.value, t); q.linearRampToValueAtTime(0, t + seg); setTimeout(() => a.g.disconnect(), seg * 1000 + 1500); }
+  function cerrar(a, seg = 0.8) { if (a.src) try { a.src.stop(C.currentTime + seg + 0.1); } catch (e) { /* ya termino */ } const t = C.currentTime, q = a.g.gain; q.cancelScheduledValues(t); q.setValueAtTime(q.value, t); q.linearRampToValueAtTime(0, t + seg); setTimeout(() => a.g.disconnect(), seg * 1000 + 1500); }
   /* un paso [semicorchea] de la pista */
   function tocar(a, t, seg) {
     const { p, capas: c } = a, P = paso8(p), i = a.i % P, compas = Math.floor(a.i / P) % 8, ac = p.ac[compas], f = a.fuerza, mus = (k) => [c[k]];
@@ -164,18 +169,22 @@
     if (++a.i % (P * 8) === 0) a.vuelta++;
   }
   function latir() {
-    if (!C || C.state !== "running" || !act) return; const seg = 60 / (act.p.bpm * (act.fuerza === 2 ? 1.12 : act.fuerza === 0 && !act.p.laud ? 0.86 : 1)) / 4;
+    if (!C || C.state !== "running" || !act) return;
+    if (act.epica) { if (act.fallo) { op.estilo = "aventura"; musica(); return; } if (!act.listo) { act.t = C.currentTime + 0.1; return; } if (act.t < C.currentTime - 0.3) { act.t = C.currentTime + 0.05; act.corta = true; } while (act.t < C.currentTime + 0.35) { const u = window.MD_MUSICA.tiempo(act); window.MD_MUSICA.paso(act, act.t, u); act.t += u; } return; }
+    const seg = 60 / (act.p.bpm * (act.fuerza === 2 ? 1.12 : act.fuerza === 0 && !act.p.laud ? 0.86 : 1)) / 4;
     if (act.t < C.currentTime - 0.3) act.t = C.currentTime + 0.05; /* volvio de estar dormida */
     while (act.t < C.currentTime + 0.3) { tocar(act, act.t, seg); act.t += seg; }
   }
   function musica() {
-    if (!C) return; const [id, f] = pedida, va = id && op.musica && !op.silencio;
-    if (act && (!va || act.id !== id)) { cerrar(act); act = null; }
+    if (!C) return; const [id, f] = cancion ? [cancion, 0] : pedida, va = id && (op.musica || cancion) && !op.silencio;
+    if (act && (!va || act.id !== id || act.estilo !== estiloDe())) { cerrar(act, act.estilo !== estiloDe() ? 0.4 : 1.1); act = null; }
     if (va && !act) act = abrir(id, f);
-    else if (act && act.fuerza !== f) { act.fuerza = f; for (const k in CAPAS) act.capas[k].gain.setTargetAtTime(CAPAS[k][f], C.currentTime, 0.25); }
+    else if (act && act.fuerza !== f) { act.fuerza = f; if (act.epica) act.salta = f === 2; else for (const k in CAPAS) act.capas[k].gain.setTargetAtTime(CAPAS[k][f], C.currentTime, 0.25); }
     clearInterval(reloj); reloj = act ? setInterval(latir, 80) : 0; latir();
   }
   function ambiente(id, fuerza = 0) { id = PISTAS[id] ? id : ""; if (pedida[0] === id && pedida[1] === fuerza) return; pedida = [id, fuerza]; musica(); }
+  function cantar(id) { cancion = id && window.MD_MUSICA && window.MD_MUSICA.CANTOS[id] ? id : null; musica(); }
+  function verso() { return act && cancion && act.listo ? window.MD_MUSICA.verso(act) : null; }
   function mezclar() { if (!C) return; const t = C.currentTime; salida.gain.setTargetAtTime(op.silencio ? 0 : VOLUMEN[op.volumen] || 0.7, t, 0.03); busFx.gain.value = 0.85; busMus.gain.value = 0.62; }
   function ajustar(o) { op = { ...op, ...o }; mezclar(); musica(); }
   function despertar() {
@@ -187,11 +196,13 @@
     document.addEventListener("visibilitychange", () => { if (!C) return; if (document.hidden) C.suspend(); else C.resume().then(musica, () => {}); }); /* al salir de la app, silencio */
   }
   /* para las pruebas: hornea un sonido o unos segundos de musica y mide lo que sale */
-  async function medir(que, seg = 2, fuerza = 1) {
+  async function medir(que, seg = 2, fuerza = 1, estilo = "aventura", vuelta = 0) {
+    const ep = estilo !== "aventura" && PISTAS[que]; const voz = ep ? await window.MD_MUSICA.preparar(que, estilo) : null;
     const g = [C, salida, busFx, busMus, eco, blanco, act], c = new OfflineAudioContext(2, 44100 * seg, 44100); mesa(c); mezclar(); busFx.gain.value = 0.85; busMus.gain.value = 0.62; salida.gain.value = 1;
-    if (PISTAS[que]) { const a = abrir(que, fuerza), s = 60 / a.p.bpm / 4; while (a.t < seg) { tocar(a, a.t, s); a.t += s; } } else conGan(que, 0.01, 1, 4);
+    if (ep) { const M = window.MD_MUSICA, a = M.abrir(c, busMus, M.sala(c, busMus), que, fuerza, estilo); a.salta = false; a.voz = voz && voz.b ? voz : null; a.i = vuelta * (a.p.pasos || 16) * 8; while (a.t < seg) { const u = M.tiempo(a); M.paso(a, a.t, u); a.t += u; } }
+    else if (PISTAS[que]) { const v = op.estilo; op.estilo = "aventura"; const a = abrir(que, fuerza); op.estilo = v; const s = 60 / a.p.bpm / 4; while (a.t < seg) { tocar(a, a.t, s); a.t += s; } } else conGan(que, 0.01, 1, 4);
     const listo = c.startRendering(); [C, salida, busFx, busMus, eco, blanco, act] = g; const b = await listo, d = b.getChannelData(0); let pico = 0, e = 0, fin = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > pico) pico = v; e += v * v; if (v > 0.003) fin = i; }
-    return { pico: +pico.toFixed(3), rms: +Math.sqrt(e / Math.max(1, Math.min(fin, d.length))).toFixed(4), dura: +(fin / 44100).toFixed(2), datos: d };
+    return { pico: +pico.toFixed(3), rms: +Math.sqrt(e / Math.max(1, Math.min(fin, d.length))).toFixed(4), dura: +(fin / 44100).toFixed(2), datos: d, bufer: b };
   }
-  window.MD_SONIDO = { sonar, ambiente, ajustar, despertar, medir, efectos: Object.keys(FX), pistas: Object.keys(PISTAS), PISTAS, lista, estado: () => ({ vivo: !!C && C.state, pista: act && act.id, fuerza: act && act.fuerza, pedida, ...op }) };
+  window.MD_SONIDO = { sonar, cantar, verso, ambiente, ajustar, despertar, medir, efectos: Object.keys(FX), pistas: Object.keys(PISTAS), PISTAS, lista, estado: () => ({ vivo: !!C && C.state, pista: act && act.id, cancion, suena: act && act.estilo, voz: !!(act && act.voz), fuerza: act && act.fuerza, pedida, ...op }) };
 })();

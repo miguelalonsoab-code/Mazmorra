@@ -4,6 +4,36 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.30: desafío del día y hazañas
+
+- **Desafío del día** (Inicio): cada día una clase, una dificultad y un objeto de regalo. Las hordas, los cofres y los eventos son iguales para todos. El primer intento cuenta y los demás son práctica. Se guarda aparte: no toca tu partida. Sin ventajas de logros. 1000 puntos por piso superado, 25 por enemigo, -5 por turno. Lunes a viernes Normal, fin de semana Difícil.
+- **Hazañas** (Logros y récords): 18 metas según cómo ganas. Dan un título para tus resúmenes, no ventajas.
+- Los nombres concuerdan: Guadaña Épica, Botas Raras, Dagas Gemelas Legendarias. Solo cambia lo que se ve.
+- `js/motor.js`: `fijo()` arma la mazmorra con dados que salen de la fecha; `conDados()` guarda la suerte de la pelea en la partida; `mirarHazanas()` revisa las metas al ganar. Fuera del desafío, reglas y dados iguales a la 0.29.
+- La nube también guarda hazañas y puntajes. Pruebas nuevas: `pruebas/probar_diario.js` y `pruebas/probar_diario.py`.
+
+## Versión 0.29: cantos con letra y música para jugar
+
+- **Mazmorra**, estilo nuevo y de fábrica: laúd, violín, zanfona, bajo y batería. Sin voces. Explorando suena suave; al pelear entra el ritmo y con un jefe se suman cuernos y doble bombo. 9 temas originales.
+- **Cancionero enano** (Inicio, o Equipo > Ajustes): los 9 cantos con letra propia en español, cantada por un coro. El verso que suena se enciende. "Canto enano" sigue disponible como música del juego.
+- `js/letras.js`: la letra, una sílaba por nota. `voces/*.js`: el coro grabado (entre 0.4 y 1.4 MB por canto). Cada canto se descarga la primera vez que suena y queda guardado para usarlo sin internet. Si falta, el coro canta sílabas.
+- `herramientas/canto/`: cómo se grabaron las voces. `partitura.js` une letra y notas, `cantar.py` hace cantar a la voz y `empacar.py` crea los archivos. Voz de base: Kokoro-82M (licencia Apache 2.0); no imita a ningún cantante.
+- Prueba nueva: `pruebas/probar_canciones.py`. Sin cambios de reglas.
+
+## Versión 0.28: canto enano
+
+- Cuarto estilo de música, ahora el de fábrica: Canto enano. Canciones por estrofas al modo de los coros de fantasía: empieza una voz sola, entran los bajos, luego cuatro voces en armonía cerrada y al final toda la sala con cuernos y cuerdas. Melodías originales.
+- Las voces cantan sílabas (o, a, u, e) sin idioma. En calma casi no hay instrumentos; al pelear se suman tambores y arcos, y con un jefe entra el coro completo.
+- `js/musica.js`: `CANTOS` guarda las 9 canciones, `canta()` genera cada voz, `debajo()` busca las notas de la armonía y `canto()` decide quién canta en cada estrofa.
+- Quien ya había elegido otro estilo lo conserva. Se cambia en Equipo > Ajustes. Sin cambios de reglas.
+
+## Versión 0.27: barras a tiempo y música épica
+
+- Las barras de vida y energía cambian en el momento en que el golpe llega. Antes saltaban al resultado final al tocar el botón. El número que ves es el de cada golpe, no la suma del turno.
+- Tres estilos de música en Equipo > Ajustes: Épica (coro grave, cuernos, cuerdas, tambores y yunque), Aventura (la anterior) y Tranquila (flauta, arpa y cuerdas).
+- `js/musica.js`: 9 temas originales. Cada instrumento se genera una vez en memoria y la partitura dispara esas muestras. Sin archivos de audio.
+- Prueba nueva: `pruebas/probar_barras.py`. Sin cambios de reglas.
+
 ## Versión 0.26: guardado en la nube con Google
 
 - Inicio > Guardar en la nube > Entrar con Google. La partida, el Códice, los logros y los récords siguen en cualquier equipo con la misma cuenta. Sin internet se juega igual y se sube después.
