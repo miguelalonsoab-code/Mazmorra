@@ -181,7 +181,7 @@
   /* 0.32: canciones grabadas [canciones/*.mp3]. Un solo reproductor para todas: en el iPhone solo suena uno que ya se toco */
   let cinta = null, cintaG = null, cintaId = "", cintaPide = false; const cintaMala = {};
   const GRAB = () => (window.MD_LETRAS || {}).GRABADAS || {};
-  function quiereCinta() { const id = cancion || pedida[0]; return id && GRAB()[id] && !cintaMala[id] && (cancion || op.musica) && !op.silencio ? id : ""; }
+  function quiereCinta() { return cancion && GRAB()[cancion] && !cintaMala[cancion] && !op.silencio ? cancion : ""; } /* 0.32.1: solo en el Cancionero */
   function pasaCinta(id) {
     if (id === cintaId && (!id || !cinta.paused || cintaPide)) return;
     if (!id) { cintaId = ""; cintaPide = false; const t = C.currentTime; cintaG.gain.cancelScheduledValues(t); cintaG.gain.setTargetAtTime(0, t, 0.25); setTimeout(() => { if (!cintaId) cinta.pause(); }, 1100); return; }

@@ -4,6 +4,10 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.32.1
+
+- Las canciones cantadas suenan solo en el Cancionero enano. En la portada, la tienda, las peleas, los jefes y el final suena la música del juego.
+
 ## Versión 0.32: la canción, premios para invitados, tabla de amigos y 8 bits
 
 - **Las puertas de Valdren, cantada** (`canciones/las-puertas-de-valdren.mp3`). Suena en la portada y al vencer, y en el Cancionero enciende cada verso. Para sumar otra canción: pon el mp3 en `canciones/` y agrega su línea en `GRABADAS` (`js/letras.js`) con el segundo en que empieza cada verso. Si el archivo falta, suena la música de siempre.

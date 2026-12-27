@@ -334,7 +334,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.32 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.32.1 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
     </section>`;
   }
 
