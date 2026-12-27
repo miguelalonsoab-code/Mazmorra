@@ -269,7 +269,7 @@
       ${boton("ver", "Códice del Armero", `${n.codice}/${n.codiceTotal} objetos | ${n.bes}/${n.besTotal} enemigos`, "", false, "codice")}
       ${boton("ver", "Logros y récords", `${Object.keys(M.coleccion().logros).length} de 6 logros | ${hechas()} de ${Object.keys(M.HAZANAS).length} hazañas`, "", false, "logros")}
       ${boton("ver", "Muro de los Carceleros", ((n) => (n ? `${n} ${n > 1 ? "héroes cuidan" : "héroe cuida"} la puerta` : "Todavía nadie se quedó"))((M.coleccion().carceleros || []).length), "", false, "muro")}
-      ${boton("ver", "Cancionero enano", "9 cantos con letra", "", false, "canciones")}`;
+      ${boton("ver", "Cancionero enano", ((n) => `${n} ${n > 1 ? "canciones" : "canción"} con letra`)(grabadas().length), "", false, "canciones")}`;
   }
 
   /* ------------------------------------------------------------ PORTADA */
@@ -334,7 +334,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.32.1 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.32.2 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
     </section>`;
   }
 
@@ -1292,14 +1292,16 @@
 
   /* ------------------------------------------------------------ COLECCIONES */
   /* 0.29: los cantos con su letra. La cancion abierta suena y el verso que toca se enciende */
+  /* 0.32.2: solo las que ya estan grabadas. Al sumar una en GRABADAS aparece aqui */
+  const grabadas = () => Object.keys(window.MD_LETRAS.L).filter((k) => window.MD_LETRAS.GRABADAS[k]);
   function canciones(id, volver) {
-    const { L, ORDEN, GRABADAS, limpio } = window.MD_LETRAS;
-    const una = (k) => { const c = L[k], ab = k === id; return `<div class="canto-fila${ab ? " abierta" : ""}"><button class="boton" data-accion="cantar" data-valor="${k}" aria-expanded="${ab}">${ab ? "Detener: " : ""}${esc(c.titulo)}<span class="detalle">${esc(c.donde)}${GRABADAS[k] ? ". Cantada con voces y banda" : ""}</span></button>
-      ${ab ? `<p class="cargando-voz" role="status">${GRABADAS[k] ? "Cargando la canción..." : "El coro está afinando..."}</p><div class="letra">${ORDEN.map((e, i) => `<p${e === "coro" ? ' class="coro"' : ""}>${c[e].map((v, j) => `<span data-v="${i}-${j}">${esc(limpio(v))}</span>`).join("")}</p>`).join("")}</div>` : ""}</div>`; };
+    const { L, ORDEN, limpio } = window.MD_LETRAS;
+    const una = (k) => { const c = L[k], ab = k === id; return `<div class="canto-fila${ab ? " abierta" : ""}"><button class="boton" data-accion="cantar" data-valor="${k}" aria-expanded="${ab}">${ab ? "Detener: " : ""}${esc(c.titulo)}<span class="detalle">${esc(c.donde)}</span></button>
+      ${ab ? `<p class="cargando-voz" role="status">Cargando la canción...</p><div class="letra">${ORDEN.map((e, i) => `<p${e === "coro" ? ' class="coro"' : ""}>${c[e].map((v, j) => `<span data-v="${i}-${j}">${esc(limpio(v))}</span>`).join("")}</p>`).join("")}</div>` : ""}</div>`; };
     return `<section class="relato">
       <h2>Cancionero enano</h2>
-      <p class="cuerpo">Los cantos de Valdren, uno por cada lugar de las Fauces. Toca uno para escucharlo y seguir la letra.</p>
-      <div class="cancionero">${Object.keys(L).map(una).join("")}</div>
+      <p class="cuerpo">Los cantos de Valdren. Toca uno para escucharlo y seguir la letra.</p>
+      <div class="cancionero">${grabadas().map(una).join("")}</div>
       ${boton("volver", volver === "juego" ? "Volver a la partida" : "Volver", "", "principal")}
     </section>`;
   }

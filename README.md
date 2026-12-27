@@ -4,6 +4,10 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.32.2
+
+- El Cancionero enano muestra solo las canciones ya grabadas. Cada una nueva aparece al agregarla en `GRABADAS` (`js/letras.js`).
+
 ## Versión 0.32.1
 
 - Las canciones cantadas suenan solo en el Cancionero enano. En la portada, la tienda, las peleas, los jefes y el final suena la música del juego.
