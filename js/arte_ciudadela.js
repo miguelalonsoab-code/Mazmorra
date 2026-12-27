@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 "use strict";
 /* La Mazmorra del Dragon - La Ciudadela Caida en pixel art [0.18]: Caballero Oscuro, Arquero Oscuro y el Guardian de la cueva.
  * Miran a la izquierda. Armaduras vacias con el fuego del dragon adentro [letra 9]; en el Guardian la 9 son las runas de Thrain. */

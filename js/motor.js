@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon - motor del juego (sin pantalla). Version web 0.2.
  * Las reglas copian las del .bat v7.0.1 y los numeros salen de js/datos.js,
  * que se genera desde el .bat con herramientas/extraer_datos.py.

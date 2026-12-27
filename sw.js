@@ -1,6 +1,7 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* Service worker: guarda el juego en el celular para que funcione sin internet.
  * Al publicar una version nueva, cambia CACHE para que los celulares la descarguen. */
-const CACHE = "mazmorra-web-0.32.2";
+const CACHE = "mazmorra-web-0.32.4";
 // los cantos pesan: se guardan la primera vez que suenan y no se borran al cambiar de version
 const VOCES = "mazmorra-voces-1";
 const ARCHIVOS = [

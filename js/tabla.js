@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon, version web - TABLA DE AMIGOS [0.32]
  * Un grupo de amigos comparte un codigo de 6 letras y ve los puntajes oficiales del desafio del dia.
  * En Firebase: tablas/<codigo>/creada, miembros/<id> = nombre, dias/<fecha>/<id> = { nom, p, piso, clase, gano, hora }.

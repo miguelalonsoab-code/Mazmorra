@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon - pantallas.
  * Cada escena del motor tiene su funcion de dibujo. Los botones llevan data-accion
  * y app.js decide que hacer con cada uno.
@@ -334,7 +335,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.32.2 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.32.4 | datos del juego ${esc(window.MD_DATOS.version_bat)}<br>© 2026 miguelalonsoab-code. Todos los derechos reservados.</p>
     </section>`;
   }
 

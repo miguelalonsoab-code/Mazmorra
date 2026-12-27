@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 "use strict";
 /* La Mazmorra del Dragon - los heroes en pixel art [0.15]. Miran a la derecha; pies en y=60, eje en x=30.
  * Cada clase se dibuja con lo que dice su historia en el Codice. Materiales por letra [de oscuro a claro]:

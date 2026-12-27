@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 "use strict";
 /* La Mazmorra del Dragon - escena de combate en pixel art [0.14].
  * No decide nada: el motor ya resolvio el turno y dejo sus golpes en s.fx; aqui solo se repiten en orden.

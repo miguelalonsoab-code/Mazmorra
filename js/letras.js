@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon, version web - LETRA DE LOS CANTOS [0.29]
  * Letra propia, una silaba por nota. "-" separa silabas, "_" une dos palabras que se cantan en una sola silaba.
  * Orden al cantar: a1, a2, coro, a3, coro. Las voces de voces/*.mp3 salen de aqui [herramientas/canto/]. */

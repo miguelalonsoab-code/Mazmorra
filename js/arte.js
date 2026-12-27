@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 "use strict";
 /* La Mazmorra del Dragon - pixel art dibujado con codigo.
  * Cada figura se arma por piezas sobre una rejilla de letras; cada letra es un tono de un material.

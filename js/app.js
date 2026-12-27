@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon - arranque, guardado y control de pantallas.
  * 0.12: el grupo tiene de 1 a 5 heroes completos. Esta pantalla siempre muestra a "tu" heroe
  * [indice yo: 0 en solitario y para quien crea la sala]. Quien crea la sala es el que manda:

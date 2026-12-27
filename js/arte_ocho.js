@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon - modo 8 bits [0.32].
  * No hay dibujos nuevos: toma el pixel art clasico y lo vuelve a armar como una consola de 8 bits.
  *   figura()  un personaje: bloques de 2x2, pocos colores por figura y contorno negro

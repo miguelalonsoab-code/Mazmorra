@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 "use strict";
 /* La Mazmorra del Dragon - El Que Espera Abajo, en pixel art [0.31]. Mira a la izquierda.
  * No tiene forma: es oscuridad que se levanta de la grieta, llena de ojos de tamanos distintos, con una mano demasiado larga.

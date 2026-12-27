@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon, version web - TUTORIAL [0.25]
  * Globos cortos en la primera pelea. No bloquean: se puede jugar con el globo abierto, y nunca tapan los botones de accion.
  *   MD_TUTORIAL.mostrar({ paso, clase, enemigos })  dibuja el globo del paso, o lo quita si paso es null

@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon, version web - SONIDO [0.22]
  * Efectos y musica hechos por codigo con WebAudio: no hay archivos que descargar y suena sin internet.
  *   MD_SONIDO.sonar("golpe", { v, tras })  un efecto; tras = espera en ms

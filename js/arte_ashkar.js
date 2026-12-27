@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 "use strict";
 /* La Mazmorra del Dragon - Ashkar, "el que guarda", en pixel art [0.19]. Mira a la izquierda.
  * qrst escamas negras, abcd membrana de las alas, efgh placas del pecho, mnop cuernos y garras, 9 el fuego que lleva dentro.

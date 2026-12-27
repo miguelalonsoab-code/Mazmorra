@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon, version web - GUARDADO EN LA NUBE [0.26]
  * Entra con Google y guarda la partida, el Codice, los logros y los records en Firebase, en nube/<tu id>.
  * Reglas del juego limpio entre celulares:

@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon, version web - ICONOS DE HABILIDAD [0.24]
  * 40 iconos de 16x16. Cada dibujo son 12 filas: con 12 letras va tal cual, con 6 se refleja a la derecha.
  *   MD_ICONOS.url("Mago", "habilidad")  ->  imagen lista para <img> */

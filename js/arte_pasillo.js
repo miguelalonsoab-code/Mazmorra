@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 "use strict";
 /* La Mazmorra del Dragon - Lo que hay en el pasillo, en pixel art [0.20]: Nell, el Altar de Sangre, la Fuente y el cofre.
  * Nell mira a la izquierda, hacia el heroe. Mismas letras de material que arte_heroes.js. */

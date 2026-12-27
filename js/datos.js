@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 // Generado por herramientas/extraer_datos.py desde el juego .bat. No editar a mano.
 window.MD_DATOS = {
  "version_bat": "v8.4",

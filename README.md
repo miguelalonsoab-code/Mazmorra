@@ -1,8 +1,18 @@
 # La Mazmorra del Dragón — versión web (PWA)
 
+**© 2026 miguelalonsoab-code. Todos los derechos reservados.** Se puede jugar gratis desde el enlace oficial, pero no copiar, modificar ni publicar el juego sin permiso escrito. Detalles en [LICENSE](LICENSE).
+
 Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigue siendo
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
+
+## Versión 0.32.4
+
+- El aviso de autor muestra el usuario de GitHub. El nombre completo está en `LICENSE`.
+
+## Versión 0.32.3
+
+- Aviso de derechos de autor en la portada, en el código y en `LICENSE`.
 
 ## Versión 0.32.2
 

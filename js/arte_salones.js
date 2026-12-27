@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 "use strict";
 /* La Mazmorra del Dragon - Los Salones de Guerra en pixel art [0.17]: Orco, Chaman Orco, Ladron y Gorrash.
  * Miran a la izquierda. Mismas letras de material que arte_heroes.js; qrst es la piel de orco. */

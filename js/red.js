@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon - conexion para el cooperativo online.
  * Dos transportes con la misma forma de uso:
  *  - Firebase Realtime Database [el real]: se carga solo al entrar al modo online.

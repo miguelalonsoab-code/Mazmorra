@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon, version web - MUSICA EPICA [0.27]
  * Composiciones propias para coro grave, cuernos, cuerdas, tambores y yunque. Sin archivos de audio:
  *   1. cada instrumento se "hornea" una vez en memoria [unas notas de muestra, hechas con muchas voces a la vez];

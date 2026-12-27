@@ -1,3 +1,4 @@
+/*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 "use strict";
 /* La Mazmorra del Dragon - el equipo que se ve sobre el heroe [0.21].
  * g.eq = [arma, casco, pechera, botas]; cada numero es 0 inicial, 1 comun, 2 raro, 3 epico, 4 legendario.

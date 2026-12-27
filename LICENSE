@@ -1,0 +1,41 @@
+La Mazmorra del Dragón
+© 2026 Miguel Alonso Clavo Bardales (miguelalonsoab-code en GitHub).
+Todos los derechos reservados.
+
+Este repositorio es público para poder jugar en línea. Que se pueda ver no
+significa que su contenido sea de uso libre.
+
+SE PERMITE
+- Jugar gratis desde el enlace oficial y compartir ese enlace.
+- Mostrar capturas y videos del juego, mencionando su nombre y a su autor.
+
+NO SE PERMITE sin autorización previa y por escrito del autor
+- Copiar, modificar, traducir o redistribuir el juego, completo o en parte.
+- Subirlo a Google Play, a otra tienda de aplicaciones o a otro sitio web.
+- Usar su código, dibujos, textos, personajes, historia, música o sonidos en
+  otro proyecto.
+- Venderlo, ponerle anuncios o ganar dinero con él.
+
+Lo anterior no limita lo que las condiciones de servicio de GitHub permiten
+hacer dentro de GitHub, ni lo que la ley permite sin autorización.
+
+MATERIAL DE TERCEROS
+Este aviso no cubre lo que pertenece a otros. Cada parte conserva su propia
+licencia:
+- Tipografías de fuentes/ (Atkinson Hyperlegible, Grenze Gotisch e IBM Plex
+  Mono): SIL Open Font License 1.1. El texto está en esa misma carpeta.
+- Firebase JavaScript SDK, en vendor/firebase/: Apache License 2.0, Google.
+- Grabación de canciones/: generada con Suno a partir de la letra de este
+  proyecto. Su uso sigue las condiciones de Suno.
+
+El juego se ofrece tal como está, sin garantías.
+
+Para pedir permiso, abre un "Issue" en este repositorio.
+
+----------------------------------------------------------------------------
+English summary: © 2026 Miguel Alonso Clavo Bardales (miguelalonsoab-code on GitHub).
+All rights reserved.
+The code is visible so the game can be played online. You may not copy,
+modify, redistribute, publish on app stores or sell this game, or any part of
+it, without prior written permission from the author. Third-party material
+keeps its own license, as listed above.
