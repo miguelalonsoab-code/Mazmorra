@@ -277,7 +277,7 @@ window.MD_ARTE = (() => {
   const TELA = "abcdefghuvwxABCD5678mnop", FUERZA = [0, 0.22, 0.56, 0.58, 0.62];
   function lienzo(g, pal, modo = "", luz = 1, capa = "", aura = "", n = 0, runas = null) {
     const cv = document.createElement("canvas"); cv.width = g.w; cv.height = g.h;
-    const x = cv.getContext("2d"), im = x.createImageData(g.w, g.h), P = { ...PAL[pal === "brasas" ? "clasico" : pal] };
+    const x = cv.getContext("2d"), im = x.createImageData(g.w, g.h), P = { ...PAL[PAL[pal] ? pal : "clasico"] };
     if (capa && typeof capa === "object") { const rgb = (v) => "#" + v.map((n) => n.toString(16).padStart(2, "0")).join(""); /* materiales propios de cada heroe */
       for (const [r, c] of Object.entries(capa)) { if (r.length === 1) { P[r] = c; continue; } const m = hex(c); [mez(m, [16, 14, 26], 0.6), mez(m, [16, 14, 26], 0.3), m, mez(m, [255, 240, 214], 0.36)].forEach((v, i) => { P[r[i]] = rgb(v); }); } }
     else if (capa) { const m = hex(capa), rgb = (v) => "#" + v.map((n) => n.toString(16).padStart(2, "0")).join(""); P.a = rgb(mez(m, [16, 14, 26], 0.62)); P.b = rgb(mez(m, [16, 14, 26], 0.36)); P.c = capa; P.d = rgb(mez(m, [255, 240, 214], 0.35)); }
@@ -314,7 +314,8 @@ window.MD_ARTE = (() => {
       if (modo === "hielo" && c !== "#") col = mez(col, [150, 214, 255], 0.5);
       im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; im.data[k + 3] = al;
     }
-    x.putImageData(im, 0, 0); return Object.assign(cv, { ex: g.ex, ey: g.ey, orbe: g.orbe, filo });
+    x.putImageData(im, 0, 0); Object.assign(cv, { ex: g.ex, ey: g.ey, orbe: g.orbe, filo });
+    return pal === "ocho" ? window.MD_OCHO.figura(cv, modo, aura, (i, j) => { const c = g.get(i, j); return "yzY90".includes(c) ? 1 : "KS".includes(c) ? 2 : 0; }, (g.ojos || []).filter(([i, j]) => "SQD".includes(g.get(i, j)))) : cv;
   }
 
   /* poses */

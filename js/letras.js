@@ -53,5 +53,11 @@
   const ORDEN = ["a1", "a2", "coro", "a3", "coro"];
   const limpio = (x) => x.replace(/-/g, "").replace(/_/g, " ").replace("Valdrén", "Valdren"); /* se canta aguda, se escribe como en el juego */
   const silabas = (x) => x.split(/[ -]+/).filter(Boolean);
-  window.MD_LETRAS = { L, ORDEN, limpio, silabas };
+  /* 0.32: canciones grabadas. versos = segundo en que empieza cada uno, en el orden de ORDEN [5 estrofas de 4].
+   * Para sumar otra: pon el mp3 en canciones/ y agrega aqui su linea. Si el archivo falta, suena la version de siempre. */
+  const GRABADAS = {
+    portada: { archivo: "canciones/las-puertas-de-valdren.mp3", vol: 0.85,
+      versos: [27.1, 32, 37.9, 44, 47.8, 53.9, 60, 65.8, 71.7, 77.4, 82, 88.2, 117, 122, 128, 134, 140, 145.5, 150.8, 156.8] },
+  };
+  window.MD_LETRAS = { L, ORDEN, GRABADAS, limpio, silabas };
 })();

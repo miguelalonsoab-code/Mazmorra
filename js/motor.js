@@ -459,11 +459,32 @@
     if (n.codice >= cfg("logro_codice")) logro("codice");
     if (n.bes - (COL.vistos.BES_PUERTA ? 1 : 0) >= TOTAL_BES - 1) logro("bestias");
   }
-  function registrarRecord(s) {
+  /* 0.32: premios para los invitados de una sala. La partida corre en el celular de quien la creo; aqui se anota lo que gano cada invitado,
+   * viaja con la partida [s.premios] y su celular lo cobra una sola vez con cobrarPremios. i = heroe, o null para todos. */
+  function premiar(s, x, i = null) {
+    for (let k = 1; k < nGrupo(s); k++) { if (i !== null && i !== k) continue; if (heroeDe(s, k).control !== "remoto") continue; s.premioN = (s.premioN || 0) + 1; (s.premios = s.premios || []).push({ n: s.premioN, i: k, ...x }); }
+    if (s.premios && s.premios.length > 60) s.premios = s.premios.slice(-60);
+  }
+  /* en el celular del invitado, con su heroe activo. desde = el ultimo premio ya cobrado. Devuelve hasta donde cobro y la pagina nueva, si hay */
+  function cobrarPremios(s, yo, desde = 0) {
+    let pagina = 0, n = desde; descubrirEquipo(s); if (s.combate) s.combate.enemigos.forEach((e) => { if (!e.eco) descubrirEnemigo(s, e); }); if (s.nivel >= 3) logro("nivel");
+    if (s.cofre) s.cofre.cola.forEach((x) => { if (x.rz && x.rz.tier === 3) logro("legendario"); if (x.clase === "accesorio") descubrir("ACC_" + x.item.cod); });
+    for (const p of s.premios || []) {
+      if (p.n <= desde) continue; n = Math.max(n, p.n); if (p.i !== yo) continue;
+      if (p.t === "logro" && Object.keys(LOGROS).includes(p.v)) logro(p.v);
+      else if (p.t === "hazanas") otorgar(String(p.v).split(" "));
+      else if (p.t === "pagina") { const k = [...Array(15).keys()].map((i) => i + 1).find((i) => !COL.paginas[i]); if (k && (k <= 10 || p.v)) { COL.paginas[k] = 1; pagina = k; } }
+      else if (p.t === "muro") grabarEnMuro(s, s, s.nom);
+    }
+    if (["derrota", "victoria_final", "epilogo"].includes(s.escena)) { const id = (s.online || {}).id || "sala"; COL.records = COL.records.filter((r) => r.id !== id); s.puestoRecord = registrarRecord(s, yo, id); }
+    return { n, pagina };
+  }
+  function grabarEnMuro(s, h, nombre) { const l = COL.carceleros || (COL.carceleros = []); l.push({ nom: String(nombre || h.nom || h.clase).slice(0, 16), clase: h.clase, nivel: s.nivel, dif: s.dificultad, fecha: hoy() }); if (l.length > 60) l.shift(); }
+  function registrarRecord(s, yo = 0, id = null) {
     if (s.diario) return 0; // el desafio del dia tiene su propia tabla
-    const otros = enGrupo(s) ? Array.from({ length: nGrupo(s) - 1 }, (_, k) => heroeDe(s, k + 1).clase) : [];
+    const otros = enGrupo(s) ? Array.from({ length: nGrupo(s) }, (_, k) => k).filter((k) => k !== yo).map((k) => heroeDe(s, k).clase) : [];
     const txt = `${s.sinVentajas ? "★ " : ""}${s.clase}${otros.length ? ` con ${otros.join(", ")}` : ""} nivel ${s.nivel} | ${DIFICULTAD[s.dificultad].nombre}${s.sinVentajas ? " sin ventajas" : ""}${s.sellada ? " | cerró la última puerta" : ""}`;
-    COL.records.push({ piso: s.piso, txt });
+    COL.records.push(id ? { piso: s.piso, txt, id } : { piso: s.piso, txt });
     COL.records.sort((a, b) => b.piso - a.piso);
     COL.records = COL.records.slice(0, 5);
     const pos = COL.records.findIndex((r) => r.piso === s.piso && r.txt === txt);
@@ -471,6 +492,7 @@
   }
   /* Las paginas salen en orden; las notas de Thrain [11-15] solo en el Abismo */
   function encontrarPagina(s) {
+    premiar(s, { t: "pagina", v: s.piso > 5 ? 1 : 0 });
     const n = [...Array(15).keys()].map((i) => i + 1).find((k) => !COL.paginas[k]);
     if (!n || (n > 10 && s.piso <= 5)) return 0;
     COL.paginas[n] = 1;
@@ -1080,7 +1102,7 @@
     if (conVida) { e.max = div(e.max * ESCALA_GRUPO.vida[n], 100); e.hp = e.max; }
     e.atk = div(e.atk * ESCALA_GRUPO.atk[n], 100);
   }
-  function nuevaHorda(s, extra = null) { const l = fijo(s, `horda${s.horda + (extra ? 0 : 1)}${extra || ""}`, () => armarHorda(s, extra)); s.combate.recibidoAntes = haz(s, 0).recibido; return l; }
+  function nuevaHorda(s, extra = null) { const l = fijo(s, `horda${s.horda + (extra ? 0 : 1)}${extra || ""}`, () => armarHorda(s, extra)); s.combate.recibidoAntes = haz(s, 0).recibido; if (enGrupo(s)) s.combate.recibidoG = Array.from({ length: nGrupo(s) }, (_, i) => haz(s, i).recibido); return l; }
   function armarHorda(s, extra = null) {
     if (!extra) s.horda += 1;
     const p = datosPiso(s);
@@ -3023,7 +3045,7 @@
   function elegirFinal(s, como, nombre) {
     if (s.escena !== "puerta_final") return false; s.final = como;
     if (como === "seguir") { fijo(s, "puerta", () => cadaHeroe(s, () => { s.cofre = generarCofre(s, 0, "tienda", "piso"); })); s.escena = "cofre"; cerrarDiario(s, false); return true; }
-    const h = heroeDe(s, 0); if (como === "quedarse") { const l = COL.carceleros || (COL.carceleros = []); l.push({ nom: String(nombre || h.nom || h.clase).slice(0, 16), clase: h.clase, nivel: s.nivel, dif: s.dificultad, fecha: hoy() }); if (l.length > 60) l.shift(); }
+    if (como === "quedarse") { grabarEnMuro(s, heroeDe(s, 0), nombre); premiar(s, { t: "muro" }); }
     s.puestoRecord = registrarRecord(s); s.escena = "epilogo"; return true;
   }
 
@@ -3105,7 +3127,7 @@
     const p = datosPiso(s);
     if (esFinal(s)) {
       s.escena = "victoria_final";
-      logro("dragon");
+      logro("dragon"); premiar(s, { t: "logro", v: "dragon" });
       encontrarPagina(s);
       log.push({ t: "jefe", m: "Ashkar cae. Por primera vez en tres siglos, la grieta queda en silencio." });
       return { log, fin: "victoria_final" };
@@ -3128,7 +3150,7 @@
     for (let i = 0; i < nGrupo(s); i++) sab = Math.max(sab, armadura(heroeDe(s, i), "casco", "SABIDURIA"));
     if (sab) xp = div(xp * (100 + sab), 100);
     if (COL.logros.bestias && !s.sinVentajas) xp = div(xp * 110, 100);
-    if (c.cant === 3) logro("horda");
+    if (c.cant === 3) { logro("horda"); premiar(s, { t: "logro", v: "horda" }); }
     // El oro: cada heroe gana lo que ganaria solo [con su Codicia y su anillo de Fortuna]
     let oroPrimero = 0;
     cadaHeroe(s, (i) => {
@@ -3547,17 +3569,27 @@
   const GOLPE_PESADO = 250; HAZANAS.GOLPE.como = HAZANAS.GOLPE.como.replace("{n}", GOLPE_PESADO);
   function hazana(id) { const h = COL.hazanas || (COL.hazanas = {}); if (h[id]) return; h[id] = 1; COL.recientes.push({ tipo: "logro", txt: `Hazaña: ${HAZANAS[id].nombre}. Ganas el título "${HAZANAS[id].titulo}".` }); }
   const clasesVencedoras = () => CLASES.filter((k) => (COL.hazanas || {})["C_" + k]);
-  /* se mira al ganar cada pelea, antes de repartir premios. Vale para el heroe de este celular [el primero del grupo] */
+  /* se mira al ganar cada pelea, antes de repartir premios: primero el heroe de este celular; los invitados cobran las suyas en el de ellos */
   function mirarHazanas(s) {
-    const c = s.combate, h = heroeDe(s, 0), z = haz(s, 0); if (!c) return; const jefe = (t) => c.enemigos.some((e) => e.tipo === t);
-    if (jefe("J") && s.registroPiso && !s.registroPiso.pociones) hazana("SECO"); if (c.cant === 3 && !c.extra && c.recibidoAntes !== undefined && z.recibido === c.recibidoAntes) hazana("INTACTO"); if (c.cant === 3 && !c.extra && c.turno <= 1) hazana("RAYO");
-    if (h.vida > 0 && h.vida * 10 <= h.vidaMax) hazana("FILO"); if (c.elites >= 2) hazana("ELITES"); if (c.extra === "guardian") hazana("CUEVA"); if (c.extra === "mimic") hazana("DIENTES"); if (z.mejor >= GOLPE_PESADO) hazana("GOLPE");
-    if (c.extra === "puerta") { hazana("PUERTA"); COL.paginas[16] = 1; }
-    if (!esFinal(s) || c.extra) return;
-    if (!c.quemo) hazana("PULMONES"); if (!s.hazanas.compro && !s.hazanas.parcial) hazana("AUSTERO"); if (nGrupo(s) >= 3 && !c.cayo) hazana("JUNTOS"); if (s.sinVentajas) hazana("PURO"); if (s.dificultad >= 2) hazana("DURO"); if (s.dificultad >= 3) hazana("PESADILLA");
-    (COL.hazanas = COL.hazanas || {})["C_" + h.clase] = 1; if (clasesVencedoras().length === CLASES.length) hazana("CAMINOS");
+    if (!s.combate) return; otorgar(hazanasDe(s, 0));
+    for (let i = 1; i < nGrupo(s); i++) if (heroeDe(s, i).control === "remoto") { const l = hazanasDe(s, i); if (l.length) premiar(s, { t: "hazanas", v: l.join(" ") }, i); }
   }
-  const gasto = (s) => { haz(s); if (activoDe(s) === 0) s.hazanas.compro = 1; };
+  function otorgar(l) {
+    l.forEach((id) => {
+      if (id === "PUERTA") COL.paginas[16] = 1;
+      if (id.startsWith("C_")) { if (!CLASES.includes(id.slice(2))) return; (COL.hazanas = COL.hazanas || {})[id] = 1; if (clasesVencedoras().length === CLASES.length) hazana("CAMINOS"); } else if (Object.keys(HAZANAS).includes(id)) hazana(id);
+    });
+  }
+  function hazanasDe(s, i) {
+    const l = [], hazana = (id) => l.push(id), c = s.combate, h = heroeDe(s, i), z = haz(s, i), antes = i ? (c.recibidoG || [])[i] : c.recibidoAntes, jefe = (t) => c.enemigos.some((e) => e.tipo === t);
+    if (jefe("J") && s.registroPiso && !s.registroPiso.pociones) hazana("SECO"); if (c.cant === 3 && !c.extra && antes !== undefined && z.recibido === antes) hazana("INTACTO"); if (c.cant === 3 && !c.extra && c.turno <= 1) hazana("RAYO");
+    if (h.vida > 0 && h.vida * 10 <= h.vidaMax) hazana("FILO"); if (c.elites >= 2) hazana("ELITES"); if (c.extra === "guardian") hazana("CUEVA"); if (c.extra === "mimic") hazana("DIENTES"); if (z.mejor >= GOLPE_PESADO) hazana("GOLPE");
+    if (c.extra === "puerta") hazana("PUERTA");
+    if (!esFinal(s) || c.extra) return l;
+    if (!c.quemo) hazana("PULMONES"); if (!(i ? (s.hazanas.comproG || {})[i] : s.hazanas.compro) && !s.hazanas.parcial) hazana("AUSTERO"); if (nGrupo(s) >= 3 && !c.cayo) hazana("JUNTOS"); if (s.sinVentajas) hazana("PURO"); if (s.dificultad >= 2) hazana("DURO"); if (s.dificultad >= 3) hazana("PESADILLA");
+    hazana("C_" + h.clase); return l;
+  }
+  const gasto = (s) => { haz(s); const i = activoDe(s); if (i === 0) s.hazanas.compro = 1; else (s.hazanas.comproG = s.hazanas.comproG || {})[i] = 1; };
 
   /* ------------------------------------------------------------ DESAFIO DEL DIA [0.30] */
   const hoy = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -3988,7 +4020,7 @@
     CLASES, INFO_CLASE, DIFICULTAD, AFIJOS,
     talento, talentoPendiente, elegirTalento, salirIntro, decidirContrato, decidirGuardian, textoContrato,
     crearEvento, resolverEvento, comprarNell, cerrarEvento, pocionPasillo, comprarFragmento, compararObjeto, compararReceta, objetoReceta,
-    usarColeccion, coleccion: () => COL, contarColeccion, LOGROS, descubrir, encontrarPagina, registrarRecord,
+    cobrarPremios, usarColeccion, coleccion: () => COL, contarColeccion, LOGROS, descubrir, encontrarPagina, registrarRecord,
     haz, marcarHazanas, descenderAbismo, terminarPartida, presionAbismo, COMPANEROS, tipoPiso: pd, esFinal,
     MAX_GRUPO, ESCALA_GRUPO, nGrupo, enGrupo, heroeDe, combateDe, nombreDe, activar, grupo, vivosGrupo, escenaDe, pendientes,
     TRAMPAS, RUNAS_R, CONJUROS, CANCIONES, nombreTrampa, nombreCancion, trampasDisponibles, trampasMax, tablillaMax, claveConjuro,

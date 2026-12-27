@@ -51,7 +51,7 @@ window.MD_ARTE_HEROES = (Rejilla) => {
     g.tono([[x - 8, y - 8], [x - 3, y - 8], [x - 2, y + 2], [x + f[2][0] - 1, y + f[2][1]], [x + f[3][0], y + f[3][1]], [x - 8, y + 3]], -1).linea(x - 1, y + f[2][1] - 2, x + 5, y + f[2][1] - 2, -1);
     g.mapa(x + 8, y + n[1], n[0]);
     if (ojos) {
-      const [a, b] = OJOS[ojo]; g.mapa(x - (a[0].length > 2 ? 1 : 0), y - 1, a).mapa(x + 5, y - 1, b);
+      const [a, b] = OJOS[ojo]; const d = [g.dx || 0, g.dy || 0]; g.ojos = [[x + 1 + d[0], y + d[1]], [x + 6 + d[0], y + d[1]]]; g.mapa(x - (a[0].length > 2 ? 1 : 0), y - 1, a).mapa(x + 5, y - 1, b);
       const c = (x0, y0, x1, y1) => g.linea(x0, y0, x1, y1, ceja);
       if (cejas === "enojo") { c(x - 2, y - 4, x + 2, y - 2); c(x + 5, y - 2, x + 8, y - 4); } else if (cejas === "gruesa") { c(x - 2, y - 3, x + 2, y - 3); c(x - 2, y - 4, x + 1, y - 4); c(x + 5, y - 3, x + 8, y - 3); c(x + 5, y - 4, x + 7, y - 4); }
       else if (cejas === "alta") { c(x - 1, y - 4, x + 2, y - 5); c(x + 5, y - 5, x + 7, y - 4); } else if (cejas === "picara") { c(x - 1, y - 3, x + 2, y - 2); c(x + 4, y - 4, x + 7, y - 5); } else if (cejas === "caida") { c(x - 2, y - 2, x + 1, y - 4); c(x + 5, y - 4, x + 8, y - 2); }

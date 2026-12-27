@@ -46,6 +46,8 @@ window.MD_ESCENA = (() => {
     D: { entra: ["Ashkar", "Vuelve arriba. Lo que guardo no debe despertar."], abismo: ["Dragón del Abismo", "Otro más que viene a abrir la puerta."], furia: ["Ashkar", "¡Si caigo, nadie cerrará la grieta!"], furiaAbismo: ["Dragón del Abismo", "¡No pasarás de esta grieta!"] },
   };
   const habla = (spr, que) => { const f = FRASES[spr] && FRASES[spr][que]; if (f) rotulo(f[1], f[0], 2900); };
+  /* 0.32: en 8 bits todo cae en bloques de 2x2 */
+  const ESTILO = { oscuro: "brasas", ocho: "ocho" }, ent = (v) => (estilo === "ocho" ? Math.round(v / 2) * 2 : Math.round(v));
   const mover = (n, ms, fn) => new Promise((ok) => { ms *= lento; const i = performance.now(); const p = (h) => { if (!vivo(n)) return; const q = Math.min(1, Math.max(0, (h - i) / ms)); fn(q); if (q < 1) requestAnimationFrame(p); else ok(true); }; requestAnimationFrame(p); });
   const espera = (n, ms) => new Promise((ok) => setTimeout(() => { if (vivo(n)) ok(true); }, ms * lento));
 
@@ -311,7 +313,7 @@ window.MD_ESCENA = (() => {
   function figura(o, quien, md, aura) {
     const p = o.pose, n = quieto ? 0 : Math.floor((t + o.x * 13) / (p === "quieto" ? 230 : 120));
     const v = A.sprite(quien, p, n, estilo, o.flash > 0 ? "golpe" : md, aura), inv = md === "espectro";
-    const x = Math.round(o.x + o.dx), y = Math.round(o.y + o.dy), a = x - (inv ? v.width - v.ex : v.ex), al = Math.round(v.height * (1 - o.corte)); if (al < 1) return [x, y];
+    const x = ent(o.x + o.dx), y = ent(o.y + o.dy), a = x - (inv ? v.width - v.ex : v.ex), al = ent(v.height * (1 - o.corte)); if (al < 1) return [x, y];
     cx.save(); if (inv && GRANDE[quien]) { const z = GRANDE[quien].esp, w2 = Math.round(v.width * z), h2 = Math.round(v.height * z); cx.translate(x, y); cx.scale(-1, 1); cx.drawImage(v, 0, 0, v.width, v.height, -Math.round(v.ex * z), -Math.round(v.ey * z) + 2, w2, h2); cx.restore(); return [x, y - 30]; }
     if (o.eco) { const z = GRANDE[quien].esp, w2 = Math.round(v.width * z), h2 = Math.round(v.height * z), v2 = A.sprite(quien, p, n, estilo, "espectro"); cx.globalAlpha = 0.9 * (1 - o.corte); cx.drawImage(v2, 0, 0, v.width, v.height, x - Math.round(v.ex * z), y - Math.round(v.ey * z) + 2, w2, h2); if (o.flash > 0) { cx.globalAlpha = 0.6; cx.drawImage(v, 0, 0, v.width, v.height, x - Math.round(v.ex * z), y - Math.round(v.ey * z) + 2, w2, h2); } cx.restore(); return [x, y - 30]; }
     if (inv) { cx.translate(2 * a + v.width, 0); cx.scale(-1, 1); }
@@ -323,7 +325,7 @@ window.MD_ESCENA = (() => {
   const lugarAlma = (i) => { const h = heroes[yo] || heroes[0], a = t / 900 + (i * 6.283) / Math.max(3, almas); return [h.x - 15 + Math.cos(a) * 11, h.y - 58 + Math.sin(a) * 5]; };
   const NUM = { 0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 3, 1, 7], 4: [5, 5, 7, 1, 1], 5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 2, 2, 2], 8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7], "+": [0, 2, 7, 2, 0] };
   function numero(n) {
-    const g = n.g || 2, x0 = Math.max(2, Math.min(W - n.v.length * 4 * g, Math.round(n.x) - n.v.length * 2 * g)), y0 = Math.max(2, Math.round(n.y - 15 * Math.sin(Math.min(1, n.t / 260) * 1.57)));
+    const g = n.g || 2, x0 = ent(Math.max(2, Math.min(W - n.v.length * 4 * g, Math.round(n.x) - n.v.length * 2 * g))), y0 = Math.max(2, ent(n.y - 15 * Math.sin(Math.min(1, n.t / 260) * 1.57)));
     for (const [c, o] of [["#0c0c14", 1], [n.c, 0]]) { cx.fillStyle = c; [...n.v].forEach((d, i) => (NUM[d] || []).forEach((f, j) => { for (let b = 0; b < 3; b++) if (f & (4 >> b)) cx.fillRect(x0 + (i * 4 + b) * g - o, y0 + j * g - o, g + o * 2, g + o * 2); })); }
   }
   const ESTRELLA = ["#ffe08a", "#fff3dc", "#e2a43b"];
@@ -344,7 +346,11 @@ window.MD_ESCENA = (() => {
     if (e.atr) { for (const k of [-1, 1]) { px(x + (k < 0 ? -13 : 7), y - 1, "#6b7078", 7, 2); for (let d = 0; d < 3; d++) px(x + k * (6 + d * 3) - 1, y - 4, "#dfe2da", 1, 3); } }
     if (e.apunta) { const p = Math.floor(t / 220) % 2; px(x - 1, y - alto - 8, "#14121c", 4, 9); px(x, y - alto - 7, p ? "#ff5a4a" : "#ffd76a", 2, 4); px(x, y - alto - 2, p ? "#ff5a4a" : "#ffd76a", 2, 2); }
     if (e.marca) { const c = "#e8785a"; for (const k of [-1, 1]) for (const h of [0, 1]) { const a = x + k * 19, b = h ? y + 2 : y - alto; px(k < 0 ? a : a - 4, b, c, 5, 1); px(a, h ? b - 4 : b, c, 1, 5); } }
-    if (GRANDE[e.spr]) { if (i === objetivo) mira(x + GRANDE[e.spr].mira[0], y + GRANDE[e.spr].mira[1]); return; }
+    if (estilo !== "ocho") medidor(e, i, alto);
+  }
+  /* vida y flecha de tu objetivo */
+  function medidor(e, i, alto) {
+    const x = e.x + e.dx, y = e.y; if (GRANDE[e.spr]) { if (i === objetivo) mira(x + GRANDE[e.spr].mira[0], y + GRANDE[e.spr].mira[1]); return; }
     const an = 26, w = Math.round((an - 2) * Math.max(0, e.hp) / e.max), bx = Math.round(x - an / 2), by = Math.round(y + 5); px(bx, by, "#0c0e14", an, 4); px(bx + 1, by + 1, "#4a2326", an - 2, 2); if (w > 0) { px(bx + 1, by + 1, "#d04a50", w, 2); px(bx + 1, by + 1, "#ef8a86", w, 1); }
     if (i === objetivo) mira(x, y - alto - 11);
   }
@@ -367,12 +373,12 @@ window.MD_ESCENA = (() => {
   const ALTURA = { Z: 44, Q: 100, G: 48, GC: 54, L: 28, LS: 18, M: 40, S: 54, SA: 56, N: 66, O: 66, OC: 74, R: 62, RO: 104, K: 72, KA: 66, NO: 78, W: 90, D: 96 };
   function cuadro(dt) {
     t += dt; const q = tiembla > 0 && !quieto ? tiembla : 0; tiembla = Math.max(0, tiembla - dt / 60);
-    cx.setTransform(1, 0, 0, 1, Math.round(azar(-q, q)), Math.round(azar(-q, q) * 0.6) - sube); if (!fondo) return; cx.drawImage(fondo, 0, 0);
+    cx.setTransform(1, 0, 0, 1, ent(azar(-q, q)), ent(azar(-q, q) * 0.6) - sube); if (!fondo) return; const ocho = estilo === "ocho"; cx.drawImage(ocho ? fondo.ocho || (fondo.ocho = window.MD_OCHO.fondo(fondo)) : fondo, 0, 0);
     if (estilo === "brasas") { cx.fillStyle = "rgba(9,10,18,.5)"; cx.fillRect(-6, -6, W + 12, ALTO + 12); }
     fondo.luces.forEach((l) => llama(...l));
     if (fondo.grieta) { cx.globalCompositeOperation = "lighter"; const q = quieto ? 0.5 : 0.5 + Math.sin(t / 520) * 0.5; fondo.grieta.forEach(([a, b, l], i) => { cx.fillStyle = `rgba(${fondo.tonoGrieta},${0.05 + q * 0.05})`; cx.fillRect(a - 7, b - 6, l + 14, 14); cx.fillStyle = `rgba(${fondo.tonoGrieta},${0.12 + q * 0.12})`; cx.fillRect(a - 2, b - 2, l + 4, 5); if (!quieto && Math.random() < 0.006) parts.push({ x: a + azar(0, l), y: b, vx: azar(-3, 3), vy: azar(-34, -14), v: 1300, c: "#b08aff", n: 1 }); }); cx.globalCompositeOperation = "source-over"; }
     if (modo === "tienda") {
-      const v = A.sprite("Tobias", !quieto && t % 4200 < 160 ? "guino" : "quieto", Math.floor(t / 420), estilo); cx.drawImage(v, Math.round(W / 2) - v.ex, 76 - v.ey + 8); mostrador(W, 76);
+      const v = A.sprite("Tobias", !quieto && t % 4200 < 160 ? "guino" : "quieto", Math.floor(t / 420), estilo); cx.drawImage(v, ent(W / 2) - v.ex, 76 - v.ey + 8); mostrador(W, 76);
     } else {
       if (circulo) for (let i = 0; i < 40 * circulo.q; i++) { const a = (i / 40) * 6.283 + t / 500; px(circulo.x + Math.cos(a) * 19, circulo.y + Math.sin(a) * 5, i % 3 ? "#8fa2ff" : "#f2f4ff"); }
       if (estado.trazos !== undefined) runaPared(estado.trazos);
@@ -388,7 +394,7 @@ window.MD_ESCENA = (() => {
         else { figura(o, o.fig || o.spr, estado.hie ? "hielo" : "", AURA[o.afijo] || ""); adornos(o, i, ALTURA[o.spr] || 48); }
       }
       if (heroes[yo] && !heroes[yo].caido) for (let i = 0; i < almas; i++) alma(...lugarAlma(i), i);
-      enemigos.forEach((e) => { if (GRANDE[e.spr] && e.ver) barraJefe(e); });
+      if (!ocho) enemigos.forEach((e) => { if (GRANDE[e.spr] && e.ver) barraJefe(e); });
       heroes.forEach((h) => { if (h.canta && !quieto && Math.random() < 0.035) efs.push({ k: "nota", x: h.x + azar(-14, 16), y: h.y - 62, t: 0, dur: 1100, c: Math.random() < 0.5 ? "#f0b8ff" : "#ffd76a", f: Math.random() < 0.5 }); });
       efs = efs.filter((e) => { e.t += dt; const q = e.t / e.dur; if (q >= 1) return false; if (q >= 0) EFECTO[e.k](e, q); return true; });
       if (rayo && orbe && enemigos[rayo.i]) { const e = enemigos[rayo.i]; for (let i = 0; i < 46; i++) { const f = (i / 46 + t / 700) % 1, a = e.x - 4 + (orbe[0] - e.x + 4) * f, b = e.y - 22 + (orbe[1] - e.y + 22) * f - Math.sin(f * 3.14) * 14 + Math.sin(f * 16 + t / 90) * 4; px(a, b, i % 4 === 0 ? "#ffd0d8" : i % 2 ? "#d83a52" : "#8a1f3c", i % 3 ? 2 : 3, 2); } }
@@ -398,6 +404,7 @@ window.MD_ESCENA = (() => {
     if (fondo.ceniza && modo !== "tienda" && !quieto && Math.random() < 0.09) parts.push({ x: azar(0, W), y: azar(0, 30), vx: azar(-9, 3), vy: azar(9, 20), v: 3600, c: Math.random() < 0.35 ? "#ff8a3a" : "#6b6f7c" });
     parts = parts.filter((p) => { p.v -= dt; p.x += (p.vx * dt) / 1000; p.y += (p.vy * dt) / 1000; p.vy += ((p.g || 0) * dt) / 1000; if (p.g && p.y > SUELO + 8) { p.y = SUELO + 8; p.vx *= 0.8; p.vy = 0; } if (p.alma) alma(p.x, p.y, p.f || 0); else px(p.x, p.y, p.c, p.n || 1, p.m || p.n || 1); return p.v > 0; });
     if (tinte > 0) { cx.fillStyle = `rgba(${colorTinte},${(Math.round(tinte * 5) / 5) * 0.36})`; cx.fillRect(-6, -6, W + 12, ALTO + 12); }
+    if (ocho) { window.MD_OCHO.cuadro(cv, cx); if (modo === "combate") enemigos.forEach((e, i) => { if (!e.ver) return; medidor(e, i, ALTURA[e.spr] || 48); if (GRANDE[e.spr]) barraJefe(e); }); } /* la vida, la flecha y los numeros van despues, para que se lean */
     nums = nums.filter((n) => { if (n.espera > 0) { n.espera -= dt; if (n.espera <= 0) hacerLugar(n); return true; } n.t += dt; numero(n); return n.t < 900; });
   }
   function ciclo(h) { if (!cv.isConnected) { corriendo = false; return; } const d = h - antes; if (d >= 30) { antes = h; cuadro(Math.max(0, Math.min(60, d)) / lento); } requestAnimationFrame(ciclo); }
@@ -781,7 +788,7 @@ window.MD_ESCENA = (() => {
   }
   function preparar(nodo, md, graficos, abismo, zona = 1, jefe = false, corto = false, exacto = 0) {
     sube = corto && md === "pasillo" ? ALTO - ALTO_CORTO : 0; if (md !== "pasillo") { cosas = []; pas = null; }
-    estilo = graficos === "oscuro" ? "brasas" : "clasico"; if (!exacto) cv.style.marginTop = ""; const an = nodo.clientWidth || 360, e = exacto || (an > 620 ? 3 : 2), w = Math.ceil(an / e), h = md === "tienda" ? ALTO_TIENDA : corto ? ALTO_CORTO : ALTO, k = [w, h, md, abismo, zona, jefe].join();
+    estilo = ESTILO[graficos] || "clasico"; if (!exacto) cv.style.marginTop = ""; const an = nodo.clientWidth || 360, e = exacto || (an > 620 ? 3 : 2), w = Math.ceil(an / e), h = md === "tienda" ? ALTO_TIENDA : corto ? ALTO_CORTO : ALTO, k = [w, h, md, abismo, zona, jefe].join();
     if (fondo && fondo.k === k) { esc = e; } else { W = w; esc = e; cv.width = w; cv.height = h; fondo = md === "tienda" ? fondoTienda(w, h) : FONDO[zona](w, ALTO, abismo, jefe); fondo.k = k; }
     if (modo !== md) { parts = []; nums = []; efs = []; } modo = md; cv.style.width = w * e + "px"; cv.style.height = h * e + "px"; nodo.prepend(cv); arrancar();
   }
@@ -904,7 +911,7 @@ window.MD_ESCENA = (() => {
   /* retratos: el heroe respirando junto a su nombre */
   let latido = 0;
   function retratos(raiz, graficos) {
-    const est = graficos === "oscuro" ? "brasas" : "clasico", huecos = [...raiz.querySelectorAll("[data-retrato]")]; clearInterval(latido); if (!huecos.length) return;
+    const est = ESTILO[graficos] || "clasico", huecos = [...raiz.querySelectorAll("[data-retrato]")]; clearInterval(latido); if (!huecos.length) return;
     const lista = huecos.map((h, i) => { const c = document.createElement("canvas"), am = h.classList.contains("amplio"); c.width = am ? 92 : 70; c.height = am ? 90 : 76; h.replaceChildren(c); return [c, h.dataset.retrato, i, am ? 36 : 28]; });
     const pintar = (k) => lista.forEach(([c, q, i, ox]) => { const x = c.getContext("2d"), v = A.sprite(q, "quieto", k + i, est), pie = c.height - 3; if (q === "Q") { if (c.width !== 184) { c.width = 184; c.height = 146; } const m = A.sprite("Q", k % 24 > 19 ? "abre" : "quieto", k >> 1, est); x.clearRect(0, 0, 184, 146); x.drawImage(m, 0, -2); return; } x.clearRect(0, 0, c.width, c.height); x.fillStyle = "rgba(8,8,14,.4)"; [[-13, -1, 30], [-16, 0, 36], [-13, 1, 30]].forEach(([a, b, w]) => x.fillRect(ox + a, pie + b, w, 1)); x.drawImage(v, ox - v.ex, pie - v.ey); });
     let k = 0; pintar(0); if (!quieto) latido = setInterval(() => { if (!lista[0][0].isConnected) clearInterval(latido); else pintar(++k); }, 260);

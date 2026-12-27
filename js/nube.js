@@ -41,7 +41,7 @@
   function unir(mia, otra) {
     if (!otra) return mia; const r = { ...mia };
     ["vistos", "paginas", "logros"].forEach((k) => { r[k] = { ...(otra[k] || {}), ...(mia[k] || {}) }; });
-    const ya = new Set(); r.records = [...(mia.records || []), ...(otra.records || [])].filter((x) => { const k = x.piso + "|" + x.txt; if (ya.has(k)) return false; ya.add(k); return true; }).sort((a, b) => b.piso - a.piso).slice(0, 5);
+    const ya = new Set(); r.records = [...(mia.records || []), ...(otra.records || [])].filter((x) => { const k = x.piso + "|" + x.txt; if (ya.has(k)) return false; ya.add(k); return true; }).sort((a, b) => b.piso - a.piso).filter((x) => { if (!x.id) return true; if (ya.has(x.id)) return false; ya.add(x.id); return true; }).slice(0, 5); /* de una misma sala queda lo mas hondo */
     if (mia.marcas || otra.marcas) { const a = mia.marcas || {}, b = otra.marcas || {}; r.marcas = { dano: Math.max(a.dano || 0, b.dano || 0), mejor: Math.max(a.mejor || 0, b.mejor || 0) }; }
     r.hazanas = { ...(otra.hazanas || {}), ...(mia.hazanas || {}) }; r.diario = { ...(otra.diario || {}) };
     Object.entries(mia.diario || {}).forEach(([f, d]) => { const o = r.diario[f]; if (!o || (o.sigue && !d.sigue) || (!!o.sigue === !!d.sigue && d.p >= o.p)) r.diario[f] = d; }); /* de cada dia queda el terminado, o el mejor */

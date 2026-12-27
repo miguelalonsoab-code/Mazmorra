@@ -856,7 +856,7 @@ button.ficha:focus-visible { outline: 2px solid var(--heroe); outline-offset: 1p
 .con-escena .enemigo .etiquetas, .con-escena .enemigo .chip { font-size: 0.8rem; line-height: 1.25; }
 .con-escena .enemigo.caido { opacity: 0.4; }
 .espectro.sin-sprite { grid-template-columns: minmax(0, 1fr); }
-.graficos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.graficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
 .graficos .pestana { display: grid; gap: 2px; align-content: start; padding: var(--s2); text-align: left; min-height: 72px; }
 .graficos .pestana .cifra { font-size: 0.8rem; line-height: 1.25; }
 .mando { z-index: 3; } /* las barras de los enemigos no se asoman por encima */
@@ -1120,3 +1120,17 @@ p.grabado { text-align: center; margin: 0; }
 .muro { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .muro li { display: grid; padding: 10px 14px; background: var(--piedra); border-bottom: 2px solid #171c22; }
 .retrato.sellado canvas { filter: drop-shadow(0 0 5px rgba(170, 130, 255, 0.75)); }
+
+/* 0.32: tabla de amigos */
+.tabla-amigos { display: grid; gap: 10px; }
+.tabla-amigos h3, .tabla-amigos p { margin: 0; }
+.codigo-tabla { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; background: var(--piedra); border: 1px solid var(--veta); }
+.codigo-tabla b { display: block; font-size: 1.5rem; letter-spacing: 0.12em; line-height: 1.1; }
+.codigo-tabla .boton { width: auto; min-width: 104px; }
+.ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ranking li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--piedra); }
+.ranking li:first-child { background: #3a3426; }
+.ranking .yo { outline: 1px solid var(--oro); outline-offset: -1px; }
+.ranking .puesto-n { width: 1em; font-family: var(--titulo); font-size: 1.5rem; line-height: 1; color: var(--brasa); }
+.ranking .quien { flex: 1 1 0; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.ranking .pts { font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -1,0 +1,73 @@
+/* La Mazmorra del Dragon, version web - TABLA DE AMIGOS [0.32]
+ * Un grupo de amigos comparte un codigo de 6 letras y ve los puntajes oficiales del desafio del dia.
+ * En Firebase: tablas/<codigo>/creada, miembros/<id> = nombre, dias/<fecha>/<id> = { nom, p, piso, clase, gano, hora }.
+ * Solo lee quien esta en la tabla, cada uno escribe lo suyo y un puntaje no se puede cambiar [lo cuidan las reglas].
+ * Este archivo no toca la pantalla: avisa con alCambiar() y app.js dibuja. */
+(function () {
+  "use strict";
+  const CLAVE = "md_tabla_v1", LETRAS = "ACDEFHJKLMNPRTUVWXY3479"; // { cod, nom, desde, enviados: { fecha: 1 } }
+  let red = null, uid = "", dep = null, enCurso = null;
+  const est = { fase: "nada", error: "", dias: {}, miembros: {} }; // nada | cargando | lista | error
+  const leerMem = () => { try { const m = JSON.parse(localStorage.getItem(CLAVE) || "null"); return m && /^[A-Z0-9]{6}$/.test(m.cod) ? m : null; } catch (e) { return null; } };
+  const ponerMem = (m) => { try { if (m) localStorage.setItem(CLAVE, JSON.stringify(m)); else localStorage.removeItem(CLAVE); } catch (e) { /* sin almacenamiento */ } };
+  const avisa = (o) => { Object.assign(est, o); if (dep) dep.alCambiar(); };
+  const conTiempo = (p, ms = 12000) => Promise.race([p, new Promise((_, mal) => setTimeout(() => mal(new Error("tiempo")), ms))]);
+  const sinPermiso = (e) => /permission.denied/i.test(((e && e.code) || "") + ((e && e.message) || ""));
+  const porque = (e) => (e && e.propio ? e.message : sinPermiso(e) ? "Firebase no dio permiso. Si acabas de actualizar el juego, falta publicar las reglas nuevas." : "No se pudo conectar. Revisa tu internet; tu puntaje se envía la próxima vez.");
+  const propio = (t) => Object.assign(new Error(t), { propio: true });
+  const ruta = (cod, r) => `tablas/${cod}/${r}`;
+  async function conectar() { if (uid) return; red = window.MD_RED.crear(); if (!red) throw propio("Falta configurar Firebase."); uid = await conTiempo(red.iniciar(), 20000); }
+  /* de lunes a hoy */
+  function semana(hoy) { const [a, m, d] = hoy.split("-").map(Number), x = new Date(a, m - 1, d), n = (x.getDay() + 6) % 7; return Array.from({ length: n + 1 }, (_, i) => dep.fecha(new Date(a, m - 1, d - n + i))); }
+
+  /* manda los desafios oficiales terminados desde que entraste a la tabla. Un dia ya enviado no se repite */
+  async function enviar(m) {
+    const dias = dep.dias();
+    for (const f of Object.keys(dias).filter((k) => k >= m.desde && !m.enviados[k] && !dias[k].sigue).sort().slice(-7)) {
+      const d = dias[f];
+      try { await conTiempo(red.escribir(ruta(m.cod, `dias/${f}/${uid}`), { nom: m.nom, p: d.p, piso: d.piso, clase: d.clase, gano: d.gano ? 1 : 0, hora: red.ahora ? red.ahora() : Date.now() })); }
+      catch (e) { if (!sinPermiso(e)) throw e; const ya = await conTiempo(red.leer(ruta(m.cod, `dias/${f}/${uid}`))); if (!ya) throw e; } /* ya estaba enviado */
+      m.enviados[f] = 1; ponerMem(m);
+    }
+  }
+  /* un nombre = una persona: si alguien entra con Google, su identidad en Firebase cambia pero sigue siendo la misma fila */
+  const llave = (n) => String(n || "?").slice(0, 12).trim().toLowerCase();
+  function unicos(l) { const q = {}; l.forEach((x) => { const k = llave(x.nom); if (!q[k] || x.p > q[k].p) q[k] = { ...x, yo: x.yo || !!(q[k] && q[k].yo) }; else if (x.yo) q[k].yo = true; }); return Object.values(q); }
+  const limpia = (x) => (x && typeof x === "object" ? Object.entries(x).filter(([, v]) => v && typeof v.p === "number").map(([u, v]) => ({ uid: u, yo: u === uid, nom: String(v.nom || "?").slice(0, 12), p: Math.max(0, Math.round(v.p)), piso: Math.round(+v.piso || 1), clase: String(v.clase || ""), gano: !!v.gano, hora: +v.hora || 0 })) : []);
+  async function traer(m) {
+    /* si entraste con Google o cambiaste de equipo, tu identidad es otra: se vuelve a anotar tu nombre */
+    let mi = null; try { mi = await conTiempo(red.leer(ruta(m.cod, "miembros"))); } catch (e) { if (!sinPermiso(e)) throw e; }
+    if (!mi || !mi[uid]) { await conTiempo(red.escribir(ruta(m.cod, `miembros/${uid}`), m.nom)); mi = await conTiempo(red.leer(ruta(m.cod, "miembros"))); }
+    await enviar(m); const fs = semana(dep.hoy()), r = await Promise.all(fs.map((f) => conTiempo(red.leer(ruta(m.cod, `dias/${f}`))))), dias = {}; fs.forEach((f, i) => { dias[f] = unicos(limpia(r[i]).map((x) => ({ ...x, yo: x.yo || llave(x.nom) === llave(m.nom) }))); });
+    est.dias = dias; est.miembros = Object.fromEntries(Object.entries(mi || {}).map(([u, n]) => [u, String(n).slice(0, 12)]));
+  }
+  function refrescar() {
+    const m = leerMem(); if (!m) return Promise.resolve(); if (enCurso) return enCurso; avisa({ fase: "cargando", error: "" });
+    enCurso = (async () => { try { await conectar(); await traer(m); avisa({ fase: "lista" }); } catch (e) { avisa({ fase: "error", error: porque(e) }); } finally { enCurso = null; } })(); return enCurso;
+  }
+  const nombreDe = (n) => { n = String(n || "").trim().slice(0, 12); if (!n) throw propio("Escribe tu nombre: es el que verán tus amigos."); return n; };
+  async function entrar(cod, nom, nueva) {
+    try {
+      nom = nombreDe(nom); if (!nueva) { cod = String(cod || "").trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(cod)) throw propio("El código tiene 6 letras o números."); }
+      avisa({ fase: "cargando", error: "" }); await conectar();
+      if (nueva) { cod = ""; for (let i = 0; i < 6 && !cod; i++) { const c = Array.from({ length: 6 }, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join(""); if (await conTiempo(red.reclamar(ruta(c, "creada"), Date.now()))) cod = c; } if (!cod) throw propio("No se pudo crear la tabla. Intenta otra vez."); }
+      else if (!(await conTiempo(red.leer(ruta(cod, "creada"))))) throw propio("No existe una tabla con ese código.");
+      const m = { cod, nom, desde: dep.hoy(), enviados: {} }; await conTiempo(red.escribir(ruta(cod, `miembros/${uid}`), nom)); const mi = (await conTiempo(red.leer(ruta(cod, "miembros")))) || {};
+      if (Object.entries(mi).some(([u, n]) => u !== uid && llave(n) === llave(nom))) { await conTiempo(red.borrar(ruta(cod, `miembros/${uid}`))); throw propio("Ese nombre ya está en la tabla. Escribe otro."); }
+      ponerMem(m); await traer(m); avisa({ fase: "lista" });
+    } catch (e) { avisa({ fase: leerMem() ? "error" : "nada", error: porque(e) }); }
+  }
+  /* al salir se borran tu nombre y tus puntajes de esta semana */
+  async function salir() {
+    const m = leerMem(); if (!m) return; avisa({ fase: "cargando", error: "" });
+    try { await conectar(); for (const f of semana(dep.hoy())) if ((est.dias[f] || []).some((x) => x.yo)) await conTiempo(red.borrar(ruta(m.cod, `dias/${f}/${uid}`))); await conTiempo(red.borrar(ruta(m.cod, `miembros/${uid}`))); ponerMem(null); avisa({ fase: "nada", dias: {}, miembros: {} }); }
+    catch (e) { avisa({ fase: "error", error: porque(e) }); }
+  }
+  const orden = (l) => l.sort((a, b) => b.p - a.p || a.hora - b.hora);
+  function datos() {
+    const m = leerMem(), h = dep.hoy(), hoy = orden((est.dias[h] || []).slice()), t = {};
+    Object.values(est.dias).forEach((l) => l.forEach((x) => { const q = t[llave(x.nom)] || (t[llave(x.nom)] = { uid: x.uid, yo: x.yo, nom: x.nom, p: 0, dias: 0, hora: x.hora }); q.p += x.p; q.dias++; q.yo = q.yo || x.yo; }));
+    return { cod: m ? m.cod : "", nom: m ? m.nom : "", fase: est.fase, error: est.error, hoy, semana: orden(Object.values(t)), faltan: [...new Map(Object.values(est.miembros).map((n) => [llave(n), n])).entries()].filter(([k]) => !hoy.some((x) => llave(x.nom) === k)).map(([k, n]) => (m && k === llave(m.nom) ? "tú" : n)) };
+  }
+  window.MD_TABLA = { usar(d) { dep = d; }, crear: (nom) => entrar("", nom, true), entrar: (cod, nom) => entrar(cod, nom, false), salir, refrescar, datos, activa: () => !!leerMem() };
+})();

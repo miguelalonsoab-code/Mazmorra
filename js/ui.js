@@ -168,7 +168,25 @@
     const d = M.desafio(), v = M.diasDiario()[d.fecha], txt = guardado ? `Continúa en el piso ${guardado.piso}` : v && !v.sigue ? `Hecho: ${puntos(v.p)} puntos` : v ? "Hoy ya usaste tu intento" : `${NOMBRE_CLASE[d.clase]} en ${esc(M.DIFICULTAD[d.dificultad].nombre)}`;
     return boton("diario", "Desafío del día", txt, guardado || !v ? "lista" : "");
   }
-  function diario(guardado) {
+  /* 0.32: la tabla de amigos. T = MD_TABLA.datos(); null si aqui no hay salida a Firebase [claude.ai] */
+  function tablaAmigos(T, op) {
+    if (!T) return ""; const mal = T.error ? `<p class="aviso malo">${esc2(T.error)}</p>` : "", carga = T.fase === "cargando";
+    if (!T.cod) return `<section class="tabla-amigos"><h3>Tabla de amigos</h3>
+      <p class="cuerpo">Comparen el puntaje de su intento oficial de cada día. Uno crea la tabla y pasa el código.</p>${mal}
+      ${campo("tabla_nom", "Tu nombre en la tabla", op.nom, 'maxlength="12" autocomplete="off"')}
+      ${boton("tabla_crear", carga ? "Conectando..." : "Crear una tabla", "", "", carga)}
+      ${campo("tabla_cod", "O entra con el código de un amigo", op.cod, 'maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false"')}
+      ${boton("tabla_entrar", carga ? "Conectando..." : "Entrar a la tabla", "", "", carga)}</section>`;
+    const sem = op.ver === "semana", l = sem ? T.semana : T.hoy, fila = (x, i) => `<li${x.yo ? ' class="yo"' : ""}><b class="puesto-n">${i + 1}</b><span class="quien"><b>${esc2(x.nom)}</b><span class="cifra">${sem ? `${x.dias} ${x.dias > 1 ? "días" : "día"}` : `${NOMBRE_CLASE[x.clase] || "Héroe"}, piso ${x.piso}`}</span></span><b class="pts">${puntos(x.p)}</b></li>`;
+    return `<section class="tabla-amigos"><h3>Tabla de amigos</h3>
+      <div class="codigo-tabla"><span><span class="cifra">Código</span><b>${esc2(T.cod)}</b></span>${boton("tabla_compartir", "Invitar")}</div>
+      <div class="pestanas" role="group" aria-label="Qué puntajes ver">${[["hoy", "Hoy"], ["semana", "Esta semana"]].map(([k, n]) => `<button class="pestana${(sem ? "semana" : "hoy") === k ? " activa" : ""}" data-accion="tabla_ver" data-valor="${k}" aria-pressed="${(sem ? "semana" : "hoy") === k}">${n}</button>`).join("")}</div>
+      ${mal}${l.length ? `<ol class="ranking">${l.map(fila).join("")}</ol>` : carga ? '<p class="cifra" role="status">Buscando los puntajes...</p>' : T.fase === "lista" ? `<p class="cifra">${sem ? "Nadie jugó todavía esta semana." : "Nadie terminó el desafío de hoy. Puedes ser el primero."}</p>` : ""}
+      ${!sem && l.length && T.faltan.length ? `<p class="cifra">Falta${T.faltan.length > 1 ? "n" : ""}: ${T.faltan.map(esc2).join(", ")}.</p>` : ""}
+      ${T.fase === "error" ? boton("tabla_otra", "Intentar otra vez") : ""}
+      ${boton("tabla_salir", op.sale ? "Sí, salir y borrar mis puntajes" : "Salir de la tabla", op.sale ? "Se borran tu nombre y tus puntajes de esta semana" : "", "", carga, op.sale ? "si" : "")}</section>`;
+  }
+  function diario(guardado, T = null, op = {}) {
     const d = M.desafio(), todos = M.diasDiario(), v = todos[d.fecha], racha = M.rachaDiaria(), o = M.objeto(d.regalo), ant = Object.keys(todos).filter((f) => f !== d.fecha).sort().reverse().slice(0, 6);
     return `<section class="relato">
       <h2>Desafío del ${diaDe(d.fecha)} ${fechaCorta(d.fecha)}</h2>
@@ -179,6 +197,7 @@
       <p class="cifra">1000 puntos por piso superado, 25 por enemigo y 2000 por cerrar la última puerta. Cada turno resta 5.</p>
       ${guardado ? boton("diario_seguir", guardado.diario.cuenta ? "Continuar el desafío" : "Continuar la práctica", `Piso ${guardado.piso}, nivel ${guardado.nivel}`, "principal") : boton("diario_empezar", v ? "Practicar" : "Bajar a las Fauces", v ? "No cambia tu puntaje" : "Solo tienes un intento oficial", v && !v.sigue ? "" : "principal")}
       ${v && !v.sigue ? boton("compartir_dia", "Compartir mi puntaje") : ""}
+      ${tablaAmigos(T, op)}
       ${ant.length ? `<h3>Días anteriores</h3><table class="tabla-equipo">${ant.map((f) => `<tr><td>${diaDe(f)} ${fechaCorta(f)}</td><td>${NOMBRE_CLASE[todos[f].clase] || ""}</td><td>${todos[f].sigue ? "sin terminar" : `piso ${todos[f].piso}: ${puntos(todos[f].p)}`}</td></tr>`).join("")}</table>` : ""}
       ${boton("portada", "Volver")}
     </section>`;
@@ -225,12 +244,12 @@
       <h2>${sube ? "De vuelta a casa" : "El nuevo carcelero"}</h2>
       <p class="cuerpo pagina">${esc(F[s.clase])}</p>
       <p class="cuerpo pagina">${esc(F[s.final] || F.subir)}</p>
-      ${sube ? `<p class="cuerpo pagina">${esc(F[s.frasco === 2 ? "frasco_vacio" : "frasco_lleno"])}</p>` : yo && ctx.mando ? `<p class="grabado">${esc2(yo.nom)}</p>` : ""}
+      ${sube ? `<p class="cuerpo pagina">${esc(F[s.frasco === 2 ? "frasco_vacio" : "frasco_lleno"])}</p>` : yo ? `<p class="grabado">${esc2(yo.nom)}</p>` : ""}
       ${s.puestoRecord ? `<p class="aviso">Nuevo récord: puesto ${s.puestoRecord} de tus 5 mejores partidas.</p>` : ""}
       ${resumenHTML(s, ctx, marca)}
       <p class="cifra">Escribiste la página 16 del Diario. Está en Crónicas de Valdren.</p>
       ${boton("compartir", "Compartir mi partida")}
-      ${pie(sube || !ctx.mando ? "" : boton("ver", "Ver el Muro de los Carceleros", "", "", false, "muro"), ctx.mando ? boton("fin_puerta", "Terminar", "Vuelve al inicio", "principal") : boton("portada", "Salir de la sala"))}
+      ${pie(sube ? "" : boton("ver", "Ver el Muro de los Carceleros", "", "", false, "muro"), ctx.mando ? boton("fin_puerta", "Terminar", "Vuelve al inicio", "principal") : boton("portada", "Salir de la sala"))}
     </section>`;
   }
   const esc2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); /* un nombre propio no se toca con las tildes */
@@ -315,7 +334,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.31 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
+      <p class="version">Versión web 0.32 | datos del juego ${esc(window.MD_DATOS.version_bat)}</p>
     </section>`;
   }
 
@@ -443,6 +462,7 @@
       <p class="cuerpo">Estás dentro como ${NOMBRE_CLASE[r.clase]}. Esperando a que ${esc(r.anfitrion || "quien creó la sala")} empiece la partida...</p>
       ${r.anfitrionPresente === false ? '<p class="aviso malo">Quien creó la sala no está conectado.</p>' : ""}
       ${r.jugadores ? listaSala({ ...r, rol: "invitado" }) : ""}
+      <p class="cifra">Lo que descubras y ganes aquí (páginas, hazañas, logros y récords) se guarda en tu celular.</p>
       ${boton("salir_sala", "Salir de la sala")}
     </section>`;
   }
@@ -713,7 +733,7 @@
   }
 
   /* 0.14: como se dibuja el juego [ajuste de este celular] */
-  const GRAFICOS = [["clasico", "Clásico", "pixel art a color"], ["oscuro", "Oscuro", "en sombra, con luz de antorcha"], ["texto", "Texto", "los dibujos del CMD"]];
+  const GRAFICOS = [["clasico", "Clásico", "pixel art a color"], ["ocho", "8 bits", "bloques y pocos colores, como una consola antigua"], ["oscuro", "Oscuro", "en sombra, con luz de antorcha"], ["texto", "Texto", "los dibujos del CMD"]];
   const graficos = () => { const g = M.coleccion().ajustes.graficos; return GRAFICOS.some((x) => x[0] === g) ? g : "clasico"; };
   const graficosHTML = () => `<div class="graficos" role="group" aria-label="Gráficos">${GRAFICOS.map(([id, nom, d]) => `<button class="pestana${graficos() === id ? " activa" : ""}" data-accion="graficos" data-valor="${id}" aria-pressed="${graficos() === id}">${nom}<span class="cifra">${d}</span></button>`).join("")}</div>`;
 
@@ -1273,9 +1293,9 @@
   /* ------------------------------------------------------------ COLECCIONES */
   /* 0.29: los cantos con su letra. La cancion abierta suena y el verso que toca se enciende */
   function canciones(id, volver) {
-    const { L, ORDEN, limpio } = window.MD_LETRAS;
-    const una = (k) => { const c = L[k], ab = k === id; return `<div class="canto-fila${ab ? " abierta" : ""}"><button class="boton" data-accion="cantar" data-valor="${k}" aria-expanded="${ab}">${ab ? "Detener: " : ""}${esc(c.titulo)}<span class="detalle">${esc(c.donde)}</span></button>
-      ${ab ? `<p class="cargando-voz" role="status">El coro está afinando...</p><div class="letra">${ORDEN.map((e, i) => `<p${e === "coro" ? ' class="coro"' : ""}>${c[e].map((v, j) => `<span data-v="${i}-${j}">${esc(limpio(v))}</span>`).join("")}</p>`).join("")}</div>` : ""}</div>`; };
+    const { L, ORDEN, GRABADAS, limpio } = window.MD_LETRAS;
+    const una = (k) => { const c = L[k], ab = k === id; return `<div class="canto-fila${ab ? " abierta" : ""}"><button class="boton" data-accion="cantar" data-valor="${k}" aria-expanded="${ab}">${ab ? "Detener: " : ""}${esc(c.titulo)}<span class="detalle">${esc(c.donde)}${GRABADAS[k] ? ". Cantada con voces y banda" : ""}</span></button>
+      ${ab ? `<p class="cargando-voz" role="status">${GRABADAS[k] ? "Cargando la canción..." : "El coro está afinando..."}</p><div class="letra">${ORDEN.map((e, i) => `<p${e === "coro" ? ' class="coro"' : ""}>${c[e].map((v, j) => `<span data-v="${i}-${j}">${esc(limpio(v))}</span>`).join("")}</p>`).join("")}</div>` : ""}</div>`; };
     return `<section class="relato">
       <h2>Cancionero enano</h2>
       <p class="cuerpo">Los cantos de Valdren, uno por cada lugar de las Fauces. Toca uno para escucharlo y seguir la letra.</p>
@@ -1366,7 +1386,7 @@
       <table class="tabla-equipo">${recs}</table>
       <h3>Gráficos</h3>
       ${graficosHTML()}
-      <p class="cifra">Los 5 pisos, el pasillo, el puesto de Tobías y las 10 clases ya están en pixel art. El modo de 8 bits llega más adelante.</p>
+      <p class="cifra">Los 5 pisos, el pasillo, el puesto de Tobías y las 10 clases están en pixel art. El modo de 8 bits usa los mismos dibujos con menos colores; no cambia nada del juego.</p>
       <h3>Sonido</h3>
       ${sonidoHTML()}
       <h3>Ajustes</h3>
@@ -1473,7 +1493,7 @@
       ${resumenHTML(s, ctx, marca)}
       ${boton("compartir", "Compartir mi partida")}
       <p class="cuerpo">Bajo el cadáver de Ashkar, la grieta se abre. Ashkar no era el amo de este lugar: era su carcelero. Y ahora la cárcel está abierta.</p>
-      ${ctx.mando ? pie(boton("abismo", "Descender al Abismo", "Modo infinito", "principal"), boton("terminar", "Terminar", "Guarda tu récord")) : `${esperaMando(ctx, "decide si bajáis al Abismo")}${boton("portada", "Salir de la sala")}`}
+      ${ctx.mando ? pie(boton("abismo", "Descender al Abismo", "Modo infinito", "principal"), boton("terminar", "Terminar", "Guarda tu récord")) : `${esperaMando(ctx, "decide si bajan al Abismo")}${boton("portada", "Salir de la sala")}`}
     </section>`;
   }
 

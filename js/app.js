@@ -116,6 +116,14 @@
   { const a = M.coleccion().ajustes; window.MD_SONIDO.ajustar({ estilo: a.estilo || "mazmorra", efectos: a.efectos !== false, musica: a.musica !== false, volumen: a.volumen || "medio", silencio: !!a.silencio }); }
 
   /* ------------------------------------------------------------ guardado */
+  /* 0.32: lo que gane como invitado se cobra una vez, aunque la sala se cierre y vuelva a entrar */
+  let paginaMia = 0;
+  function cobrar() {
+    const K = "md_premios_v1", id = (s.online || {}).id + "/" + yo; let m = null; try { m = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { /* sin almacenamiento */ }
+    if (!cobrar.m || cobrar.m.id !== id) cobrar.m = m && m.id === id ? m : { id, n: 0 };
+    const r = M.cobrarPremios(s, yo, cobrar.m.n); if (r.pagina) paginaMia = r.pagina; s.paginaNueva = paginaMia;
+    if (r.n !== cobrar.m.n) { cobrar.m.n = r.n; try { localStorage.setItem(K, JSON.stringify(cobrar.m)); } catch (e) { /* sin almacenamiento */ } }
+  }
   function guardar() {
     if (esInvitado()) return; // la partida es de quien creo la sala
     try { if (s && s.escena !== "derrota") localStorage.setItem(s.diario ? CLAVE_DIA : CLAVE, JSON.stringify(s)); } catch (e) { /* sin almacenamiento */ }
@@ -184,6 +192,10 @@
     if (n.choque) n.choque = { nube: n.choque.nube || {}, aqui: textoGuardado() || "Sin partida" };
     return n;
   }
+  /* 0.32: tabla de amigos del desafio del dia */
+  const redLocal = /[?&]red=local\b/.test(location.search); let tablaVer = "hoy", tablaSale = false;
+  window.MD_TABLA.usar({ dias: () => M.diasDiario(), hoy: () => M.hoy(), fecha: (d) => M.hoy(d), alCambiar() { if (pantalla === "diario" && !coleccionVista) { const a = document.activeElement, k = a && a.dataset && a.dataset.campo; dibujar(); if (k) { const n = document.querySelector(`[data-campo="${k}"]`); if (n) n.focus(); } } } });
+  const conTabla = () => (hayNube || redLocal) && window.MD_TABLA.activa();
   function iniciarNube() {
     if (!hayNube) return;
     window.MD_NUBE.usar({
@@ -217,7 +229,7 @@
   });
   /* las marcas personales se comparan una sola vez, al llegar a la pantalla final */
   let marca = null;
-  function marcas() { if (!marca) { marca = M.marcarHazanas(s, yo); guardarColeccion(); } return marca; }
+  function marcas() { if (!marca) { marca = M.marcarHazanas(s, yo); guardarColeccion(); if (s.diario && conTabla()) window.MD_TABLA.refrescar(); } return marca; }
 
   function dibujar(golpeado = false, golpeados = []) {
     let html = "";
@@ -230,7 +242,7 @@
     else if (coleccionVista === "muro") html = UI.muro(volverA);
     else if (coleccionVista === "canciones") html = UI.canciones(canta, volverA);
     else if (pantalla === "portada") html = UI.portada(textoGuardado(), !!instalador, datosNube(), leerDia());
-    else if (pantalla === "diario") html = UI.diario(leerDia());
+    else if (pantalla === "diario") html = UI.diario(leerDia(), hayNube || redLocal ? window.MD_TABLA.datos() : null, { nom: campos.tabla_nom === undefined ? M.coleccion().ajustes.nombre || "" : campos.tabla_nom, cod: campos.tabla_cod || "", ver: tablaVer, sale: tablaSale });
     else if (pantalla === "nube") html = UI.nube(datosNube(true) || window.MD_NUBE.estado(), borrarNube);
     else if (pantalla === "clase") html = UI.elegirClase();
     else if (pantalla === "dificultad") html = UI.elegirDificultad(claseElegida, sinVentajas);
@@ -262,7 +274,7 @@
       const fueraDeCombate = s.escena !== "combate" && s.escena !== "derrota";
       if (fueraDeCombate && M.talentoPendiente(s)) html += UI.hojaTalento(s);
       else if (fueraDeCombate && s.puntosPendientes > 0) html += UI.hojaNivel(s);
-      else if (fueraDeCombate && s.paginaNueva && !esInvitado()) html += UI.hojaPagina(s);
+      else if (fueraDeCombate && s.paginaNueva) html += UI.hojaPagina(s);
       else if (hoja === "objetos" && s.combate) html += UI.hojaObjetos(s);
       else if (hoja === "estados" && s.combate) html += UI.hojaEstados(s);
       else if (hoja === "frasco" && s.combate) html += UI.hojaFrasco(s);
@@ -654,7 +666,12 @@
       return true;
     },
     nueva() { pantalla = "clase"; },
-    diario() { pantalla = "diario"; window.scrollTo(0, 0); },
+    diario() { pantalla = "diario"; tablaSale = false; window.scrollTo(0, 0); if (conTabla()) window.MD_TABLA.refrescar(); },
+    tabla_crear() { M.coleccion().ajustes.nombre = String(campos.tabla_nom || M.coleccion().ajustes.nombre || "").trim().slice(0, 12); window.MD_TABLA.crear(M.coleccion().ajustes.nombre); },
+    tabla_entrar() { M.coleccion().ajustes.nombre = String(campos.tabla_nom || M.coleccion().ajustes.nombre || "").trim().slice(0, 12); window.MD_TABLA.entrar(campos.tabla_cod, M.coleccion().ajustes.nombre); },
+    tabla_ver(v) { tablaVer = v; }, tabla_otra() { window.MD_TABLA.refrescar(); },
+    tabla_salir(v) { if (v !== "si") { tablaSale = true; return; } tablaSale = false; window.MD_TABLA.salir(); },
+    tabla_compartir() { const e = enlaceWeb(); mandar(`Juguemos el desafío del día en La Mazmorra del Dragón. Entra a Desafío del día y pon este código en Tabla de amigos: ${window.MD_TABLA.datos().cod}${e ? " " + e : ""}`); },
     diario_empezar() { s = M.nuevoDiario(); yo = 0; historial = []; nuevas = []; M.entrarPiso(s); pantalla = "juego"; guardar(); guardarColeccion(); },
     diario_seguir() { const g = leerDia(); if (g) acciones.continuar(g); },
     compartir_dia() { const f = M.hoy(), v = M.diasDiario()[f]; if (v) mandar(UI.textoDiario(f, v, enlaceWeb())); return true; },
@@ -722,7 +739,7 @@
       M.coleccion().ajustes.vibrar = v === "si";
       if (v === "si" && navigator.vibrate) navigator.vibrate(40);
     },
-    cerrar_pagina() { s.paginaNueva = 0; guardar(); },
+    cerrar_pagina() { paginaMia = 0; s.paginaNueva = 0; guardar(); },
     abismo() { if (esInvitado()) return; M.descenderAbismo(s); empezar([]); },
     /* 0.31: la ultima puerta. En grupo decide quien creo la sala */
     cruzar() { if (esInvitado()) return; M.cruzarPuerta(s); guardar(); window.scrollTo(0, 0); },
@@ -834,7 +851,7 @@
   app.addEventListener("input", (ev) => {
     const c = ev.target.dataset && ev.target.dataset.campo;
     if (!c) return;
-    campos[c] = c === "codigo" ? ev.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "") : ev.target.value;
+    campos[c] = c === "codigo" || c === "tabla_cod" ? ev.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "") : ev.target.value;
   });
 
   document.addEventListener("keydown", (ev) => {
@@ -965,7 +982,7 @@
       .concat(d.ia.map((c) => ({ clase: c, control: "ia" }))).slice(0, M.MAX_GRUPO - 1);
     s = M.nuevaPartida(sala.clase, sala.dif, false, sinVentajas, comp, campos.nombre);
     yo = 0;
-    s.online = { codigo: sala.codigo };
+    s.online = { codigo: sala.codigo, id: `${sala.codigo}-${Date.now().toString(36)}` };
     M.entrarPiso(s);
     historial = []; nuevas = [];
     pantalla = "juego";
@@ -1069,6 +1086,7 @@
     s = nuevo;
     yo = i;
     M.activar(s, yo);
+    if (s.online && s.online.id) cobrar(); else s.paginaNueva = 0;
     sala.anfitrion = v.anfitrion || sala.anfitrion;
     const n = Math.max(0, Math.min(+v.n || 0, lineas.length));
     historial = lineas.slice(0, lineas.length - n);

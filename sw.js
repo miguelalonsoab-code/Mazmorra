@@ -1,6 +1,6 @@
 /* Service worker: guarda el juego en el celular para que funcione sin internet.
  * Al publicar una version nueva, cambia CACHE para que los celulares la descarguen. */
-const CACHE = "mazmorra-web-0.31";
+const CACHE = "mazmorra-web-0.32";
 // los cantos pesan: se guardan la primera vez que suenan y no se borran al cambiar de version
 const VOCES = "mazmorra-voces-1";
 const ARCHIVOS = [
@@ -19,6 +19,7 @@ const ARCHIVOS = [
   "js/arte_ashkar.js",
   "js/arte_puerta.js",
   "js/arte_pasillo.js",
+  "js/arte_ocho.js",
   "js/arte.js",
   "js/arte_iconos.js",
   "js/letras.js",
@@ -26,6 +27,7 @@ const ARCHIVOS = [
   "js/sonido.js",
   "js/escena.js",
   "js/nube.js",
+  "js/tabla.js",
   "js/tutorial.js",
   "js/ui.js",
   "js/app.js",
@@ -66,6 +68,17 @@ self.addEventListener("fetch", (ev) => {
       caches.open(CACHE).then((c) => c.put(ev.request, copia));
       return r;
     }).catch(() => caches.match(ev.request)));
+    return;
+  }
+  /* 0.32: las canciones grabadas se guardan enteras, y al reproductor se le da el trozo que pide [el iPhone lo exige] */
+  if (url.pathname.includes("/canciones/")) {
+    ev.respondWith((async () => {
+      const c = await caches.open(VOCES); let r = await c.match(url.pathname);
+      if (!r) { r = await fetch(url.pathname); if (!r.ok || r.status !== 200) return r; await c.put(url.pathname, r.clone()); }
+      const m = /bytes=(\d+)-(\d*)/.exec(ev.request.headers.get("range") || ""); if (!m) return r;
+      const b = await r.blob(), a = +m[1], z = m[2] ? Math.min(+m[2], b.size - 1) : b.size - 1;
+      return new Response(b.slice(a, z + 1), { status: 206, headers: { "Content-Type": "audio/mpeg", "Content-Range": `bytes ${a}-${z}/${b.size}`, "Content-Length": String(z - a + 1), "Accept-Ranges": "bytes" } });
+    })());
     return;
   }
   if (url.pathname.includes("/voces/")) {

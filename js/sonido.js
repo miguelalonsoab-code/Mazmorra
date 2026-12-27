@@ -178,8 +178,22 @@
     if (act.t < C.currentTime - 0.3) act.t = C.currentTime + 0.05; /* volvio de estar dormida */
     while (act.t < C.currentTime + 0.3) { tocar(act, act.t, seg); act.t += seg; }
   }
+  /* 0.32: canciones grabadas [canciones/*.mp3]. Un solo reproductor para todas: en el iPhone solo suena uno que ya se toco */
+  let cinta = null, cintaG = null, cintaId = "", cintaPide = false; const cintaMala = {};
+  const GRAB = () => (window.MD_LETRAS || {}).GRABADAS || {};
+  function quiereCinta() { const id = cancion || pedida[0]; return id && GRAB()[id] && !cintaMala[id] && (cancion || op.musica) && !op.silencio ? id : ""; }
+  function pasaCinta(id) {
+    if (id === cintaId && (!id || !cinta.paused || cintaPide)) return;
+    if (!id) { cintaId = ""; cintaPide = false; const t = C.currentTime; cintaG.gain.cancelScheduledValues(t); cintaG.gain.setTargetAtTime(0, t, 0.25); setTimeout(() => { if (!cintaId) cinta.pause(); }, 1100); return; }
+    if (!cinta) { cinta = new Audio(); cinta.loop = true; cinta.preload = "auto"; cintaG = C.createGain(); cintaG.gain.value = 0; if (location.protocol === "file:") cinta.volume = 0.5; else { C.createMediaElementSource(cinta).connect(cintaG); cintaG.connect(busMus); } /* abierto con doble clic, el navegador no deja mezclarlo */
+      cinta.addEventListener("error", () => { if (cintaId) { cintaMala[cintaId] = 1; cintaId = ""; musica(); } }); }
+    const g = GRAB()[id]; if (cinta.dataset.id !== id) { cinta.dataset.id = id; cinta.src = g.archivo; } else if (cintaId !== id) cinta.currentTime = 0; cintaId = id;
+    const t = C.currentTime; cintaG.gain.cancelScheduledValues(t); cintaG.gain.setTargetAtTime(g.vol || 0.85, t, 0.3);
+    cintaPide = false; const p = cinta.play(); if (p) p.catch((e) => { if (e.name === "NotAllowedError") cintaPide = true; }); /* el navegador espera un toque: se intenta en el siguiente */
+  }
   function musica() {
-    if (!C) return; const [id, f] = cancion ? [cancion, 0] : pedida, va = id && (op.musica || cancion) && !op.silencio;
+    if (!C) return; const g = C.state === "running" ? quiereCinta() : cintaId; if (cinta || g) pasaCinta(g); if (g) { if (act) { cerrar(act, 0.5); act = null; } clearInterval(reloj); reloj = 0; return; }
+    const [id, f] = cancion ? [cancion, 0] : pedida, va = id && (op.musica || cancion) && !op.silencio;
     if (act && (!va || act.id !== id || act.estilo !== estiloDe())) { cerrar(act, act.estilo !== estiloDe() ? 0.4 : 1.1); act = null; }
     if (va && !act) act = abrir(id, f);
     else if (act && act.fuerza !== f) { act.fuerza = f; if (act.epica) act.salta = f === 2; else for (const k in CAPAS) act.capas[k].gain.setTargetAtTime(CAPAS[k][f], C.currentTime, 0.25); }
@@ -187,16 +201,19 @@
   }
   function ambiente(id, fuerza = 0) { id = PISTAS[id] ? id : ""; if (pedida[0] === id && pedida[1] === fuerza) return; pedida = [id, fuerza]; musica(); }
   function cantar(id) { cancion = id && window.MD_MUSICA && window.MD_MUSICA.CANTOS[id] ? id : null; musica(); }
-  function verso() { return act && cancion && act.listo ? window.MD_MUSICA.verso(act) : null; }
+  function verso() {
+    if (cinta && cancion && cintaId === cancion) { if (cinta.paused || cinta.readyState < 3) return null; const t = cinta.currentTime + 0.1, v = GRAB()[cancion].versos; let i = -1; while (i + 1 < v.length && v[i + 1] <= t) i++; return i < 0 || t - v[i] > 7.5 ? [9, 9] : [Math.floor(i / 4), i % 4]; } /* 9-9: suena, pero nadie canta */
+    return act && cancion && act.listo ? window.MD_MUSICA.verso(act) : null;
+  }
   function mezclar() { if (!C) return; const t = C.currentTime; salida.gain.setTargetAtTime(op.silencio ? 0 : VOLUMEN[op.volumen] || 0.7, t, 0.03); busFx.gain.value = 0.85; busMus.gain.value = 0.62; }
   function ajustar(o) { op = { ...op, ...o }; mezclar(); musica(); }
   function despertar() {
     if (!Ctx) return; if (!C) { try { mesa(new Ctx({ latencyHint: "interactive" })); } catch (e) { return; } mezclar(); }
-    if (C.state !== "running" && !document.hidden) C.resume().then(musica, () => {}); else if (!act) musica();
+    if (C.state !== "running" && !document.hidden) C.resume().then(musica, () => {}); else if (!act && !cintaId) musica();
   }
   if (Ctx) {
-    ["pointerdown", "pointerup", "click", "keydown"].forEach((e) => document.addEventListener(e, () => { if (!C || C.state !== "running") despertar(); }, true));
-    document.addEventListener("visibilitychange", () => { if (!C) return; if (document.hidden) C.suspend(); else C.resume().then(musica, () => {}); }); /* al salir de la app, silencio */
+    ["pointerdown", "pointerup", "click", "keydown"].forEach((e) => document.addEventListener(e, () => { if (!C || C.state !== "running") despertar(); else if (cintaPide) { cintaPide = false; musica(); } }, true));
+    document.addEventListener("visibilitychange", () => { if (!C) return; if (document.hidden) { if (cintaId) cinta.pause(); C.suspend(); } else C.resume().then(musica, () => {}); }); /* al salir de la app, silencio */
   }
   /* para las pruebas: hornea un sonido o unos segundos de musica y mide lo que sale */
   async function medir(que, seg = 2, fuerza = 1, estilo = "aventura", vuelta = 0) {
@@ -207,5 +224,5 @@
     const listo = c.startRendering(); [C, salida, busFx, busMus, eco, blanco, act] = g; const b = await listo, d = b.getChannelData(0); let pico = 0, e = 0, fin = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > pico) pico = v; e += v * v; if (v > 0.003) fin = i; }
     return { pico: +pico.toFixed(3), rms: +Math.sqrt(e / Math.max(1, Math.min(fin, d.length))).toFixed(4), dura: +(fin / 44100).toFixed(2), datos: d, bufer: b };
   }
-  window.MD_SONIDO = { sonar, cantar, verso, ambiente, ajustar, despertar, medir, efectos: Object.keys(FX), pistas: Object.keys(PISTAS), PISTAS, lista, estado: () => ({ vivo: !!C && C.state, pista: act && act.id, cancion, suena: act && act.estilo, voz: !!(act && act.voz), fuerza: act && act.fuerza, pedida, ...op }) };
+  window.MD_SONIDO = { sonar, cantar, verso, ambiente, ajustar, despertar, medir, efectos: Object.keys(FX), pistas: Object.keys(PISTAS), PISTAS, lista, irA(seg) { if (cinta) cinta.currentTime = seg; }, estado: () => ({ cinta: cintaId, seg: cinta ? cinta.currentTime : 0, corre: !!cinta && !cinta.paused, espera: cintaPide, vivo: !!C && C.state, pista: act && act.id, cancion, suena: act && act.estilo, voz: !!(act && act.voz), fuerza: act && act.fuerza, pedida, ...op }) };
 })();

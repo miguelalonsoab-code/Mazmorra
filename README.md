@@ -4,6 +4,14 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.32: la canción, premios para invitados, tabla de amigos y 8 bits
+
+- **Las puertas de Valdren, cantada** (`canciones/las-puertas-de-valdren.mp3`). Suena en la portada y al vencer, y en el Cancionero enciende cada verso. Para sumar otra canción: pon el mp3 en `canciones/` y agrega su línea en `GRABADAS` (`js/letras.js`) con el segundo en que empieza cada verso. Si el archivo falta, suena la música de siempre.
+- **Premios para los invitados.** En una sala online cada invitado guarda en su celular sus páginas del diario, hazañas, logros, Códice, Bestiario, récord y su nombre en el Muro. `motor.js`: `premiar()` anota lo ganado en `s.premios` y viaja con la partida; `cobrarPremios()` lo cobra una sola vez en el celular del invitado (`md_premios_v1` recuerda hasta dónde).
+- **Tabla de amigos** en Desafío del día (`js/tabla.js`). Uno crea la tabla, pasa el código de 6 letras y cada intento oficial se envía solo. Vista de hoy y de la semana (de lunes a domingo). **Necesita publicar las reglas nuevas**: Firebase > Realtime Database > Reglas, pega todo `firebase-reglas.json` y Publicar. El puntaje lo calcula cada celular: las reglas impiden tocar el de otro o cambiarlo después, pero no que alguien con conocimientos invente el suyo.
+- **Modo 8 bits** en Logros > Gráficos (`js/arte_ocho.js`). Convierte el pixel art a bloques de 2x2, una paleta de 38 colores y 14 por personaje.
+- Pruebas nuevas: `probar_premios.js`, `probar_premios.py`, `probar_tabla.py`, `probar_8bits.py`, `probar_cancion_grabada.py`. Sin cambios de reglas del juego: 120 partidas iguales a la 0.31.
+
 ## Versión 0.31: El Que Espera Abajo, el jefe final
 
 - **La última puerta**: se ofrece con Tobías después del dragón del piso 15 (y del 20, 25...). Es opcional. Si caes, termina la partida.
