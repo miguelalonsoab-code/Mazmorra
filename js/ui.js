@@ -335,7 +335,7 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.32.4 | datos del juego ${esc(window.MD_DATOS.version_bat)}<br>© 2026 miguelalonsoab-code. Todos los derechos reservados.</p>
+      <p class="version">Versión web 0.33 | datos del juego ${esc(window.MD_DATOS.version_bat)}<br>© 2026 miguelalonsoab-code. Todos los derechos reservados.</p>
     </section>`;
   }
 
@@ -906,8 +906,8 @@
       </nav>`;
     }
     return `<header class="barra-piso">
-        <h2>${c.puerta ? "La última puerta" : esc(p.piso_nombre)}</h2>
-        <span class="horda">${M.esFinal(s) || c.puerta ? "batalla final" : s.combate.extra ? "pelea extra" : `${s.piso > 5 ? `abismo ${s.piso} | ` : ""}horda ${s.horda} de ${s.hordasTotal}`}${ctx.online ? ` | sala ${esc(ctx.codigo)}` : ""}</span>
+        <h2>${c.puerta ? "La última puerta" : esc(p.piso_nombre).replace(/^Abismo - /, "")}</h2>
+        <span class="horda">${M.esFinal(s) || c.puerta ? "batalla final" : s.combate.extra ? "pelea extra" : `${s.piso > 5 ? `piso ${s.piso} | ` : "horda "}${s.horda} de ${s.hordasTotal}`}${ctx.online ? ` | sala ${esc(ctx.codigo)}` : ""}</span>
       </header>
       ${ctx.banner || ""}
       ${conEscena ? `<div class="escena" data-escena="combate">${tiraHTML(s)}</div>` : ""}
@@ -1020,7 +1020,9 @@
       <h3>Colecciones</h3>
       ${botonesColeccion()}
       ${boton("vibracion", `Vibración: ${M.coleccion().ajustes.vibrar ? "activada" : "apagada"}`, "En críticos y golpes fuertes, si tu celular la tiene", "", false, M.coleccion().ajustes.vibrar ? "no" : "si")}
-      ${boton("tutorial", "Ver el tutorial", s.combate ? "Empieza ahora, en esta pelea" : "Empieza en tu próxima pelea")}`;
+      ${boton("tutorial", "Ver el tutorial", s.combate ? "Empieza ahora, en esta pelea" : "Empieza en tu próxima pelea")}
+      <h3>Partida</h3>
+      ${boton("salir", "Salir de la partida", "Vuelve al menú principal")}`;
     return `<div class="velo" data-accion="cerrar"><div class="hoja con-pie" role="dialog" aria-label="Equipo">
       ${pest}
       ${tabs}
@@ -1361,11 +1363,27 @@
   /* 0.22: altavoz en la esquina de todas las pantallas y ajustes de sonido */
   const callado = () => { const a = M.coleccion().ajustes; return !!a.silencio || (a.efectos === false && a.musica === false); };
   const altavoz = () => `<button class="altavoz${callado() ? " mudo" : ""}" data-accion="altavoz" aria-label="${callado() ? "Activar el sonido" : "Silenciar el juego"}"><svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6zM7 2h1v12H7z"/>${callado() ? '<path d="M10 5h1v1h-1zM11 6h1v1h-1zM12 7h1v2h-1zM11 9h1v1h-1zM10 10h1v1h-1zM13 6h1v1h-1zM14 5h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1z"/>' : '<path d="M10 5h1v6h-1zM12 3h1v1h-1zM13 4h1v8h-1zM12 12h1v1h-1z"/>'}</svg></button>`;
+  /* 0.33: puerta con flecha, junto al altavoz */
+  const puertaSalir = () => '<button class="altavoz salir" data-accion="salir" aria-label="Salir de la partida"><svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 2h7v2H4v8h5v2H2zM7 7h5v2H7zM10 5h2v2h-2zM12 7h2v2h-2zM10 9h2v2h-2z"/></svg></button>';
+  function hojaSalir(o) {
+    const [texto, boto] = {
+      sola: [`Tu partida queda guardada tal como está${o.grupo ? ", con tus compañeros" : ""}. Para seguir, toca <b>Continuar la partida</b> en el menú.`, "Salir al menú principal"],
+      diario: ["Tu intento queda guardado. Síguelo hoy mismo desde <b>Desafío del día</b>: a medianoche se cierra.", "Salir al menú principal"],
+      anfitrion: [`Tú creaste la sala <b>${esc(o.codigo || "")}</b>: si sales, <b>se cierra para todos</b>. Tu partida queda guardada y puedes seguirla desde el menú, con la IA en el lugar de tus amigos.`, "Cerrar la sala y salir"],
+      invitado: [`La partida sigue sin ti: la IA jugará con tu héroe. Mientras la sala esté abierta puedes volver desde <b>Cooperativo online</b> con el código <b>${esc(o.codigo || "")}</b>.`, "Salir al menú principal"],
+    }[o.modo];
+    return `<div class="velo" data-accion="cerrar"><div class="hoja" role="dialog" aria-label="Salir de la partida">
+      <h3>¿Salir de la partida?</h3>
+      <p class="cuerpo">${texto}</p>
+      ${boton("salir_partida", boto, "", o.modo === "anfitrion" ? "" : "principal")}
+      ${boton("cerrar", "Seguir jugando", "", o.modo === "anfitrion" ? "principal" : "")}
+    </div></div>`;
+  }
   function sonidoHTML() {
-    const a = M.coleccion().ajustes, ef = a.efectos !== false && !a.silencio, mu = a.musica !== false && !a.silencio, vol = a.volumen || "medio", sig = { bajo: "medio", medio: "alto", alto: "bajo" }[vol];
+    const a = { ...M.coleccion().ajustes, ...(M.coleccion().ajustes.estilo === "enano" ? { estilo: "mazmorra" } : {}) }, ef = a.efectos !== false && !a.silencio, mu = a.musica !== false && !a.silencio, vol = a.volumen || "medio", sig = { bajo: "medio", medio: "alto", alto: "bajo" }[vol];
     return `${boton("efectos", `Efectos de sonido: ${ef ? "activados" : "apagados"}`, "Golpes, magia, monedas y botones", "", false, ef ? "no" : "si")}
       ${boton("musica", `Música: ${mu ? "activada" : "apagada"}`, "Cada piso tiene su tema; sube con los jefes", "", false, mu ? "no" : "si")}
-      <div class="estilos" role="group" aria-label="Estilo de la música">${[["mazmorra", "Mazmorra", "Laúd, violín y tambores, para jugar"], ["enano", "Canto enano", "Coro de enanos con letra"], ["epica", "Épica", "Cuernos, cuerdas y tambores"], ["aventura", "Aventura", "La de siempre, estilo retro"], ["tranquila", "Tranquila", "Flauta, arpa y cuerdas"]].map(([v, n, d]) => `<button class="boton${mu && (a.estilo || "mazmorra") === v ? " elegido" : ""}" data-accion="estilo" data-valor="${v}" aria-pressed="${mu && (a.estilo || "mazmorra") === v}">${n}<span class="detalle">${d}</span></button>`).join("")}</div>
+      <div class="estilos" role="group" aria-label="Estilo de la música">${[["mazmorra", "Mazmorra", "Laúd, violín y tambores, para jugar"], ["epica", "Épica", "Cuernos, cuerdas y tambores"], ["aventura", "Aventura", "La de siempre, estilo retro"], ["tranquila", "Tranquila", "Flauta, arpa y cuerdas"]].map(([v, n, d]) => `<button class="boton${mu && (a.estilo || "mazmorra") === v ? " elegido" : ""}" data-accion="estilo" data-valor="${v}" aria-pressed="${mu && (a.estilo || "mazmorra") === v}">${n}<span class="detalle">${d}</span></button>`).join("")}</div>
       ${boton("volumen", `Volumen: ${vol}`, `Toca para pasarlo a ${sig}`, "", false, sig)}`;
   }
   function logros(volver) {
@@ -1501,7 +1519,7 @@
   }
 
   window.MD_UI = {
-    conTildes: t, nube, textoCompartir, hojaEstados, altavoz, portada, elegirClase, elegirDificultad, introPiso, contrato, guardian, evento, combate, hojaObjetos, hojaEquipo, hojaNivel, hojaTalento, hojaFrasco, hojaBrebaje,
+    conTildes: t, nube, textoCompartir, hojaEstados, altavoz, puertaSalir, hojaSalir, portada, elegirClase, elegirDificultad, introPiso, contrato, guardian, evento, combate, hojaObjetos, hojaEquipo, hojaNivel, hojaTalento, hojaFrasco, hojaBrebaje,
     hojaDescripcion, hojaAlmas,
     entreHordas, cofre, tienda, taller, derrota, victoriaFinal, puerta, puertaFinal, epilogo, muro, t,
     hojaPagina, cronicas, canciones, diario, textoDiario, codice, logros, avisos, elegirModo, elegirCompa,

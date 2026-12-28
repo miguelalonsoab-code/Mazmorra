@@ -1135,3 +1135,9 @@ p.grabado { text-align: center; margin: 0; }
 .ranking .puesto-n { width: 1em; font-family: var(--titulo); font-size: 1.5rem; line-height: 1; color: var(--brasa); }
 .ranking .quien { flex: 1 1 0; min-width: 0; display: grid; overflow-wrap: anywhere; }
 .ranking .pts { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 0.33: salir de la partida */
+.altavoz.salir { right: calc(var(--s2) + 44px); }
+.en-partida .barra-piso, .en-partida .relato > h2:first-child { padding-right: 92px; }
+@media (max-width: 380px) { .peleando .barra-piso { gap: 8px; padding-right: 86px; } .peleando .barra-piso h2 { font-size: 1.1rem; } } /* que se lea la horda completa */
+@media (max-height: 480px) and (orientation: landscape) { .peleando .altavoz { z-index: 4; } } /* acostado, la columna de botones los tapaba y no se podian tocar */

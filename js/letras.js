@@ -1,7 +1,7 @@
 /*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon, version web - LETRA DE LOS CANTOS [0.29]
  * Letra propia, una silaba por nota. "-" separa silabas, "_" une dos palabras que se cantan en una sola silaba.
- * Orden al cantar: a1, a2, coro, a3, coro. Las voces de voces/*.mp3 salen de aqui [herramientas/canto/]. */
+ * Orden al cantar: a1, a2, coro, a3, coro. En pantalla solo se ven las que ya tienen grabacion [GRABADAS]. */
 (function () {
   "use strict";
   const L = {
@@ -55,7 +55,7 @@
   const limpio = (x) => x.replace(/-/g, "").replace(/_/g, " ").replace("Valdrén", "Valdren"); /* se canta aguda, se escribe como en el juego */
   const silabas = (x) => x.split(/[ -]+/).filter(Boolean);
   /* 0.32: canciones grabadas. versos = segundo en que empieza cada uno, en el orden de ORDEN [5 estrofas de 4].
-   * Para sumar otra: pon el mp3 en canciones/ y agrega aqui su linea. Si el archivo falta, suena la version de siempre. */
+   * Para sumar otra: pon el mp3 en canciones/ y agrega aqui su linea. Si el archivo no carga, la pantalla lo avisa. */
   const GRABADAS = {
     portada: { archivo: "canciones/las-puertas-de-valdren.mp3", vol: 0.85,
       versos: [27.1, 32, 37.9, 44, 47.8, 53.9, 60, 65.8, 71.7, 77.4, 82, 88.2, 117, 122, 128, 134, 140, 145.5, 150.8, 156.8] },

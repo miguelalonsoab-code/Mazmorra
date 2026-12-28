@@ -6,6 +6,11 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.33: salir de la partida
+
+- **Botón para salir**, en la esquina de arriba junto al altavoz y en Equipo > Ajustes. Pregunta antes y vuelve al menú principal. Solo o con compañeros IA: la partida queda guardada. En una sala: si sale quien la creó, se cierra para todos; si sale un invitado, la IA juega con su héroe y puede volver con el código.
+- **Se quitó el estilo de música Canto enano** y la carpeta `voces/` (8 MB): quien lo tenía elegido pasa a Mazmorra. El Cancionero sigue igual y avisa si una canción no carga. En GitHub puedes borrar la carpeta `voces/`: ya nada la usa.
+
 ## Versión 0.32.4
 
 - El aviso de autor muestra el usuario de GitHub. El nombre completo está en `LICENSE`.

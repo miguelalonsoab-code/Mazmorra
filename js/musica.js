@@ -37,22 +37,6 @@
     platillo: { d: 2.6, fijo: 1, f(c, s, _, d) { soplo(c, filtro(c, env(c, s, [[0, 0.02], [0.9, 0.5], [2.5, 0]]), "highpass", 4200, 0.7, 0.55), d, 0.7); } },
   };
 
-  /* 0.28: voces que cantan silabas. Cada vocal es una forma de la boca [formantes]; la nota entra un poco baja y con la boca
-   * cerrada, y se abre en una decima de segundo: eso la hace sonar a persona y no a organo */
-  const VOCAL = { O: [[400, 5, 1], [760, 6, 0.6], [2450, 8, 0.16], [2850, 9, 0.12]], A: [[640, 5, 0.9], [1080, 6, 0.62], [2500, 8, 0.2], [2900, 9, 0.14]], U: [[320, 5, 1], [700, 7, 0.3], [2300, 8, 0.07]], E: [[480, 5, 0.9], [1650, 8, 0.32], [2450, 8, 0.2], [2900, 9, 0.1]] };
-  function canta(c, s, f, d, vocal, n, { abre = 13, vib = 11, cuerpo = 0.45, sube = 1 } = {}) {
-    const boca = c.createGain(), pasa = c.createBiquadFilter(); pasa.type = "lowpass"; pasa.Q.value = 0.4; pasa.frequency.setValueAtTime(420, 0); pasa.frequency.linearRampToValueAtTime(5200, 0.11); boca.connect(pasa);
-    VOCAL[vocal].forEach(([w, q, g]) => { const b = filtro(c, s, "bandpass", Math.max(w * sube, f * 1.02), q, g); b.frequency.setValueAtTime(Math.max(w * sube * 0.72, f), 0); b.frequency.linearRampToValueAtTime(Math.max(w * sube, f * 1.02), 0.12); pasa.connect(b); }); pasa.connect(filtro(c, s, "lowpass", Math.max(190, f * 1.6), 0.6, cuerpo));
-    voces(n, abre).forEach((v) => { const o = c.createOscillator(), g = c.createGain(), t = Math.random() * 0.018, l = c.createOscillator(), q = c.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(f * 0.968, 0); o.frequency.exponentialRampToValueAtTime(f, 0.07 + Math.random() * 0.05); o.detune.value = v; g.gain.value = 0.9 / Math.sqrt(n) * (0.8 + Math.random() * 0.4); l.frequency.value = 4.6 + Math.random() * 1.1; q.gain.setValueAtTime(0, 0); q.gain.setValueAtTime(0, 0.28); q.gain.linearRampToValueAtTime(vib * (0.7 + Math.random() * 0.6), 0.85); l.connect(q); q.connect(o.detune); o.connect(g); g.connect(boca); o.start(t); l.start(t); o.stop(d); l.stop(d); });
-    soplo(c, filtro(c, s, "bandpass", 1500, 0.8, 0.05), d, 0.4);
-  }
-  for (const v of ["O", "A", "U", "E"]) {
-    INS["bajos" + v] = { d: 2.9, paso: 4, de: 34, a: 58, f: (c, s, f, d) => canta(c, s, f, d, v, 6, { abre: 14, cuerpo: 0.6 }) };
-    INS["tenores" + v] = { d: 2.9, paso: 4, de: 46, a: 70, f: (c, s, f, d) => canta(c, s, f, d, v, 5, { abre: 12, vib: 13, sube: 1.06 }) };
-    INS["solo" + v] = { d: 2.9, paso: 4, de: 42, a: 66, f: (c, s, f, d) => canta(c, s, f, d, v, 1, { vib: 20, cuerpo: 0.5 }) };
-  }
-  INS.murmullo = { d: 4.4, paso: 4, de: 34, a: 58, f(c, s, f, d) { const b = filtro(c, s, "lowpass", Math.max(330, f * 2.4), 0.8); voces(6, 15).forEach((v) => osc(c, b, f, d, { g: 0.2, des: v, vib: 8, vel: 4.7 })); osc(c, filtro(c, s, "bandpass", 1050, 5, 0.12), f, d, { g: 0.4 }); } };
-
   /* 0.29: instrumentos del estilo Mazmorra. cuerda() pulsa una cuerda de verdad [Karplus-Strong]: un soplo de ruido que da vueltas y se apaga */
   function cuerda(c, s, f, d, { brillo = 0.5, dura = 0.996, g = 1, des = 0, pua = 0.13 } = {}) {
     const w = f * Math.pow(2, des / 1200), n = Math.ceil(HZ * d), b = c.createBuffer(1, n, HZ), y = b.getChannelData(0), L = HZ / w - (0.5 - brillo * 0.45), N = Math.floor(L), fr = L - N, r = new Float32Array(N + 2), k = Math.max(1, Math.floor(N * pua)); let u = 0;
@@ -101,27 +85,6 @@
     abismo2: { bpm: 84, raiz: 43, esc: FRIGIA, A: { ac: [1, 0, 1, 0, 5, 3, 1, 1], mel: ["8---5---", "7---4---", "a---8---", "9---7---", "c---9---", "a---7---", "8---5---", "1-------"] }, B: { ac: [0, 1, 0, 1, 5, 3, 1, 0], mel: ["0-----1-", "3---1---", "4-----5-", "3---5---", "5---7---", "7---5-3-", "3---1---", "0-------"] }, tambor: "x..x..x.....x...", timbal: "r.....r...r.....", pandero: "........x.x.....", yunque: "................", orden: "ABBA" },
     /* el puesto de Tobias: flauta, laud y pandero en 6/8 */
     tienda: { bpm: 104, pasos: 12, raiz: 55, esc: MAYOR, A: { ac: [0, 3, 4, 0, 0, 5, 4, 0], mel: ["4-24-7", "7-5-3-", "6-46-8", "7--4--", "9-79-7", "9-7-5-", "8-6-4-", "7-----"] }, B: { ac: [3, 0, 3, 0, 3, 0, 4, 4], mel: ["a-9a-c", "b--9--", "a-9a-7", "9--7--", "c-ac-a", "b-9-7-", "8-98-6", "8-----"] }, tambor: "............", timbal: "............", pandero: "x...x.x...x.", yunque: "............", orden: "AABA", taberna: 1 },
-  };
-
-  /* ---------------------------------------------------------------- 0.28: CANTO ENANO. Estrofas de cuatro versos; cada verso son dos compases, una silaba por negra */
-  const CANTOS = {
-    /* Las puertas de Valdren */
-    portada: { bpm: 86, raiz: 50, esc: MENOR, A: { ac: [0, 0, 3, 6, 5, 2, 6, 0], mel: ["0-0-2-3-", "4-3-2---", "3-3-5-5-", "3-2-1---", "5-4-5-7-", "6-5-4---", "3-2-1-z-", "0-------"] }, B: { ac: [5, 2, 3, 0, 5, 6, 4, 0], mel: ["7-7-9-7-", "6-5-4---", "5-5-7-5-", "4-2-4---", "7-8-9-7-", "8-7-6---", "4-6-4-1-", "0-------"] }, tambor: "x.......x.......", timbal: "r...............", pandero: "................", yunque: "................", libre: 1 },
-    /* Canto de la forja: el martillo cae en el segundo y el cuarto tiempo */
-    zona1: { bpm: 102, raiz: 47, esc: DORICA, A: { ac: [0, 0, 3, 0, 6, 6, 4, 0], mel: ["0-0-4-4-", "4-5-4---", "5-5-3-5-", "4-3-2---", "1-1-3-3-", "6-5-3---", "4-3-1-1-", "0-------"] }, B: { ac: [0, 3, 0, 6, 0, 3, 6, 0], mel: ["7-7-7-4-", "5-7-5---", "7-7-9-7-", "8-7-6---", "7-7-7-4-", "5-7-a---", "8-8-6-6-", "7-------"] }, tambor: "x.......x.......", timbal: "r.......5.......", pandero: "..x...x...x...x.", yunque: "....x.......x...", martillo: 1 },
-    /* Nana de los que duermen en piedra */
-    zona2: { bpm: 72, raiz: 48, esc: MENOR, A: { ac: [0, 5, 3, 0, 0, 5, 4, 0], mel: ["4-5-4-2-", "2-1-0---", "3-4-3-1-", "2-------", "4-5-7-4-", "5-4-2---", "1-2-1-z-", "0-------"] }, B: { ac: [3, 0, 5, 2, 3, 0, 4, 0], mel: ["7-7-5-3-", "4-------", "7-6-5-7-", "6-5-4---", "5-5-7-5-", "4-3-2---", "1-3-4-1-", "0-------"] }, tambor: "x.............x.", timbal: "r...............", pandero: "................", yunque: "................", campana: 1 },
-    /* Martillos de guerra: verso y respuesta */
-    zona3: { bpm: 122, raiz: 45, esc: MENOR, A: { ac: [0, 0, 6, 6, 0, 0, 5, 4], mel: ["0-0.0-2-", "0---....", "1-1.1-3-", "1---....", "4-4.4-5-", "4-2-0---", "5-5.5-7-", "4-------"] }, B: { ac: [5, 6, 0, 0, 5, 6, 4, 0], mel: ["7-7-9-9-", "8-8-6---", "7-9-7-4-", "4-------", "9-9-7-9-", "a-8-6---", "8-6-4-6-", "7-------"] }, tambor: "x..x..x.x..x.xx.", timbal: "r..r..r.........", pandero: "..x..x..x.x.x..x", yunque: "............x..." },
-    /* Himno de la Ciudadela: en mayor, orgulloso */
-    zona4: { bpm: 90, raiz: 48, esc: MAYOR, A: { ac: [0, 3, 0, 4, 5, 3, 4, 0], mel: ["0-2-4-4-", "5-4-3---", "4-4-2-0-", "1-------", "5-4-5-7-", "5-4-3---", "4-3-1-1-", "0-------"] }, B: { ac: [5, 2, 3, 0, 3, 0, 4, 0], mel: ["7-7-9-7-", "6-5-4---", "5-5-7-5-", "4-5-7---", "a-9-7-5-", "9-8-7---", "8-7-6-4-", "7-------"] }, tambor: "x.......x.x.....", timbal: "r.......5.......", pandero: "....x.......x.x.", yunque: "............x..." },
-    /* El carcelero de la grieta */
-    zona5: { bpm: 106, raiz: 45, esc: ARMONICA, A: { ac: [0, 5, 3, 4, 0, 5, 4, 0], mel: ["0-0-2-4-", "5-4-2---", "3-3-5-7-", "6-5-4---", "7-7-9-7-", "9-7-5---", "8-6-4-6-", "7-------"] }, B: { ac: [3, 0, 3, 4, 5, 3, 4, 4], mel: ["a-a-7-a-", "b-9-7---", "a-9-7-5-", "6-8-b---", "c-b-9-7-", "a-7-5---", "6-8-b-8-", "b-------"] }, tambor: "x.....x.x.x...x.", timbal: "r.r...r...r.5.5.", pandero: "..x.x...x...x.x.", yunque: "............x..." },
-    /* Donde no llega la luz */
-    abismo: { bpm: 66, raiz: 43, esc: FRIGIA, A: { ac: [0, 1, 0, 1, 5, 3, 1, 0], mel: ["0-0-2-0-", "1-2-3---", "4-4-2-4-", "3-2-1---", "5-4-5-7-", "7-5-3---", "3-2-1-1-", "0-------"] }, B: { ac: [1, 0, 1, 0, 3, 5, 1, 0], mel: ["8-8-5-8-", "7-5-4---", "5-5-8-5-", "4-3-2---", "7-7-a-7-", "9-7-5---", "5-3-1-3-", "0-------"] }, tambor: "x..x............", timbal: "r.........r.....", pandero: "................", yunque: "................", campana: 1 },
-    abismo2: { bpm: 84, raiz: 45, esc: FRIGIA, A: { ac: [1, 0, 1, 0, 3, 5, 1, 0], mel: ["8-8-5-8-", "7-5-4---", "5-5-8-5-", "4-3-2---", "7-7-a-7-", "9-7-5---", "5-3-1-3-", "0-------"] }, B: { ac: [0, 1, 0, 1, 5, 3, 1, 0], mel: ["7-7-9-7-", "8-9-a---", "b-b-9-b-", "a-9-8---", "c-b-c-9-", "a-7-5---", "5-3-1-1-", "0-------"] }, tambor: "x..x..x.....x...", timbal: "r.....r...r.....", pandero: "........x.x.....", yunque: "................" },
-    /* Otra ronda, Tobias: cancion de taberna en 6/8 */
-    tienda: { bpm: 100, pasos: 12, raiz: 50, esc: MAYOR, A: { ac: [0, 0, 3, 0, 3, 0, 4, 0], mel: ["0-02-4", "4-42--", "5-53-5", "4--2--", "5-57-5", "4-42-0", "1-14-1", "0-----"] }, B: { ac: [3, 0, 3, 4, 3, 0, 4, 0], mel: ["7-75-7", "4-47--", "7-75-7", "6--4--", "a-a7-5", "7-74-2", "1-16-4", "0-----"] }, tambor: "............", timbal: "............", pandero: "x...x.x...x.", yunque: "............", taberna: 1 },
   };
 
   /* ---------------------------------------------------------------- 0.29: MAZMORRA. Musica para jugar: gancho corto, ritmo claro y sin voces.
@@ -192,39 +155,6 @@
     if (c === 7 && i >= P - 6) golpe(a, "tambor", t, 0.2 + (i - P + 6) * 0.06); /* redoble antes de repetir */
   }
 
-  /* cada estrofa suma gente: una voz sola, los bajos, las cuatro voces, y al final la sala entera */
-  const ESTROFAS = [["A", "sola"], ["A", "bajos"], ["B", "cuatro"], ["A", "cuatro+"], ["B", "todos"]], PELEA = ["bajos", "cuatro", "todos", "cuatro+", "todos"];
-  const SILABAS = "OAUOEOAOUAOEAOUO"; /* no dicen nada: suenan a un idioma viejo */
-  /* las dos notas del acorde que quedan debajo de la melodia: armonia cerrada, todos con la misma silaba */
-  function debajo(p, ac, g) { const v = []; for (let o = -2; o < 4 && v.length < 40; o++) [0, 2, 4].forEach((k) => v.push(grado(p, ac + k + 7 * o))); return v.filter((x) => x <= g - 3).sort((x, y) => y - x).slice(0, 2); }
-  function canto(a, t, seg) {
-    const p = a.p, P = p.pasos || 16; if (a.salta && a.i % P === 0) { a.i = P * 16; a.salta = false; a.corta = true; }
-    const i = a.i % P, n = Math.floor(a.i / P), c = n % 8, v = Math.floor(n / 8) % 5, f = p.taberna ? 0 : a.fuerza, [sec, calma] = ESTROFAS[v], modo = f && !a.voz ? PELEA[v] : calma, S = p[sec], ac = S.ac[c], cp = seg * P, lleno = modo[0] === "c" || modo === "todos", grande = modo === "todos" || modo === "cuatro+", az = () => Math.random() * 0.016;
-    const raiz = () => { let m = grado(p, ac); while (m > 45) m -= 12; while (m < 34) m += 12; return m; };
-    if (a.voz && !a.espia && (!a.src || a.corta || (i === 0 && n % 40 === 0))) { suenaVoz(a, t, (a.i % (P * 40)) * seg); a.corta = false; } else if (a.inicio === undefined) a.inicio = t - (a.i % (P * 40)) * seg;
-    if (i === 0) {
-      const b = raiz(); if (!lleno) { dispara(a, "murmullo", b, t, cp, modo === "sola" ? 0.4 : 0.3, { at: 0.25, sale: 0.4, r: 0.6 }); dispara(a, "murmullo", grado(p, ac + 4) - (grado(p, ac + 4) > 57 ? 12 : 0), t, cp, 0.24, { at: 0.3, sale: 0.4, r: 0.6 }); }
-      if (grande || f) { dispara(a, "cuerdas", b, t, cp, 0.24, { at: 0.12, sale: 0.35 }); [2, 4].forEach((k) => dispara(a, "cuerdas", grado(p, ac + k) + 12, t, cp, grande ? 0.13 : 0.08, { at: 0.3, sale: 0.4 })); }
-      if (p.campana && c % 4 === 0) golpe(a, "yunque", t, 0.05, 60, 0.9); if (f && c === 7) dispara(a, "platillo", 60, t + cp - 0.95, 99, 0.2, { at: 0.01 });
-    }
-    if (i % 2 === 0) {
-      const m = S.mel[c], k = i / 2, x = m[k];
-      if (x !== "." && x !== "-") {
-        let l = 1; while (m[k + l] === "-") l++; const g = grado(p, valor(x)), fin = c % 2 && l > 2, d = seg * 2 * l * (fin ? 0.8 : 0.96), V = fin ? (c % 4 === 1 ? "A" : "O") : SILABAS[(c * 4 + (k >> 1) + v * 3) % 16], o = { at: 0.03, sale: fin ? 0.3 : 0.09, r: 0.5 }, acento = k === 0 ? 1.1 : 1;
-        if (a.voz) { if (modo === "todos") dispara(a, "cuerno", g < 48 ? g + 12 : g, t, d, 0.2, { at: 0.03, sale: 0.14, r: 0.5 }); if (grande) dispara(a, "cuerdas", g + 12, t, d, 0.16, { at: 0.06, sale: 0.16 }); }
-        else if (modo === "sola") dispara(a, "solo" + V, g, t + az(), d, 0.62 * acento, { ...o, r: 0.7 });
-        else if (modo === "bajos") { dispara(a, "bajos" + V, g > 57 ? g - 12 : g, t + az(), d, 0.7 * acento, o); if (g > 57) dispara(a, "tenores" + V, g, t + az(), d, 0.3, o); else if (g - 12 >= 34) dispara(a, "bajos" + V, g - 12, t + az(), d, 0.36, o); }
-        else {
-          const [s1, s2] = debajo(p, ac, g), q = modo === "todos" ? 1.08 : 1; dispara(a, "tenores" + V, g, t + az(), d, 0.6 * acento * q, o); if (s1) dispara(a, (s1 > 52 ? "tenores" : "bajos") + V, s1, t + az(), d, 0.36 * q, o); if (s2 && s2 > raiz() + 2) dispara(a, "bajos" + V, s2, t + az(), d, 0.34 * q, o); dispara(a, "bajos" + V, raiz(), t + az(), d, 0.52 * q, o);
-          if (modo === "todos") { if (g + 12 <= 80) dispara(a, "coroAlto", g + 12, t, d, 0.2, { at: 0.06, sale: 0.2, r: 0.7 }); dispara(a, "cuerno", g < 48 ? g + 12 : g, t, d, 0.26, { at: 0.03, sale: 0.14, r: 0.5 }); } if (grande) dispara(a, "cuerdas", g + 12, t, d, 0.2, { at: 0.06, sale: 0.16 });
-        }
-      }
-    }
-    if (p.taberna) { if (i % 2 === 0) dispara(a, "arpa", grado(p, ac + [0, 4, 7, 4, 2, 4][i / 2]) - (i ? 0 : 12), t, 99, i % 6 ? 0.16 : 0.28, { at: 0.003, r: 0.3 }); if (p.pandero[i] === "x" && v) golpe(a, "pandero", t, i ? 0.12 : 0.24, 60, 0.15); if (lleno && (i === 0 || i === 6)) golpe(a, "tambor", t, i ? 0.12 : 0.2); a.i++; return; }
-    if (!f) { if (p.martillo && p.yunque[i] === "x") golpe(a, "yunque", t, v ? 0.09 : 0.06, 60, 0.7); if (v && p.tambor[i] === "x") golpe(a, "tambor", t, i ? 0.12 : 0.22, 60, 0.4); if (v > 1 && i === 0) golpe(a, "timbal", t, 0.28, bajo(grado(p, ac)), 0.5); if (modo === "cuatro+" && i % 4 === 0) dispara(a, "arpa", grado(p, ac + [0, 2, 4, 7][i / 4]) + 12, t, 99, 0.15, { at: 0.003, r: 0.6 }); a.i++; return; }
-    percusion(a, t, p, i, P, c, ac, f, 0.8, 0); a.i++;
-  }
-
   /* Mazmorra: lo mismo suena en calma y en pelea, pero se van sumando capas. v = vuelta de 8 compases */
   function juego(a, t, seg) {
     const p = a.p, P = 16; if (a.salta && a.i % P === 0) { a.i = P * 16; a.salta = false; }
@@ -257,14 +187,13 @@
 
   /* hornea lo que el tema necesita, recorriendo la partitura sin tocarla. Primero lo de la primera vuelta */
   const hecho = {};
-  const partitura = (id, estilo) => (estilo === "enano" ? CANTOS : estilo === "mazmorra" ? RITMOS : TEMAS)[id], TOCA = { enano: canto, mazmorra: juego };
+  const partitura = (id, estilo) => (estilo === "mazmorra" ? RITMOS : TEMAS)[id], TOCA = { mazmorra: juego };
   function preparar(id, estilo, todo = true) {
-    if (estilo !== "enano") { const h = cocina(id, estilo, null); return todo ? h.dos : h.uno; }
-    return vozDe(id).then((v) => { const h = cocina(id, estilo, v); return (todo ? h.dos : h.uno).then(() => v); });
+    const h = cocina(id, estilo); return todo ? h.dos : h.uno;
   }
-  function cocina(id, estilo, voz) {
-    const k = id + "|" + estilo + (voz ? "|voz" : ""); if (!hecho[k]) {
-      const p = partitura(id, estilo), pide = new Map(), a = { p, voz, i: 0, suave: estilo === "tranquila", fuerza: 0, espia: 1 }, D = disparaCon, P = p.pasos || 16; let base = 0; disparaCon = (_, i, m) => { const q = muestra(i, m)[0]; if (!pide.has(q)) pide.set(q, [i, m]); };
+  function cocina(id, estilo) {
+    const k = id + "|" + estilo; if (!hecho[k]) {
+      const p = partitura(id, estilo), pide = new Map(), a = { p, i: 0, suave: estilo === "tranquila", fuerza: 0, espia: 1 }, D = disparaCon, P = p.pasos || 16; let base = 0; disparaCon = (_, i, m) => { const q = muestra(i, m)[0]; if (!pide.has(q)) pide.set(q, [i, m]); };
       const lee = (de, n) => { for (const f of a.suave ? [0] : [0, 1, 2]) { a.fuerza = f; a.i = de * P; for (let q = 0; q < n * P; q++) (TOCA[estilo] || paso)(a, 0, 0.1); } };
       try { lee(0, 16); base = pide.size; lee(16, TOCA[estilo] ? 32 : 16); } finally { disparaCon = D; }
       const l = [...pide.values()], cuece = async (x) => { for (const [i, m] of x) await hornear(i, m); }, uno = cuece(l.slice(0, base)); hecho[k] = { uno, dos: uno.then(() => cuece(l.slice(base))) }; hecho[k].dos.catch(() => { delete hecho[k]; });
@@ -280,28 +209,8 @@
     const e = C.createGain(), v = C.createConvolver(); v.buffer = im; e.gain.value = 0.85; e.connect(v); v.connect(salida); return e;
   }
 
-  /* ---------------------------------------------------------------- 0.29: los cantos con letra. voces/<tema>.js trae la grabacion del coro en texto [asi tambien abre sin servidor].
-   * Se guarda una sola en memoria. Si no llega, el coro canta silabas como en la 0.28 */
-  const PRE = 0.5; let vozActual = null; const llega = {};
-  window.MD_VOZ = (id, b64) => { if (llega[id]) llega[id](b64); };
-  function vozDe(id) {
-    if (vozActual && vozActual.id === id) return vozActual.lista;
-    const lista = new Promise((ok, no) => { const e = document.createElement("script"), fin = (q, x) => { clearTimeout(r); delete llega[id]; e.remove(); q(x); }, r = setTimeout(() => fin(no, new Error("tarda")), 20000); llega[id] = (b) => fin(ok, b); e.onerror = () => fin(no, new Error("sin voces")); e.src = `voces/${id}.js`; document.head.appendChild(e); })
-      .then((b64) => { const t = atob(b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); const c = new OfflineAudioContext(2, 1, HZ); return new Promise((ok, no) => { const p = c.decodeAudioData(u.buffer, ok, no); if (p && p.catch) p.catch(no); }); })
-      /* cada navegador agrega un pequeno silencio distinto al abrir un mp3: el clic del inicio dice cuanto */
-      .then((b) => { const d = b.getChannelData(0), n = b.sampleRate; let m = 0, k = 0; for (let i = 0; i < n * 0.14; i++) if (Math.abs(d[i]) > m) { m = Math.abs(d[i]); k = i; } for (let q = 0; q < b.numberOfChannels; q++) b.getChannelData(q).fill(0, 0, Math.floor(n * 0.14)); return { b, corre: m > 0.2 ? k / n - 0.0505 : 0 }; })
-      .catch(() => { if (vozActual && vozActual.id === id) vozActual = null; return null; });
-    vozActual = { id, lista }; return lista;
-  }
-  function suenaVoz(a, t, pos) {
-    const C = a.C; callaVoz(a, t); const o = C.createBufferSource(), n = C.createGain(), e = C.createGain(); o.buffer = a.voz.b; n.gain.setValueAtTime(0.0001, t); n.gain.linearRampToValueAtTime(1.3, t + (pos > 0.1 ? 0.25 : 0.01)); e.gain.value = 0.42; o.connect(n); n.connect(a.g); n.connect(e); e.connect(a.eco);
-    const de = PRE + a.voz.corre + pos, antes = pos < 0.1 ? Math.min(0.12, t - C.currentTime) : 0; o.start(t - Math.max(0, antes), de - Math.max(0, antes)); a.src = o; a.srcG = n; a.inicio = t - pos;
-  }
-  function callaVoz(a, t) { if (!a.src) return; try { a.srcG.gain.setTargetAtTime(0, t, 0.05); a.src.stop(t + 0.3); } catch (e) { /* ya habia terminado */ } a.src = null; }
-  /* que verso se oye ahora: [estrofa, verso] */
-  function verso(a) { if (!a || !a.canto || a.inicio === undefined) return null; const u = tiempo(a), P = a.p.pasos || 16, q = Math.floor((a.C.currentTime - a.inicio + 0.12) / (u * P * 2)); return q < 0 ? null : [Math.floor(q / 4) % 5, q % 4]; }
-  const tiempo = (a) => 60 / (a.p.bpm * (a.canto ? 1 : a.juego ? (a.fuerza === 2 ? 1.06 : a.fuerza ? 1 : 0.92) : a.suave ? 0.84 : a.fuerza === 2 ? 1.07 : a.fuerza === 0 && !a.p.taberna && !a.p.libre ? 0.9 : 1)) / (a.p.taberna ? 6 : 4);
+  const tiempo = (a) => 60 / (a.p.bpm * (a.juego ? (a.fuerza === 2 ? 1.06 : a.fuerza ? 1 : 0.92) : a.suave ? 0.84 : a.fuerza === 2 ? 1.07 : a.fuerza === 0 && !a.p.taberna && !a.p.libre ? 0.9 : 1)) / (a.p.taberna ? 6 : 4);
   const VOL = 0.44; /* por debajo de los efectos: el golpe siempre se oye */
-  const abrir = (C, bus, eco, id, fuerza, estilo) => { const g = C.createGain(), nivel = VOL * ({ enano: 1.5, mazmorra: 0.86 }[estilo] || 1); g.gain.setValueAtTime(0.0001, C.currentTime); g.gain.linearRampToValueAtTime(nivel, C.currentTime + 1.2); g.connect(bus); const e = C.createGain(); e.gain.value = nivel; e.connect(eco); const a = { C, id, p: partitura(id, estilo), g, eco: e, fuerza, suave: estilo === "tranquila", canto: estilo === "enano", juego: estilo === "mazmorra", i: 0, t: C.currentTime + 0.15, epica: 1, listo: false, salta: fuerza === 2 }; preparar(id, estilo, false).then((v) => { a.voz = v || null; a.listo = true; }, () => { a.fallo = true; }); return a; };
-  window.MD_MUSICA = { TEMAS, CANTOS, RITMOS, abrir, verso, vozDe, callaVoz, paso: (a, t, u) => (a.canto ? canto : a.juego ? juego : paso)(a, t, u), sala, preparar, instrumentos: Object.keys(INS), banco, tiempo };
+  const abrir = (C, bus, eco, id, fuerza, estilo) => { const g = C.createGain(), nivel = VOL * ({ mazmorra: 0.86 }[estilo] || 1); g.gain.setValueAtTime(0.0001, C.currentTime); g.gain.linearRampToValueAtTime(nivel, C.currentTime + 1.2); g.connect(bus); const e = C.createGain(); e.gain.value = nivel; e.connect(eco); const a = { C, id, p: partitura(id, estilo), g, eco: e, fuerza, suave: estilo === "tranquila", juego: estilo === "mazmorra", i: 0, t: C.currentTime + 0.15, epica: 1, listo: false, salta: fuerza === 2 }; preparar(id, estilo, false).then(() => { a.listo = true; }, () => { a.fallo = true; }); return a; };
+  window.MD_MUSICA = { TEMAS, RITMOS, abrir, paso: (a, t, u) => (a.juego ? juego : paso)(a, t, u), sala, preparar, instrumentos: Object.keys(INS), banco, tiempo };
 })();
