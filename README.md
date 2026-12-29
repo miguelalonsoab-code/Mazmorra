@@ -6,6 +6,39 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.37: el grupo vota
+
+- **En una sala, el camino se vota.** Cada persona toca un camino y vota; en el mapa se ve quién votó por cuál y a quién falta esperar. Se puede cambiar el voto hasta que voten todos.
+- Gana el más votado. Si hay empate, decide una moneda, sin ventaja para quien manda. Quien manda puede tocar **No esperar más** después de votar.
+- Los compañeros IA no votan. Si alguien se desconecta, ya no se espera su voto. Jugando solo o con la IA, todo sigue igual.
+- En una sala, todos necesitan la 0.37.
+- Código: `seVota`, `votarCamino` y `contarVotos` en `js/motor.js`; acciones `votar` y `cerrar_voto` en `js/app.js`. Pruebas: `probar_voto.js` y `probar_voto.py`. `pruebas/simular_desbloqueo.js` ahora pide reto y esquirlas para abrir un héroe.
+
+## Versión 0.36: caminos
+
+- **Cada piso tiene un mapa.** Entre una horda y la siguiente hay 3 caminos y eliges uno: élite, hoguera, Nell, cofre, altar, fuente o runa. Se ve completo al entrar al piso, para planear. Desde un camino solo se sigue recto o al de al lado.
+- **Hoguera (nueva):** dormir (25% de vida y toda la energía) o afilar (+1 de ataque permanente). **Élite:** la próxima horda trae uno seguro y deja un objeto. No sale en el piso 1 ni antes de Gorrash.
+- Reemplaza a los eventos al azar del pasillo. Como elegir es una ventaja, las hordas tienen 7% más de vida y ataque.
+- En grupo decide quien manda y van todos juntos; cada uno vive su evento. En el desafío del día el mapa es igual para todos. Con el juramento Sin descanso no hay hogueras.
+- Una partida a medio piso sigue como estaba y tiene mapa desde el siguiente. En una sala, todos necesitan la 0.36.
+- Código: `trazarMapa`, `carriles` y `elegirCamino` en `js/motor.js`; `mapaHTML` en `js/ui.js`. `pruebas/simular_caminos.js` compara qué tan fácil es el juego según el camino.
+
+## Versión 0.35: Juramentos
+
+- **8 juramentos** para elegir hasta 3 antes de empezar, en la pantalla de dificultad. Aparecen después de tu primera partida terminada. Valen para todo el grupo, también en las salas.
+- **Honor:** cada piso superado da la suma de sus marcas (el doble en Difícil, el triple en Pesadilla) y se conserva aunque caigas. Sube de rango y no da ventajas. Se ve en Logros y récords, y viaja con la nube.
+- Dos hazañas nuevas: vencer a Ashkar con 3 juramentos a la vez, y con cada uno de los 8.
+- El desafío del día no usa juramentos. Sin juramentos, el juego es idéntico al anterior. En una sala, todos necesitan la 0.35.
+- Código: tabla `JURAMENTOS` y `jura(s, clave)` en `js/motor.js`; pantalla `juramentos` en `js/ui.js`. Para agregar uno: una línea en la tabla y su regla donde corresponda. `pruebas/simular_juramentos.js` mide cuánto dificulta cada uno.
+
+## Versión 0.34: la sala sigue aunque salga quien la creó
+
+- **El mando pasa a otro jugador.** Si quien manda sale con el botón, el primer jugador conectado del grupo toma el mando al momento y la IA juega con el héroe del que salió. Si se queda sin internet o cierra el juego, a los 10 segundos los demás ven **Tomar el mando**. Si no queda nadie más, la sala se cierra y la partida queda guardada, como antes.
+- **Volver a la sala**, en el menú y en Cooperativo online: devuelve tu héroe con un toque, sin escribir el código. También sirve si se recargó la página. Desaparece cuando la sala se cierra o pasan 12 horas.
+- Si tomas el mando y ya tenías otra partida guardada, no se pisa: la de la sala va aparte, en **Continuar la partida de la sala**.
+- **Hay que volver a publicar las reglas de Firebase** (`firebase-reglas.json`). Sin ellas todo lo demás funciona, pero al salir quien creó la sala, se cierra. Todos necesitan la 0.34 para jugar juntos.
+- Código: `recibirMando`, `cederMando`, `pedirMando`, `perderMando` y `volverASala` en `js/app.js`; `tomarMando` y `s.dueno` en `js/motor.js`. Las reglas del juego no cambian.
+
 ## Versión 0.33: salir de la partida
 
 - **Botón para salir**, en la esquina de arriba junto al altavoz y en Equipo > Ajustes. Pregunta antes y vuelve al menú principal. Solo o con compañeros IA: la partida queda guardada. En una sala: si sale quien la creó, se cierra para todos; si sale un invitado, la IA juega con su héroe y puede volver con el código.
@@ -402,6 +435,9 @@ cada piso, los sprites ASCII, el lore (`::#`) y las páginas del Diario, y escri
 | `pruebas/probar_navegador.py` | Prueba con Playwright en tamaño de celular. |
 | `pruebas/probar_grupo.js` | Reglas del grupo: turnos, oro propio, cofres, Listo, ayudas de equipo, caídas. |
 | `pruebas/probar_coop.py` | Grupo con 4 compañeros IA hasta el piso 4. |
+| `pruebas/probar_caminos.js` y `.py` | Reglas y pantalla del mapa, solo y en sala. |
+| `pruebas/probar_juramentos.js` y `.py` | Reglas, Honor y pantallas de los juramentos. |
+| `pruebas/probar_mando.py` | El mando de la sala pasa de uno a otro y Volver a la sala. |
 | `pruebas/probar_online.py` | Sala con tres pestañas y un compañero IA (transporte local). |
 
 El motor está separado de la pantalla a propósito. En el cooperativo online, la partida vive

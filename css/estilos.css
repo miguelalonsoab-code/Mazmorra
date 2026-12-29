@@ -422,6 +422,44 @@ button:focus-visible, .enemigo:focus-visible {
 .cambios .sube { color: #8cc9bf; }
 .cambios .baja { color: #ff8f93; }
 .aviso.malo { border-color: var(--granate); background: #3a2326; }
+/* 0.36: mapa del piso. Se baja de arriba a abajo; dorado = por donde fuiste o puedes ir */
+.mapa { display: grid; max-width: 420px; width: 100%; margin-inline: auto; padding: var(--s3) 0; background: #181e25; border: 1px solid var(--veta); }
+.franja { position: relative; height: 44px; display: grid; place-items: center; }
+.franja.corta { height: 28px; } .franja.baja { height: 26px; } .franja.oculta { display: none; }
+.franja svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.franja path { fill: none; stroke: #3a444f; stroke-width: 2; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; }
+.franja path.abre { stroke: var(--oro); }
+.franja path.ida { stroke: var(--oro); stroke-width: 3; stroke-dasharray: none; }
+.parada { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; font-size: 0.85rem; line-height: 1.4; background: #181e25; color: var(--hueso-tenue); border: 1px solid var(--veta); }
+.parada.vacia { display: none; } .parada.viene { color: var(--hueso); border-color: var(--granate); background: #3a2326; } .parada.hecha { border-color: transparent; }
+.parada.tobias { border-color: transparent; } .parada .icono { width: 16px; height: 16px; }
+.tramo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.pasado { min-height: 24px; } .vengo { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.85rem; color: var(--hueso); } .vengo .icono { width: 20px; height: 20px; }
+.nodo { font: inherit; justify-self: center; width: 88px; min-height: 68px; padding: 6px 4px; display: grid; justify-items: center; align-content: center; gap: 4px; font-size: 0.85rem; line-height: 1.2; color: var(--hueso-tenue); background: var(--piedra); border: 1px solid var(--veta); border-radius: 3px; }
+button.nodo { cursor: pointer; color: var(--hueso); border-color: var(--oro); }
+button.nodo:focus-visible { outline: 2px solid var(--hueso); outline-offset: 2px; }
+.nodo.elegido { background: #4a3a1d; box-shadow: inset 0 0 0 2px var(--oro); }
+.nodo.ido { color: var(--hueso); border-color: var(--oro); background: #3a3020; }
+.nodo.puede { border-color: var(--oro); }
+.votos { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 6px; font-size: 0.75rem; } .votos b { color: var(--heroe); max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nodo.cerrado { opacity: 0.4; } .nodo.cerrado .icono { filter: grayscale(1); }
+/* 0.35: juramentos. Cada marca dorada es un golpe de martillo: 1 de Honor por piso */
+.juras { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--s2); }
+.jura { text-align: left; }
+.jura-nombre { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.jura.elegido { border-color: var(--oro); background: #4a3a1d; }
+.jura.elegido .detalle { color: var(--hueso); }
+.jura[disabled] { opacity: 0.55; }
+.pesas { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+.pesas i { width: 10px; height: 10px; background: var(--oro); transform: rotate(45deg); }
+.cumplido { color: #8fd0c6; }
+.aviso.honor { border-color: var(--oro); }
+/* 0.34: falta quien manda en la sala */
+.sin-mando { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.sin-mando .mini { flex: 0 0 auto; min-height: 44px; color: var(--hueso); border-color: var(--oro); }
+.en-partida:not(.peleando) > .sin-mando { margin-top: 34px; } /* deja libre la esquina de la puerta y el altavoz */
+.peleando .sin-mando { padding: 4px 8px 4px 10px; font-size: 0.8rem; line-height: 1.25; }
+@media (max-height: 480px) and (orientation: landscape) { .peleando > .sin-mando { grid-row: 4; } .peleando > .sin-mando ~ .cronica { display: none; } } /* acostado va donde esta la cronica */
 
 /* ---------------------------------------------------------------- 0.4: colecciones y avisos */
 .coleccion-menu { margin-top: var(--s3); }

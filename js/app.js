@@ -11,6 +11,9 @@
   const app = document.getElementById("app");
   const CLAVE = "md_partida_v1"; // se mantiene: las partidas viejas se convierten con M.migrar
   const CLAVE_DIA = "md_diario_v1"; // 0.30: el desafio del dia se guarda aparte y no pisa tu partida
+  const CLAVE_APARTE = "md_sala_partida_v1"; // 0.34: partida de una sala que me toco seguir teniendo ya otra guardada: no la pisa
+  const CLAVE_SALA = "md_sala_v1"; // 0.34: la ultima sala en la que jugue, para volver desde el menu
+  const claveDe = (p) => (p && p.diario ? CLAVE_DIA : p && p.aparte ? CLAVE_APARTE : CLAVE);
   const CLAVE_COL = "md_coleccion_v1"; // Codice, Cronicas, logros, records y ajustes: duran entre partidas
 
   let piezaDesc = null; // 0.11: habilidad cuya descripcion se esta mostrando
@@ -39,11 +42,13 @@
   let avisosVisibles = [];
   let relojAvisos = null;
   let sinVentajas = false;
+  let caminoSel = -1;           // 0.36: camino tocado en el mapa, todavia sin confirmar
+  let juras = [];               // 0.35: juramentos elegidos para la proxima partida
   let difElegida = 1;
   let compas = [];              // companeros IA elegidos para una partida sin conexion
 
   /* ------------------------------------------------------------ COOPERATIVO ONLINE [estado de la sesion] */
-  const VERSION_RED = "0.31";
+  const VERSION_RED = "0.37";
   let red = null;               // transporte [MD_RED]
   let uid = null;
   let sala = null;              // { codigo, rol: anfitrion | invitado, ... }
@@ -60,17 +65,32 @@
 
   const esInvitado = () => !!sala && sala.rol === "invitado";
   const esIA = (h) => h.control === "ia" || (h.control === "remoto" && !!h.ausente);
+  /* 0.34: si quien manda no vuelve en unos segundos, cualquiera del grupo puede tomar el mando */
+  const ESPERA_MANDO = 10000;
+  const sinMando = () => esInvitado() && sala.anfitrionPresente === false && sala.estadoSala === "jugando";
+  let relojMando = null;
+  function vigilarMando() {
+    if (!sala) return;
+    const presente = !!(sala.presencias || {})[sala.anfitrionUid];
+    if (presente) { sala.seFue = 0; clearTimeout(relojMando); }
+    else if (!sala.seFue) { sala.seFue = Date.now(); clearTimeout(relojMando); relojMando = setTimeout(() => { if (sinMando()) dibujar(); }, ESPERA_MANDO + 100); }
+    sala.anfitrionPresente = presente;
+  }
+  function avisoMando() {
+    if (!sinMando()) return "";
+    const puede = sala.seFue && Date.now() - sala.seFue >= ESPERA_MANDO, quien = UI.t(sala.anfitrion || "Quien manda en la sala");
+    return `<div class="aviso malo sin-mando" role="status"><span>${quien} se desconectó. ${puede ? "Puedes esperarlo o seguir sin él." : "Si vuelve, la partida sigue donde quedó."}</span>${puede ? '<button class="mini" data-accion="tomar_mando">Tomar el mando</button>' : ""}</div>`;
+  }
   function ctx() {
     return {
       yo, mando: !esInvitado(), online: !!sala, codigo: sala && sala.codigo, enviado: !!enviado,
       anfitrion: esInvitado() ? sala.anfitrion : "",
-      banner: esInvitado() && sala.anfitrionPresente === false
-        ? `<p class="aviso malo">${UI.t(sala.anfitrion || "Quien creó la sala")} se desconectó. Si vuelve, la partida sigue donde quedó.</p>` : "",
+      banner: avisoMando(),
     };
   }
 
   function empezarPartida(lista) {
-    s = M.nuevaPartida(claseElegida, difElegida, false, sinVentajas, (lista || []).map((k) => ({ clase: k, control: "ia" })));
+    s = M.nuevaPartida(claseElegida, difElegida, false, sinVentajas, (lista || []).map((k) => ({ clase: k, control: "ia" })), "", juras);
     yo = 0;
     M.entrarPiso(s);
     pantalla = "juego";
@@ -127,26 +147,43 @@
   }
   function guardar() {
     if (esInvitado()) return; // la partida es de quien creo la sala
-    try { if (s && s.escena !== "derrota") localStorage.setItem(s.diario ? CLAVE_DIA : CLAVE, JSON.stringify(s)); } catch (e) { /* sin almacenamiento */ }
-    if (!s || !s.diario) window.MD_NUBE.cambio();
+    try { if (s && s.escena !== "derrota") localStorage.setItem(claveDe(s), JSON.stringify(s)); } catch (e) { /* sin almacenamiento */ }
+    if (claveDe(s) === CLAVE) window.MD_NUBE.cambio();
   }
   // Pruebas automaticas: estado de la sala sin tocar la pantalla
   window.MD_APP_DEBUG = () => ({ pantalla, partida: s, sala: sala && { codigo: sala.codigo, rol: sala.rol }, escena: s && s.escena, yo,
     turno: s && s.combate ? s.combate.turnoDe : null, grupo: s ? M.nGrupo(s) : 0, piso: s && s.piso,
     miEscena: s && pantalla === "juego" ? M.escenaDe(s) : null, espera: !!(s && s.combate && M.enGrupo(s) && s.combate.turnoDe !== yo) });
-  function borrarGuardado() { const dia = s && s.diario; try { localStorage.removeItem(dia ? CLAVE_DIA : CLAVE); } catch (e) { /* nada */ } if (!dia) window.MD_NUBE.cambio(1500); }
+  function borrarGuardado() { const k = claveDe(s); try { localStorage.removeItem(k); } catch (e) { /* nada */ } if (k === CLAVE) window.MD_NUBE.cambio(1500); }
   /* solo vale el de hoy: el de ayer ya cerro */
   function leerDia() { try { const g = JSON.parse(localStorage.getItem(CLAVE_DIA) || "null"); return g && g.diario && g.diario.fecha === M.hoy() ? g : null; } catch (e) { return null; } }
   function leerGuardado() {
     try { const t = localStorage.getItem(CLAVE); return t ? JSON.parse(t) : null; } catch (e) { return null; }
   }
+  function leerAparte() { try { return JSON.parse(localStorage.getItem(CLAVE_APARTE) || "null"); } catch (e) { return null; } }
   function textoGuardado() { return textoDe(leerGuardado()); }
+  /* 0.34: la sala a la que puedo volver. En las pruebas cada pestana es una persona: ahi va en sessionStorage */
+  const cajaSala = () => (/[?&]red=local\b/.test(location.search) ? sessionStorage : localStorage);
+  const DURA_SALA = 12 * 3600 * 1000;
+  function leerSala() {
+    try { const m = JSON.parse(cajaSala().getItem(CLAVE_SALA) || "null"); return m && /^[A-Z0-9]{4}$/.test(m.codigo) && Date.now() - m.hora < DURA_SALA ? m : null; } catch (e) { return null; }
+  }
+  function recordarSala() {
+    if (!sala || !s || ["derrota", "epilogo"].includes(s.escena)) return;
+    try { cajaSala().setItem(CLAVE_SALA, JSON.stringify({ codigo: sala.codigo, nombre: campos.nombre, clase: M.como(s, yo, () => s.clase), hora: Date.now() })); } catch (e) { /* sin almacenamiento */ }
+  }
+  function olvidarSala() { try { cajaSala().removeItem(CLAVE_SALA); } catch (e) { /* nada */ } }
+  /* lo que muestra el menu: la sala abierta y, si no es la misma, la partida de sala guardada aparte */
+  function datosSalas() {
+    const v = leerSala(), a = leerAparte();
+    return { volver: v && v.codigo, aparte: a && (!v || (a.online || {}).codigo !== v.codigo) ? textoDe(a) : "" };
+  }
   function textoDe(g) {
     if (!g) return "";
     const nombres = { Guerrero: "Guerrero", Mago: "Mago", Picaro: "Pícaro", Paladin: "Paladín", Berserker: "Berserker", Alquimista: "Alquimista", Nigromante: "Nigromante",
       Cazadora: "Cazadora", Runista: "Runista", Cantor: "Cantor de Guerra" };
     const n = g.grupo ? g.grupo.length : g.compa ? 2 : 1;
-    const clase = g.activo ? g.grupo[0].clase : g.clase;
+    const d = g.dueno || 0, clase = (g.activo || 0) === d ? g.clase : g.grupo[d].clase;
     return `${nombres[clase]} de nivel ${g.nivel}, piso ${g.piso}${n > 1 ? ` | grupo de ${n}` : ""}`;
   }
 
@@ -203,8 +240,8 @@
       partida: () => { try { return localStorage.getItem(CLAVE) || ""; } catch (e) { return ""; } },
       ponerPartida(t) { try { if (t) localStorage.setItem(CLAVE, t); else localStorage.removeItem(CLAVE); } catch (e) { /* sin almacenamiento */ } },
       coleccion: () => M.coleccion(),
-      ponerColeccion(c) { const col = M.coleccion(); ["vistos", "paginas", "logros", "records", "marcas", "hazanas", "diario", "carceleros"].forEach((k) => { if (c[k]) col[k] = c[k]; }); },
-      jugando: () => pantalla === "juego" && !!s && !s.diario && !esInvitado(),
+      ponerColeccion(c) { const col = M.coleccion(); ["vistos", "paginas", "logros", "records", "marcas", "hazanas", "diario", "carceleros", "honor"].forEach((k) => { if (c[k]) col[k] = c[k]; }); },
+      jugando: () => pantalla === "juego" && !!s && !s.diario && !s.aparte && !esInvitado(),
       resumen: (t) => { try { return textoDe(JSON.parse(t)); } catch (e) { return ""; } },
       alCambiar() {
         const n = window.MD_NUBE.estado();
@@ -234,7 +271,7 @@
 
   /* 0.33: salir de la partida. En la derrota y el epilogo no hace falta: ya tienen su boton de Inicio */
   const sePuedeSalir = () => pantalla === "juego" && !coleccionVista && !!s && !["derrota", "epilogo"].includes(s.escena);
-  const comoSale = () => ({ modo: sala ? sala.rol : s.diario ? "diario" : "sola", codigo: sala && sala.codigo, grupo: M.enGrupo(s) });
+  const comoSale = () => ({ modo: sala ? sala.rol : s.diario ? "diario" : "sola", codigo: sala && sala.codigo, grupo: M.enGrupo(s), heredero: (heredero() || {}).nom });
   function dibujar(golpeado = false, golpeados = []) {
     let html = "";
     guardarColeccion();
@@ -245,25 +282,27 @@
     else if (coleccionVista === "logros") html = UI.logros(volverA);
     else if (coleccionVista === "muro") html = UI.muro(volverA);
     else if (coleccionVista === "canciones") html = UI.canciones(canta, volverA);
-    else if (pantalla === "portada") html = UI.portada(textoGuardado(), !!instalador, datosNube(), leerDia());
+    else if (pantalla === "portada") html = UI.portada(textoGuardado(), !!instalador, datosNube(), leerDia(), datosSalas());
     else if (pantalla === "diario") html = UI.diario(leerDia(), hayNube || redLocal ? window.MD_TABLA.datos() : null, { nom: campos.tabla_nom === undefined ? M.coleccion().ajustes.nombre || "" : campos.tabla_nom, cod: campos.tabla_cod || "", ver: tablaVer, sale: tablaSale });
     else if (pantalla === "nube") html = UI.nube(datosNube(true) || window.MD_NUBE.estado(), borrarNube);
     else if (pantalla === "clase") html = UI.elegirClase();
-    else if (pantalla === "dificultad") html = UI.elegirDificultad(claseElegida, sinVentajas);
+    else if (pantalla === "dificultad") html = UI.elegirDificultad(claseElegida, sinVentajas, juras);
+    else if (pantalla === "juramentos") html = UI.juramentos(juras);
     else if (pantalla === "modo") html = UI.elegirModo(claseElegida);
     else if (pantalla === "compa") html = UI.elegirCompa(claseElegida, compas);
-    else if (pantalla === "online") html = UI.online({ nombre: campos.nombre, mensaje: mensajeOnline, conectando, sinRed: !window.MD_RED.crear(), local: /red=local/.test(location.search) });
+    else if (pantalla === "online") html = UI.online({ nombre: campos.nombre, mensaje: mensajeOnline, conectando, sinRed: !window.MD_RED.crear(), local: /red=local/.test(location.search), volver: (leerSala() || {}).codigo });
     else if (pantalla === "unirse") html = UI.unirse({ codigo: campos.codigo, nombre: campos.nombre, clase: claseInv, mensaje: mensajeOnline, conectando });
     else if (pantalla === "sala_anf") html = UI.salaAnfitrion(datosSala());
     else if (pantalla === "sala_inv") html = UI.salaInvitado(datosSala());
     else {
+      if (s.escena !== "entre_hordas") caminoSel = -1; /* 0.37: el camino tocado no pasa a la horda siguiente */
       switch (M.escenaDe(s)) {
         case "intro_piso": html = UI.introPiso(s, cx); break;
         case "contrato": html = UI.contrato(s, cx); break;
         case "guardian": html = UI.guardian(s, cx); break;
         case "evento": html = UI.evento(s, mensajePasillo); break;
         case "combate": html = UI.combate(s, historial, nuevas, objetivo, golpeado, cx, golpeados); break;
-        case "entre_hordas": html = UI.entreHordas(s, historial, mensajePasillo, cx); break;
+        case "entre_hordas": if (M.tramoPendiente(s) < 0) caminoSel = -1; html = UI.entreHordas(s, historial, mensajePasillo, cx, caminoSel); break;
         case "cofre": html = UI.cofre(s); break;
         case "espera": html = UI.espera(s, cx); break;
         case "tienda": html = vista === "taller" ? UI.taller(s, seccionTaller, mensajeTaller) : UI.tienda(s, mensajeTienda, cx); break;
@@ -274,6 +313,7 @@
         case "epilogo": html = UI.epilogo(s, cx, marcas()); break;
         default: html = UI.espera(s, cx);
       }
+      if (s.escena !== "combate") html = cx.banner + html; /* 0.34: fuera de la pelea tambien se avisa que falta quien manda */
       if (!["derrota", "victoria_final", "epilogo"].includes(s.escena)) marca = null;
       const fueraDeCombate = s.escena !== "combate" && s.escena !== "derrota";
       if (hoja === "salir" && sePuedeSalir()) html += UI.hojaSalir(comoSale());
@@ -618,9 +658,10 @@
     evento: (v) => M.resolverEvento(s, v),
     nell: (v) => M.comprarNell(s, v),
     cerrar_evento: () => M.cerrarEvento(s),
+    votar_camino: (c) => M.votarCamino(s, +c),
   };
   // Estas tiran dados o pueden empezar una pelea: el invitado espera la respuesta en vez de adelantarse
-  const SIN_ADELANTO = ["evento"];
+  const SIN_ADELANTO = ["evento", "votar_camino"];
   function hacer(op, ...args) {
     if (esInvitado()) {
       const r = SIN_ADELANTO.includes(op) ? undefined : M.como(s, yo, () => OPS[op](...args));
@@ -640,14 +681,18 @@
   /* ------------------------------------------------------------ acciones de los botones */
   const acciones = {
     portada() {
-      if (sala && sala.rol === "anfitrion" && s) red.escribir(`salas/${sala.codigo}/info/estado`, "cerrada");
+      const cierra = sala && sala.rol === "anfitrion" && !!s && !sala.cedida;
+      if (cierra) red.escribir(`salas/${sala.codigo}/info/estado`, "cerrada");
+      if (cierra || (sala && s && ["derrota", "epilogo"].includes(s.escena))) olvidarSala();
       salirDeSala();
       pantalla = "portada"; s = null; yo = 0; creandoSala = false;
+      revisarSala();
     },
     salir() { hoja = "salir"; },
     salir_partida() {
       if (!sePuedeSalir()) return;
       if (esInvitado()) campos.codigo = sala.codigo; else guardar(); /* el codigo queda escrito por si quiere volver */
+      cederMando();
       clearTimeout(temporizador); hoja = null; verHeroe = null; hud = null; paginaMia = 0; vista = "puesto"; mensajeTienda = mensajeTaller = mensajePasillo = ""; historial = []; nuevas = [];
       MD_ESCENA.olvidar(); acciones.portada(); window.scrollTo(0, 0);
     },
@@ -673,6 +718,9 @@
       pantalla = "online";
     },
     salir_sala() { salirDeSala(); s = null; yo = 0; pantalla = "online"; },
+    tomar_mando() { pedirMando(); return true; },
+    volver_sala() { volverASala(); return true; },
+    continuar_aparte() { const g = leerAparte(); if (g) acciones.continuar(g); },
     ia_turno() {
       if (esInvitado() || !s || !s.combate) return true;
       const i = s.combate.turnoDe;
@@ -692,6 +740,9 @@
     titulo(v) { M.coleccion().ajustes.titulo = v; guardarColeccion(); },
     clase(v) { claseElegida = v; pantalla = "dificultad"; },
     sin_ventajas(v) { sinVentajas = v === "si"; },
+    juramentos() { pantalla = "juramentos"; window.scrollTo(0, 0); },
+    juramento(v) { juras = juras.includes(v) ? juras.filter((k) => k !== v) : M.limpiarJura(juras.concat(v)); },
+    juras_listo(v) { if (v === "no") juras = []; pantalla = "dificultad"; window.scrollTo(0, 0); },
     dificultad(v) {
       difElegida = +v;
       if (creandoSala) { crearSala(); return true; }
@@ -710,19 +761,21 @@
     nube_borrar(v) { if (v !== "si") { borrarNube = true; return; } borrarNube = false; window.MD_NUBE.borrarTodo(); return true; },
     nube_elegir(v) { window.MD_NUBE.elegir(v); return true; },
     continuar(dia = null) {
-      if (!dia || !dia.diario) {
+      const dada = dia && (dia.diario || dia.aparte) ? dia : null;
+      if (!dada) {
       /* si justo se esta buscando en la nube, espera un momento: quizas hay una partida mas nueva */
       const p = esperoNube ? null : window.MD_NUBE.espera();
       if (p) { esperoNube = true; p.then(() => { if (pantalla === "portada") acciones.continuar(); esperoNube = false; dibujar(); }); return true; }
       if (window.MD_NUBE.estado().choque) { pantalla = "nube"; return; }
       }
-      s = dia && dia.diario ? dia : leerGuardado();
+      s = dada || leerGuardado();
       if (!s) return;
       M.migrar(s);
-      yo = 0;
+      yo = M.duenoDe(s);
       // Partida online guardada: sigue con la IA [la sala se cerro al salir]
       let vuelven = 0;
-      for (let i = 1; i < M.nGrupo(s); i++) M.como(s, i, () => { if (s.control === "remoto") { s.control = "ia"; s.ausente = false; vuelven++; } });
+      for (let i = 0; i < M.nGrupo(s); i++) if (i !== yo) M.como(s, i, () => { if (s.control === "remoto") { s.control = "ia"; s.ausente = false; vuelven++; } });
+      if (vuelven) delete s.online; /* desde aqui es una partida tuya, distinta de la que siga en la sala */
       if (vuelven) avisar("vuelve", "Tus compañeros de la sala siguen contigo, ahora controlados por la IA.");
       pantalla = "juego";
       historial = [];
@@ -737,7 +790,16 @@
       await instalador.userChoice;
       instalador = null;
     },
-    pelear() { if (esInvitado()) return; empezar(M.nuevaHorda(s)); mensajePasillo = ""; },
+    camino(v) { if (!esInvitado() || M.seVota(s)) caminoSel = +v; },
+    /* 0.37: tu voto. Cuando estan todos, el motor cuenta y el grupo sigue */
+    votar() { if (caminoSel < 0) return; mensajePasillo = ""; hacer("votar_camino", caminoSel); },
+    cerrar_voto() { if (esInvitado()) return; empezar(M.contarVotos(s, true)); },
+    ir_camino() {
+      if (esInvitado()) return;
+      const l = M.elegirCamino(s, caminoSel); if (l === false) return;
+      caminoSel = -1; mensajePasillo = ""; empezar(l); window.scrollTo(0, 0);
+    },
+    pelear() { if (esInvitado() || M.tramoPendiente(s) >= 0) return; empezar(M.nuevaHorda(s)); mensajePasillo = ""; },
     salir_intro() { if (esInvitado()) return; empezar(M.salirIntro(s)); },
     contrato(v) { if (esInvitado()) return; empezar(M.decidirContrato(s, v === "si")); },
     guardian(v) { if (esInvitado()) return; empezar(M.decidirGuardian(s, v === "si")); },
@@ -873,7 +935,7 @@
   });
 
   /* ------------------------------------------------------------ COOPERATIVO ONLINE
-   * salas/COD/anfitrion  uid de quien la creo
+   * salas/COD/anfitrion  uid de quien manda: quien la creo o, desde la 0.34, quien tomo el mando despues
    * salas/COD/info       nombre, clase, dificultad, estado, version y companeros IA
    * salas/COD/puestos/N  uid de cada invitado [1 a 4]
    * salas/COD/jugadores/UID  nombre, clase y puesto de cada invitado
@@ -909,9 +971,12 @@
   }
   const ERROR_BASE = "La base de datos no responde. Revisa que la Realtime Database esté creada, que databaseURL en js/firebase-config.js sea la que muestra Firebase y que publicaste las reglas.";
   function escuchar(r, cb) { quitar.push(red.escuchar(ruta(r), cb)); }
-  function salirDeSala() {
+  function dejarDeOir() {
     quitar.forEach((f) => { try { f(); } catch (e) { /* nada */ } });
     quitar = [];
+  }
+  function salirDeSala() {
+    dejarDeOir(); clearTimeout(relojMando);
     if (sala && red && uid) {
       red.borrar(ruta(`presencia/${uid}`)).catch(() => {});
       if (sala.rol === "invitado" && sala.estadoSala !== "jugando") {
@@ -937,10 +1002,10 @@
       .sort((a, b) => a.puesto - b.puesto).slice(0, M.MAX_GRUPO - 1);
     sala.jugadores = jugadores;
     return { codigo: sala.codigo, rol: sala.rol, anfitrion: sala.rol === "anfitrion" ? campos.nombre : sala.anfitrion,
-      clase: sala.clase, dif: sala.dif, jugadores, ia: sala.ia || [], anfitrionPresente: sala.anfitrionPresente };
+      clase: sala.clase, dif: sala.dif, jugadores, ia: sala.ia || [], anfitrionPresente: sala.anfitrionPresente, jugando: sala.estadoSala === "jugando", jura: sala.rol === "anfitrion" ? juras : M.limpiarJura((sala.info || {}).jura) };
   }
   function escribirInfo() {
-    red.escribir(ruta("info"), { nombre: campos.nombre, clase: sala.clase, dif: sala.dif, sinVentajas, ia: sala.ia,
+    red.escribir(ruta("info"), { nombre: campos.nombre, clase: sala.clase, dif: sala.dif, sinVentajas, jura: juras, ia: sala.ia,
       estado: sala.estadoSala || "esperando", version: VERSION_RED, creada: sala.creada });
   }
 
@@ -972,8 +1037,8 @@
     const p = sala.presencias || {};
     if (s && pantalla === "juego" && sala.rol === "anfitrion") {
       let cambio = false;
-      for (let i = 1; i < M.nGrupo(s); i++) {
-        M.como(s, i, () => {
+      for (let i = 0; i < M.nGrupo(s); i++) {
+        if (i !== yo) M.como(s, i, () => {
           if (s.control !== "remoto") return;
           const presente = !!p[s.uid];
           if (s.ausente && presente) { s.ausente = false; cambio = true; avisar("vuelve", `${s.nom} volvió a la partida.`); }
@@ -983,7 +1048,8 @@
       if (cambio) {
         const ia = correrIA();
         if (ia.log.length) { historial = historial.concat(nuevas); nuevas = ia.log; }
-        guardar();
+        const voto = M.contarVotos(s); if (voto) empezar(voto); /* 0.37: el que faltaba votar se fue */
+        if (s.escena === "derrota") borrarGuardado(); else guardar();
       }
     }
     dibujar();
@@ -994,15 +1060,18 @@
     if (1 + d.jugadores.length + d.ia.length < 2 || !d.jugadores.every((j) => j.presente)) return;
     const comp = d.jugadores.map((j) => ({ clase: j.clase, nom: j.nombre, control: "remoto", uid: j.uid, logros: (sala.jugadoresRaw[j.uid] || {}).logros || {} }))
       .concat(d.ia.map((c) => ({ clase: c, control: "ia" }))).slice(0, M.MAX_GRUPO - 1);
-    s = M.nuevaPartida(sala.clase, sala.dif, false, sinVentajas, comp, campos.nombre);
+    s = M.nuevaPartida(sala.clase, sala.dif, false, sinVentajas, comp, campos.nombre, juras);
     yo = 0;
     s.online = { codigo: sala.codigo, id: `${sala.codigo}-${Date.now().toString(36)}` };
+    s.uid = uid; /* 0.34: si otro toma el mando, asi se reconoce este heroe cuando vuelva */
     M.entrarPiso(s);
     historial = []; nuevas = [];
     pantalla = "juego";
     sala.estadoSala = "jugando";
     escribirInfo();
     escuchar("acciones", alRecibirAcciones);
+    escuchar("anfitrion", alCambiarMando);
+    recordarSala();
     guardar();
   }
   /* Lo que manda cada invitado: solo cuenta la ultima accion nueva de cada uno */
@@ -1013,7 +1082,7 @@
       if (!a || typeof a.id !== "number" || (ultimas[quien] || 0) >= a.id) return;
       ultimas[quien] = a.id;
       const i = M.indiceDe(s, quien);
-      if (i <= 0 || !OPS_INVITADO.includes(a.op)) return;
+      if (i < 0 || i === yo || !OPS_INVITADO.includes(a.op)) return;
       const args = Array.isArray(a.args) ? a.args.slice(0, 3) : [];
       if (a.op === "accion") {
         if (!s.combate || s.combate.turnoDe !== i || typeof args[0] !== "string") { publicar(); return; }
@@ -1055,11 +1124,13 @@
     }
     if (!info) { mensajeOnline = "No existe una sala con ese código."; dibujar(); return; }
     if (info.version !== VERSION_RED) { mensajeOnline = `La sala es de otra versión del juego [${info.version}]. Actualicen todos.`; dibujar(); return; }
-    if (info.estado === "cerrada") { mensajeOnline = "Esa sala ya se cerró."; dibujar(); return; }
+    if (info.estado === "cerrada") { olvidarSala(); mensajeOnline = "Esa sala ya se cerró."; dibujar(); return; }
+    const manda = await red.leer(`salas/${codigo}/anfitrion`).catch(() => null), esMia = manda === uid;
+    if (esMia && info.estado !== "jugando") { mensajeOnline = "Esa sala es tuya, pero la partida no llegó a empezar. Crea otra."; dibujar(); return; }
     const puestos = (await red.leer(`salas/${codigo}/puestos`).catch(() => null)) || {};
     let puesto = +(Object.keys(puestos).find((k) => puestos[k] === uid) || 0);
-    if (!puesto) {
-      if (info.estado !== "esperando") { mensajeOnline = "Esa partida ya empezó."; dibujar(); return; }
+    if (!puesto && !esMia) {
+      if (info.estado !== "esperando") { if ((leerSala() || {}).codigo === codigo) olvidarSala(); mensajeOnline = "Esa partida ya empezó."; dibujar(); return; }
       const ocupados = Object.values(puestos).filter(Boolean).length + (info.ia || []).length;
       if (ocupados >= M.MAX_GRUPO - 1) { mensajeOnline = "Esa sala está llena."; dibujar(); return; }
       for (let k = 1; k < M.MAX_GRUPO && !puesto; k++) {
@@ -1068,25 +1139,126 @@
       }
       if (!puesto) { mensajeOnline = "Esa sala está llena."; dibujar(); return; }
     }
-    sala = { codigo, rol: "invitado", clase: claseInv, puesto, anfitrion: info.nombre, anfitrionUid: null, anfitrionPresente: true,
-      dif: info.dif, ia: info.ia || [], jugadoresRaw: {}, presencias: {}, estadoSala: info.estado };
-    sala.anfitrionUid = await red.leer(`salas/${codigo}/anfitrion`).catch(() => null);
+    sala = { codigo, rol: "invitado", clase: claseInv, puesto, anfitrion: info.nombre, anfitrionUid: manda, anfitrionPresente: true,
+      dif: info.dif, ia: info.ia || [], info, jugadoresRaw: {}, presencias: {}, estadoSala: info.estado };
     const L = M.coleccion().logros || {};
-    await red.escribir(ruta(`jugadores/${uid}`), { nombre: campos.nombre, clase: claseInv, puesto,
+    if (!esMia) await red.escribir(ruta(`jugadores/${uid}`), { nombre: campos.nombre, clase: claseInv, puesto,
       logros: { horda: !!L.horda, legendario: !!L.legendario, nivel: !!L.nivel, dragon: !!L.dragon, codice: !!L.codice } });
+    pantalla = "sala_inv";
+    oirComoInvitado();
+    dibujar();
+  }
+  function oirComoInvitado() {
     presenciaPropia();
-    escuchar("presencia", (p) => { if (!sala) return; sala.presencias = p || {}; sala.anfitrionPresente = !!(p && p[sala.anfitrionUid]); dibujar(); });
+    escuchar("presencia", (p) => { if (!sala) return; sala.presencias = p || {}; vigilarMando(); dibujar(); });
     escuchar("jugadores", (v) => { if (sala) { sala.jugadoresRaw = v || {}; if (pantalla === "sala_inv") dibujar(); } });
     escuchar("info", (v) => {
       if (!sala || !v) return;
-      sala.ia = v.ia || [];
+      sala.ia = v.ia || []; sala.info = v;
       sala.estadoSala = v.estado;
-      if (v.estado === "cerrada") { mensajeOnline = `${sala.anfitrion} cerró la sala.`; salirDeSala(); s = null; pantalla = "online"; }
+      if (v.estado === "cerrada") { olvidarSala(); mensajeOnline = `${sala.anfitrion} cerró la sala.`; salirDeSala(); s = null; pantalla = "online"; }
       dibujar();
     });
     escuchar("estado", alRecibirEstado);
-    pantalla = "sala_inv";
+    escuchar("anfitrion", alCambiarMando); /* despues de "estado": al tomar el mando ya se tiene la ultima partida */
+  }
+
+  /* ------------------------------------------------------------ 0.34: EL MANDO PASA DE UNO A OTRO
+   * Todos tienen una copia de la partida [llega en "estado"]. Quien toma el mando sigue desde su copia:
+   * corre el motor, juega a la IA y publica. El que se fue queda como un invitado mas y puede volver. */
+  /* A quien le toca si sale quien manda: el primero del grupo que este conectado */
+  function heredero() {
+    if (!sala || sala.rol !== "anfitrion" || !s) return null;
+    const p = sala.presencias || {};
+    for (let i = 0; i < M.nGrupo(s); i++) {
+      const h = i === yo ? null : M.como(s, i, () => ({ uid: s.uid, nom: s.nom, control: s.control }));
+      if (h && h.control === "remoto" && p[h.uid]) return h;
+    }
+    return null;
+  }
+  /* Quien manda sale por el boton: entrega el mando antes de irse. Si la base no lo permite, la sala se cierra como antes */
+  function cederMando() {
+    const h = heredero();
+    if (!h) return;
+    const r = red, base = `salas/${sala.codigo}`;
+    recordarSala(); sala.cedida = true;
+    conTiempo(r.escribir(`${base}/anfitrion`, h.uid)).catch((e) => {
+      r.escribir(`${base}/info/estado`, "cerrada"); olvidarSala();
+      avisar("red", /permission/i.test(e.message || e.code || "") ? "No se pudo pasar el mando y la sala se cerró: falta publicar las reglas nuevas de Firebase." : "No se pudo pasar el mando y la sala se cerró. Tu partida está guardada.");
+      if (pantalla === "portada") dibujar();
+    });
+  }
+  /* Quien manda se desconecto: un invitado lo reemplaza. Si dos lo piden a la vez, solo entra el primero */
+  async function pedirMando() {
+    if (!sinMando()) return;
+    const viejo = sala.anfitrionUid;
+    try {
+      const r = await conTiempo(red.transaccion(ruta("anfitrion"), (a) => (a === viejo || a === null ? uid : undefined)));
+      if (!r.hecho) avisar("red", "Otra persona ya tomó el mando.");
+    } catch (e) {
+      avisar("red", /permission/i.test(e.message || e.code || "") ? "No se pudo tomar el mando. Quizá ya volvió; si no, falta publicar las reglas nuevas de Firebase." : "No se pudo tomar el mando. Revisa tu internet.");
+    }
     dibujar();
+  }
+  function alCambiarMando(v) {
+    if (!sala || !v || sala.cedida) return;
+    const cambio = sala.anfitrionUid !== v; sala.anfitrionUid = v;
+    if (sala.rol === "anfitrion") { if (v !== uid) perderMando(); return; }
+    if (v === uid) { recibirMando(); return; }
+    if (cambio) { sala.seFue = 0; vigilarMando(); dibujar(); }
+  }
+  /* Ahora manda este celular: sigue desde la ultima partida que recibio */
+  function recibirMando() {
+    if (!esInvitado() || !s || pantalla !== "juego" || M.indiceDe(s, uid) < 0) return; /* sin partida todavia: se repite cuando llegue */
+    dejarDeOir(); clearTimeout(relojMando);
+    yo = M.indiceDe(s, uid); M.activar(s, yo);
+    const p = sala.presencias || {}, antes = M.tomarMando(s, yo, (u) => !!p[u]), g = leerGuardado();
+    if (g && (g.online || {}).id !== (s.online || {}).id) s.aparte = 1; else delete s.aparte;
+    sala.rol = "anfitrion"; sala.estadoSala = "jugando"; enviado = false; ultimoPublicado = ""; campos.nombre = s.nom || campos.nombre;
+    Object.keys(ultimas).forEach((k) => delete ultimas[k]); Object.assign(ultimas, sala.ack || {});
+    red.escribir(ruta("info"), { ...sala.info, nombre: campos.nombre, clase: s.clase, estado: "jugando" });
+    if (antes && antes.uid && sala.puesto) { /* el que salio se queda con mi puesto: asi puede volver */
+      red.escribir(ruta(`puestos/${sala.puesto}`), antes.uid);
+      red.escribir(ruta(`jugadores/${antes.uid}`), { nombre: String(antes.nom || "").slice(0, 12), clase: antes.clase, puesto: sala.puesto });
+      sala.puesto = 0;
+    }
+    presenciaPropia();
+    escuchar("jugadores", (v) => { if (sala) sala.jugadoresRaw = v || {}; });
+    escuchar("presencia", (v) => { if (sala) { sala.presencias = v || {}; alCambiarPresencia(); } });
+    escuchar("acciones", alRecibirAcciones);
+    escuchar("anfitrion", alCambiarMando);
+    avisar("vuelve", antes ? `${antes.nom || "Quien mandaba"} salió. Ahora mandas tú: decides cuándo seguir entre peleas.` : "Volviste a la sala.");
+    const ia = correrIA();
+    if (ia.log.length) { historial = historial.concat(nuevas); nuevas = ia.log; }
+    if (s.combate) { if (!s.combate.enemigos[objetivo] || s.combate.enemigos[objetivo].hp <= 0) objetivo = primerVivo(); }
+    if (s.escena === "derrota") borrarGuardado(); else guardar();
+    recordarSala(); dibujar();
+  }
+  /* Volvio el internet y otro ya habia tomado el mando: este celular pasa a ser invitado */
+  function perderMando() {
+    const nuevo = sala.anfitrionUid;
+    dejarDeOir(); sala.rol = "invitado"; sala.puesto = 0; sala.seFue = 0; sala.anfitrionPresente = true; enviado = false; hoja = null;
+    const i = s ? M.indiceDe(s, nuevo) : -1; if (i >= 0) sala.anfitrion = M.como(s, i, () => s.nom);
+    avisar("red", `Te desconectaste y ${sala.anfitrion || "otro jugador"} tomó el mando. Sigues con tu héroe.`);
+    oirComoInvitado(); dibujar();
+  }
+  function volverASala() {
+    const m = leerSala();
+    if (!m) { dibujar(); return; }
+    campos.codigo = m.codigo; campos.nombre = m.nombre || campos.nombre || M.coleccion().ajustes.nombre || ""; claseInv = m.clase;
+    mensajeOnline = ""; pantalla = "online";
+    unirseASala();
+  }
+  /* En el menu, sin molestar: si la sala ya se cerro, el boton se va */
+  async function revisarSala() {
+    const m = leerSala();
+    if (!m || sala) return;
+    try {
+      if (!red || !uid) { const r = window.MD_RED.crear(); if (!r) return; const u = await conTiempo(r.iniciar(), 20000); if (!uid) { red = r; uid = u; } }
+      const i = await conTiempo(red.leer(`salas/${m.codigo}/info`));
+      if (sala || (leerSala() || {}).codigo !== m.codigo) return;
+      if (!i || i.estado !== "jugando" || i.version !== VERSION_RED) { olvidarSala(); if (pantalla === "portada" && !coleccionVista) dibujar(); }
+    } catch (e) { /* sin internet: el boton se queda */ }
   }
   function alRecibirEstado(v) {
     if (!v || !sala || sala.rol !== "invitado") return;
@@ -1102,16 +1274,19 @@
     M.activar(s, yo);
     if (s.online && s.online.id) cobrar(); else s.paginaNueva = 0;
     sala.anfitrion = v.anfitrion || sala.anfitrion;
+    recordarSala();
     const n = Math.max(0, Math.min(+v.n || 0, lineas.length));
     historial = lineas.slice(0, lineas.length - n);
     nuevas = lineas.slice(lineas.length - n);
     const c = s.combate;
     let ack = {};
     try { ack = JSON.parse(v.ack || "{}"); } catch (e) { ack = {}; }
+    sala.ack = ack;
     if (!c || c.turnoDe !== yo || c.idTurno !== enviado || (ack[uid] || 0) >= idAccion) enviado = false;
     if (c && (!c.enemigos[objetivo] || c.enemigos[objetivo].hp <= 0)) objetivo = primerVivo();
     if (!c && hoja !== "equipo" && hoja !== "salir") hoja = null;
     pantalla = "juego";
+    if (sala.anfitrionUid === uid) { recibirMando(); return; } /* vuelve quien mandaba y nadie lo reemplazo */
     if (mismoCombate) mostrarTras(antes, nuevas, null);
     else dibujar();
   }
@@ -1145,4 +1320,5 @@
 
   dibujar();
   iniciarNube();
+  revisarSala();
 })();

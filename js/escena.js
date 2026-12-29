@@ -850,7 +850,7 @@ window.MD_ESCENA = (() => {
   const agua = (ev) => (ev.malo ? "FTP" : /arcana/i.test(ev.resultado || "") ? "FTC" : "FTB");
   async function llegada(n, op, ev) {
     const h = heroes[0], c = cosas[0]; if (op.tipo === "abierto") {
-      if (!(await espera(n, 200))) return; for (let k = 0; k < 4; k++) { c.dx = k % 2 ? 1 : -1; await espera(n, 60); } c.dx = 0; c.pose = "entreabre"; await espera(n, 200); c.pose = "abierto"; pas.abierto = true; tiembla = 4; const col = `rgb(${pas.luz})`;
+      if (!(await espera(n, 200))) return; for (let k = 0; k < 4; k++) { c.dx = k % 2 ? 1 : -1; await espera(n, 60); } c.dx = 0; c.pose = "entreabre"; if (!(await espera(n, 200)) || !pas) return; c.pose = "abierto"; pas.abierto = true; tiembla = 4; const col = `rgb(${pas.luz})`;
       ef("onda", c.x - 6, c.y - 24, 520, { c: [col, "#ffffff"], r: 40, p: 0.7 }); chispas(c.x - 6, c.y - 26, [col, "#ffd76a", "#ffffff"], 34, 100, 120); for (let i = 0; i < 6; i++) sube_({ x: c.x - 6, y: c.y - 18 }, [col, "#ffffff"], 5), await espera(n, 110); return;
     }
     await Promise.all(heroes.map((x, i) => camina(n, x, -70 - i * 6, 620 + i * 60)));
@@ -880,6 +880,7 @@ window.MD_ESCENA = (() => {
       ficha++; const n = ficha; h.dx = h.dy = c.dx = 0; efs = efs.filter((e) => e.k !== "vuela"); const q = b.poc > a.poc ? ["P", "#d8404a"] : b.eli > a.eli ? ["E", "#58b8e8"] : ["A", "#6fbf5a"]; h.pose = "invoca"; for (let i = 0; i < 3; i++) lanza(n, "moneda", [h.x + 8, h.y - 28], [c.x - 22, c.y - 26], 260 + i * 80, 18); if (!(await espera(n, 440))) return;
       c.fig = "NELL" + Math.min(3, ev.stock); c.pose = "da" + q[0]; h.pose = "quieto"; if (!(await espera(n, 260))) return; c.pose = "habla"; await lanza(n, "frasco", [c.x - 28, c.y - 32], [h.x + 6, h.y - 28], 380, 30, [q[1], "#ffffff"]); chispas(h.x + 6, h.y - 28, [q[1], "#ffffff"], 12, 50, 60); if (!(await espera(n, 700))) return; c.pose = ev.stock > 0 ? "quieto" : "triste"; return;
     }
+    if (tipo === "descanso" && ev.que === "afilar" && !hecho) { son("yunque"); const g = heroes[Math.min(heroes.length - 1, pas.yo || 0)]; for (let i = 0; i < 3; i++) { chispas(g.x + 8, g.y - 24, ["#ffd76a", "#ffffff", "#ff8a3a"], 12, 90, 80); if (!(await espera(ficha, 200))) return; } cartel(g, "+1", "#ffd76a", 58, 0, 3); return; }
     if (tipo === "descanso" && dv > 0) { son("pocion"); const g = heroes[Math.min(heroes.length - 1, pas.yo || 0)]; sube_(g, ["#d8404a", "#9be08a", "#ffffff"], 22); cartel(g, "+" + dv, "#9be08a", 58, 0, 3); }
   }
   /* tocar a Nell: te devuelve el saludo */

@@ -57,6 +57,16 @@
       hab2: ["rojo", "..p....p....|...pw...pw..|....pw...pw.|....ppw..ppw|.....pw...pw|.....pw...pw|.....pw...pw|....ppw..ppw|....pw...pw.|...pw...pw..|..p....p....|............"],
       hab3: ["gris", "pppppppppppp|pPPPPPPPPPPp|pPPPPyyyPPPp|pPPPPyPyPPPp|pPPPPyPPPPPp|pPPPPyPPPPPp|.pPyyyPPPPp.|.pPyyyPPPPp.|..pPyPPPPp..|...pPPPPp...|....pPPp....|.....pp....."],
       definitiva: ["lila", "y....yy....y|.y...yy...y.|.....yyw....|.....yywww..|.....yy.ww..|yy...yy..w.y|.....yy.....|..yyyyy.....|.yywyyy.....|.yyyyyy...y.|..yyyy.....y|y....pp....."] },
+    /* 0.36: los caminos del mapa */
+    Camino: {
+      elite: ["rojo", "o..........o|oo........oo|.oonnnnnnoo.|..nnnnnnnn..|..nnnnnnnn..|..nkknnkkn..|..nkrnnrkn..|..nnnkknnn..|...nnnnnn...|...nknknk...|...nnnnnn...|............"],
+      hoguera: ["naranja", ".....r......|....rr..r...|....roo.rr..|..r.rooor...|..rroyoorr..|..rooyyoor..|..royywyor..|..rooywyor..|...rooyor...|.mM.MMMM.mM.|..mMMmmMMm..|.mm..MM..mm."],
+      nell: ["verde", ".....mm.....|...mmmmmm...|..mmMMMMmm..|..kkkkkkkk..|.kccckkccck.|.kcwckkcwck.|.kccckkccck.|..kkknnkkk..|..mnnnnnnm..|.mm.nrrn.mm.|.mm..nn..mm.|.rr......rr."],
+      cofre: ["oro", "............|..mmmmmmmm..|.mMMMMMMMMm.|.mMyMMMMyMm.|.mMyMMMMyMm.|.yyyyyyyyyy.|.kkkkkkkkkk.|.mmmmyymmmm.|.mMMmykmMMm.|.mMMmyymMMm.|.mMMMmmMMMm.|.mmmmmmmmmm."],
+      altar: ["lila", ".....r......|....rrr.....|....rwr.....|....rrr..r..|.....r......|..........r.|.ssssssssss.|.WWWWrrWWWW.|..sssrrsss..|...sssrss...|...ssssrs...|..WWWWWWWW.."],
+      fuente: ["mar", ".....c......|....ccc.....|...ccwcc....|....ccc..c..|..c..C......|.....C...c..|.WWWWCWWWWW.|.WccccccccW.|..WccwwccW..|...WWWWWW...|....ssss....|...WWWWWW..."],
+      runa: ["gris", "...ssssss...|..sWWWWWWs..|..sWWttWWs..|..sWtttWWs..|..sWtWttWs..|..sWtWWtWs..|..sWtWtWWs..|..sWttWWWs..|..sWtWWWWs..|..sWtWWWWs..|..sWWWWWWs..|..ssssssss.."],
+      tobias: ["oro", "............|....yyyy....|..yyoooowy..|..yoyyyyoy..|.yoyynnyyoy.|.yoynyyyyoy.|.yoyynnyyoy.|.yoyyyynyoy.|.yoyynnyyoy.|..yoyyyyoy..|..yyooooyy..|....yyyy...."] },
   };
   const hechos = {};
   function url(clase, pieza) {

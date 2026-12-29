@@ -4,7 +4,7 @@
       "$codigo": {
         ".read": "auth != null",
         "anfitrion": {
-          ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+          ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()) || (data.val() === auth.uid && (root.child('salas').child($codigo).child('puestos/1').val() === newData.val() || root.child('salas').child($codigo).child('puestos/2').val() === newData.val() || root.child('salas').child($codigo).child('puestos/3').val() === newData.val() || root.child('salas').child($codigo).child('puestos/4').val() === newData.val())) || (data.exists() && newData.val() === auth.uid && (root.child('salas').child($codigo).child('puestos/1').val() === auth.uid || root.child('salas').child($codigo).child('puestos/2').val() === auth.uid || root.child('salas').child($codigo).child('puestos/3').val() === auth.uid || root.child('salas').child($codigo).child('puestos/4').val() === auth.uid) && root.child('salas').child($codigo).child('info/estado').val() === 'jugando' && !root.child('salas').child($codigo).child('presencia').child(data.val()).exists()))",
           ".validate": "$codigo.matches(/^[A-Z0-9]{4}$/)"
         },
         "info": {
@@ -17,7 +17,7 @@
         },
         "puestos": {
           "$n": {
-            ".write": "auth != null && root.child('salas').child($codigo).child('anfitrion').exists() && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()) || root.child('salas').child($codigo).child('anfitrion').val() === auth.uid)",
+            ".write": "auth != null && root.child('salas').child($codigo).child('anfitrion').exists() && ((!data.exists() && newData.val() === auth.uid && root.child('salas').child($codigo).child('info/estado').val() !== 'jugando') || (data.val() === auth.uid && !newData.exists()) || root.child('salas').child($codigo).child('anfitrion').val() === auth.uid)",
             ".validate": "$n.matches(/^[1-4]$/)"
           }
         },

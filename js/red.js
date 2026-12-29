@@ -81,20 +81,27 @@
     const canal = "BroadcastChannel" in window ? new BroadcastChannel("md_red") : null;
     const oyentes = [];
     const alSalir = [];
-    const uid = "local-" + Math.random().toString(36).slice(2, 10);
-    const arbol = () => { try { return JSON.parse(localStorage.getItem(CLAVE) || "{}"); } catch (e) { return {}; } };
-    const partes = (ruta) => ruta.split("/").filter(Boolean);
-    function obtener(t, ruta) {
-      return partes(ruta).reduce((n, p) => (n && typeof n === "object" && p in n ? n[p] : null), t);
+    let uid = "local-" + Math.random().toString(36).slice(2, 10);
+    try { uid = sessionStorage.getItem("md_uid_local") || uid; sessionStorage.setItem("md_uid_local", uid); } catch (e) { /* al recargar la pestana sigue siendo la misma persona */ }
+    const ENTERO = /^salas\/\w+\/(estado|acciones\/[^/]+)$/;
+    const limpia = (ruta) => ruta.split("/").filter(Boolean).join("/");
+    const claves = (ruta) => Object.keys(localStorage).filter((k) => k === `${CLAVE}|${ruta}` || k.startsWith(`${CLAVE}|${ruta}/`));
+    function obtener(ruta) {
+      const base = limpia(ruta); let v = null;
+      claves(base).forEach((k) => {
+        const hoja = localStorage.getItem(k); if (hoja === null) return;
+        const ps = k.slice(CLAVE.length + 1 + base.length).split("/").filter(Boolean);
+        if (!ps.length) { v = JSON.parse(hoja); return; }
+        if (!v || typeof v !== "object") v = {}; let n = v;
+        ps.slice(0, -1).forEach((p) => { n = n[p] = n[p] || {}; }); n[ps[ps.length - 1]] = JSON.parse(hoja);
+      });
+      return v;
     }
     function poner(ruta, valor) {
-      const t = arbol();
-      const ps = partes(ruta);
-      let n = t;
-      ps.slice(0, -1).forEach((p) => { if (!n[p] || typeof n[p] !== "object") n[p] = {}; n = n[p]; });
-      if (valor === null) delete n[ps[ps.length - 1]];
-      else n[ps[ps.length - 1]] = JSON.parse(JSON.stringify(valor));
-      localStorage.setItem(CLAVE, JSON.stringify(t));
+      const base = limpia(ruta), hojas = {};
+      (function baja(r, v) { if (v === null || v === undefined) return; if (typeof v === "object" && !Array.isArray(v) && !ENTERO.test(r)) Object.keys(v).forEach((k) => baja(`${r}/${k}`, v[k])); else hojas[`${CLAVE}|${r}`] = JSON.stringify(v); })(base, valor);
+      claves(base).forEach((k) => { if (!(k in hojas)) localStorage.removeItem(k); });
+      Object.keys(hojas).forEach((k) => localStorage.setItem(k, hojas[k]));
       avisar();
     }
     function avisar() {
@@ -102,20 +109,19 @@
       setTimeout(revisar, 0);
     }
     function revisar() {
-      const t = arbol();
-      oyentes.forEach((o) => {
-        const v = obtener(t, o.ruta);
+      oyentes.slice().forEach((o) => {
+        const v = obtener(o.ruta);
         const txt = JSON.stringify(v);
         if (txt !== o.ultimo) { o.ultimo = txt; o.cb(v === undefined ? null : v); }
       });
     }
     if (canal) canal.onmessage = revisar;
-    window.addEventListener("storage", (ev) => { if (ev.key === CLAVE) revisar(); });
+    window.addEventListener("storage", (ev) => { if (!ev.key || ev.key.startsWith(CLAVE)) revisar(); });
     window.addEventListener("pagehide", () => { alSalir.forEach(([ruta, valor]) => poner(ruta, valor)); });
     return {
       tipo: "local",
       iniciar: async () => uid,
-      leer: async (ruta) => obtener(arbol(), ruta),
+      leer: async (ruta) => obtener(ruta),
       escribir: async (ruta, valor) => poner(ruta, valor),
       borrar: async (ruta) => poner(ruta, null),
       escuchar(ruta, cb) {
@@ -125,9 +131,14 @@
         return () => { const i = oyentes.indexOf(o); if (i >= 0) oyentes.splice(i, 1); };
       },
       async reclamar(ruta, valor) {
-        if (obtener(arbol(), ruta) !== null) return false;
+        if (obtener(ruta) !== null) return false;
         poner(ruta, valor);
         return true;
+      },
+      async transaccion(ruta, fn) {
+        const v = fn(obtener(ruta));
+        if (v !== undefined) poner(ruta, v);
+        return { hecho: v !== undefined, valor: obtener(ruta) };
       },
       alDesconectar: async (ruta, valor) => { alSalir.push([ruta, valor]); },
       conexion(cb) { setTimeout(() => cb(true), 0); return () => {}; },

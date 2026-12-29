@@ -44,13 +44,14 @@
     ["vistos", "paginas", "logros"].forEach((k) => { r[k] = { ...(otra[k] || {}), ...(mia[k] || {}) }; });
     const ya = new Set(); r.records = [...(mia.records || []), ...(otra.records || [])].filter((x) => { const k = x.piso + "|" + x.txt; if (ya.has(k)) return false; ya.add(k); return true; }).sort((a, b) => b.piso - a.piso).filter((x) => { if (!x.id) return true; if (ya.has(x.id)) return false; ya.add(x.id); return true; }).slice(0, 5); /* de una misma sala queda lo mas hondo */
     if (mia.marcas || otra.marcas) { const a = mia.marcas || {}, b = otra.marcas || {}; r.marcas = { dano: Math.max(a.dano || 0, b.dano || 0), mejor: Math.max(a.mejor || 0, b.mejor || 0) }; }
+    if (mia.honor || otra.honor) { const a = mia.honor || {}, b = otra.honor || {}; r.honor = { total: Math.max(a.total || 0, b.total || 0), cumplidos: { ...(b.cumplidos || {}), ...(a.cumplidos || {}) } }; } /* 0.35 */
     r.hazanas = { ...(otra.hazanas || {}), ...(mia.hazanas || {}) }; r.diario = { ...(otra.diario || {}) };
     Object.entries(mia.diario || {}).forEach(([f, d]) => { const o = r.diario[f]; if (!o || (o.sigue && !d.sigue) || (!!o.sigue === !!d.sigue && d.p >= o.p)) r.diario[f] = d; }); /* de cada dia queda el terminado, o el mejor */
     const visto = new Set(); r.carceleros = [...(otra.carceleros || []), ...(mia.carceleros || [])].filter((x) => { const k = [x.nom, x.clase, x.nivel, x.dif, x.fecha].join("|"); if (visto.has(k)) return false; visto.add(k); return true; }).sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0)).slice(-60); if (!r.carceleros.length) delete r.carceleros;
     return r;
   }
   /* solo lo que viaja: sin ajustes, y con las claves en orden para poder comparar */
-  function viaje(c) { const o = (x) => Object.fromEntries(Object.entries(x || {}).sort((a, b) => (a[0] < b[0] ? -1 : 1))); return JSON.stringify({ vistos: o(c.vistos), paginas: o(c.paginas), logros: o(c.logros), records: c.records || [], hazanas: o(c.hazanas), diario: o(c.diario), ...(c.carceleros && c.carceleros.length ? { carceleros: c.carceleros } : {}), marcas: c.marcas ? { dano: c.marcas.dano, mejor: c.marcas.mejor } : null }); }
+  function viaje(c) { const o = (x) => Object.fromEntries(Object.entries(x || {}).sort((a, b) => (a[0] < b[0] ? -1 : 1))); return JSON.stringify({ vistos: o(c.vistos), paginas: o(c.paginas), logros: o(c.logros), records: c.records || [], hazanas: o(c.hazanas), diario: o(c.diario), ...(c.carceleros && c.carceleros.length ? { carceleros: c.carceleros } : {}), ...(c.honor && c.honor.total ? { honor: { total: c.honor.total, cumplidos: o(c.honor.cumplidos) } } : {}), marcas: c.marcas ? { dano: c.marcas.dano, mejor: c.marcas.mejor } : null }); }
   const abrir = (t) => { try { return t ? JSON.parse(t) : null; } catch (e) { return null; } };
 
   /* que hacer con la partida. base = lo ultimo que este celular vio en la nube */
