@@ -6,6 +6,38 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.40: jugadas entre dos héroes
+
+- **En grupo, un héroe abre y otro remata.** Lo que hace uno deja una abertura (helada, en llamas, envenenada, sin guardia, acorralada, grito de guerra o almas sueltas). Si otro la aprovecha antes de que el primero vuelva a jugar, sale una de las **10 jugadas**: Rompehielos, Lluvia de Cristal, Nube Ardiente, Beso de Víbora, Acero al Rojo, Boca de Horno, Sin Salida, Por la Brecha, A Una Voz y Fuego Fatuo.
+- **Cadenas:** si el que remata deja otra abertura, el siguiente puede seguir. Cada eslabón pega 25% más, hasta x3.
+- En tu turno, un aviso dice quién abrió, y el botón que remata brilla. En la pelea sale el nombre en grande. Las 45 parejas de clases tienen al menos una jugada.
+- Los compañeros IA también las hacen y rematan lo que tú abres. Jugando solo nada cambia.
+- Códice, pestaña **Jugadas de grupo**: las descubiertas y la pista de las demás. Con las 10 se gana la hazaña "Un solo puño". La nube las guarda.
+- **Equilibrio** (`pruebas/simular_jugadas.js`, Difícil): la horda de un grupo tiene más vida (`ESCALA_GRUPO`). Usando jugadas se gana 80 a 84%, casi igual que en la 0.39; sin ninguna, 65 a 75%.
+- En una sala, todos necesitan la 0.40.
+- Código: tablas `ABRE`, `REMATA` y `JUGADAS` y funciones `jugar2`, `jugadasListas` y `aberturas` en `js/motor.js`; `anuncia` en `js/escena.js`. Pruebas: `probar_jugadas.js` y `.py`.
+
+## Versión 0.39: la versión de la app, para probar
+
+La web de siempre no cambia: todo sigue abierto y gratis. Lo nuevo aparece solo en la versión de la app, que se prueba agregando `?edicion=app` a la dirección. La prueba guarda aparte, no usa la nube y su compra no cobra.
+
+- **Gratis:** Guerrero, Mago y Pícaro, dificultad Normal, pisos 1 a 3 y entrar a la sala de un amigo que compró. Al vencer a Gorrash se explica qué sigue y la partida queda guardada.
+- **Al comprar:** se elige un héroe. Los otros 6 se ganan de uno en uno, con su **reto y sus esquirlas** (150 a 400).
+- **Esquirlas:** 1 por piso en Normal, 2 en Difícil, 3 en Pesadilla, 1 más por juramento y 20 extra en la primera partida del día. También las junta quien juega gratis.
+- **Al terminar una partida:** quien compró ve cuánto avanzó; quien juega gratis ve los héroes que llevaron sus amigos y qué podría abrir.
+- **Quien ya jugó en la web completa** queda marcado (`fundador`) y tendrá los 10 héroes al activar la app. La marca viaja con la nube.
+- Pantalla "Tus héroes": con `?edicion=app` trae herramientas para sumar esquirlas, cumplir el reto o empezar de cero.
+- Código: `js/edicion.js` (qué versión es y dónde irá el cobro de Google Play), tabla `RETOS` en `js/motor.js` (precios y retos), pantallas `compra`, `regalo`, `heroes`, `heroe`, `finGratis` y `finalEdicion` en `js/ui.js`. Pruebas: `probar_edicion.js` y `probar_edicion.py`.
+
+## Versión 0.38: invitar con un enlace
+
+- **Invitar con un enlace**, en la sala: se manda por WhatsApp y quien lo toca entra directo, sin escribir el código. Ve quién lo invita, la dificultad y los lugares, pone su nombre y elige su clase. Los invitados también pueden invitar.
+- Si la sala se cerró, está llena, ya empezó o es de otra versión, el juego lo explica y ofrece qué hacer. Quien ya jugaba en esa sala vuelve a su héroe con el mismo enlace. Si tenías otra partida, queda guardada.
+- El enlace muestra una imagen del juego (`iconos/invitacion.jpg`, se rehace con `herramientas/imagen_invitacion.py`). Si cambia la dirección de la web, hay que cambiarla en `index.html`.
+- Arreglado: el invitado veía a quien creó la sala con la clase equivocada. Cada pantalla nueva se abre desde arriba.
+- La partida compartida no cambió: la 0.38 puede jugar con la 0.37, pero para abrir enlaces hace falta la 0.38.
+- Código: `enlaceSala`, `abrirInvitacion` y `quitarInvitacion` en `js/app.js`; `invitacion` y `textoInvitar` en `js/ui.js`. Prueba: `probar_invitar.py`.
+
 ## Versión 0.37: el grupo vota
 
 - **En una sala, el camino se vota.** Cada persona toca un camino y vota; en el mapa se ve quién votó por cuál y a quién falta esperar. Se puede cambiar el voto hasta que voten todos.

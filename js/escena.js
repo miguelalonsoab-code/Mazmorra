@@ -12,7 +12,7 @@ window.MD_ESCENA = (() => {
   const GRANDE = { Q: { x: 54, y: 10, frente: 60, toque: 48, mira: [-12, -124], esp: 0.4, grito: ["#b08aff", "#ffe08a"] }, D: { x: 52, y: 11, frente: 62, toque: 62, mira: [-22, -107], esp: 0.4, grito: ["#ff8a2e", "#ffe9a0"] }, RO: { x: 50, y: 10, frente: 34, toque: 22, mira: [-36, -105], esp: 0.5, grito: ["#ffd76a", "#ff9a4a"] }, W: { x: 50, y: 8, frente: 74, toque: 46, mira: [-50, -88], esp: 0.42, grito: ["#7fdcff", "#ffffff"] } };
   const AURA = { BLIND: "#a9bed2", VAMPE: "#d8405c", FURIA: "#ff7a3a", ESPIN: "#9fd05a" };
   const ESPECTRO = { ESQ: "S", B1: "G", C1: "GC", L1: "L", B2: "S", A2: "SA", N2: "N", N4: "NO", B3: "O", C3: "OC", R3: "R", B4: "K", A4: "KA", J: "RO", W: "W", X: "M" };
-  const TINTA = { golpe: "#fff3dc", crit: "#ffcf5a", compa: "#9fc3e6", veneno: "#a9d68f", fuego: "#ffb36b", sangrado: "#ff8585", estado: "#d5ccb8", espectro: "#c3ceff", luz: "#f6e3a1", reaccion: "#e6a8f2", trampa: "#e8c07a" };
+  const TINTA = { golpe: "#fff3dc", crit: "#ffcf5a", compa: "#9fc3e6", veneno: "#a9d68f", fuego: "#ffb36b", sangrado: "#ff8585", estado: "#d5ccb8", espectro: "#c3ceff", luz: "#f6e3a1", reaccion: "#e6a8f2", trampa: "#e8c07a", remate2: "#7ff0d0" };
   const CHISPA = { Nigromante: ["#8fa2ff", "#f2f4ff"], Mago: ["#ff9a4a", "#ffe08a"], Paladin: ["#ffe9a8", "#ffffff"], Alquimista: ["#a9d68f", "#e8ffd8"], Runista: ["#6fd0d8", "#e8fbff"], Cantor: ["#e0a0ea", "#fff0ff"], Berserker: ["#ff6a4a", "#ffd0a0"], Cazadora: ["#e8c07a", "#fff3dc"], Picaro: ["#dfe2da", "#9fe07a"], Guerrero: ["#fff4d0", "#ffd76a"] };
   const ELEMENTO = { F: ["#ff8a3a", "#ffd76a"], H: ["#9fdcff", "#f2fbff"], T: ["#ffe45a", "#ffffff"], VEN: ["#8fe06a", "#d8ffc0"], FUE: ["#ff8a3a", "#ffd76a"], ESC: ["#9fdcff", "#f2fbff"] };
 
@@ -474,7 +474,7 @@ window.MD_ESCENA = (() => {
   const son = (que, o) => { if (que && window.MD_SONIDO) window.MD_SONIDO.sonar(que, o); };
   const SON_EF = { tajo: "tajo", pilar: "luz", humo: "humo", glifo: "glifo", nota: "nota", hielo: "hielo", rayo: "rayo", escudo: "escudo", arco: "arco" };
   const SON_VUELA = { fuego: "fuego", hielo: "hielo", virote: "virote", frasco: "vuela", flecha: "virote", ardiente: "virote", espiritu: "oscuro", brasa: "fuego", moneda: "moneda", gota: "gota", sangre: "sangra", runa: "glifo", trampa: "vuela" };
-  const SON_TIPO = { veneno: "veneno", fuego: "fuego", sangrado: "sangra", luz: "luz", reaccion: "cristal", trampa: "pesado", estado: "oscuro", espectro: "oscuro" };
+  const SON_TIPO = { veneno: "veneno", fuego: "fuego", sangrado: "sangra", luz: "luz", reaccion: "cristal", trampa: "pesado", estado: "oscuro", espectro: "oscuro", remate2: "crit" };
   const SON_HORDA = { cura: "apoyo", apunta: "apunta", revive: "almas", roba: "roba", huye: "pasos", pecho: "pesado", grito: "grito", refuerzo: "grito", eco: "oscuro", abre: "inhala", ojos: "mirada", olvido: "silencio", silencia: "silencio", cola: "vuela", furia: "rugido", inhala: "inhala", aliento: "aliento", esquivado: "aliento", envenena: "veneno" };
   const SON_RUNA = { llama: "fuego", nieve: "hielo", chispa: "rayo", gota: "sangra", hilo: "chupa", orbita: "glifo", luz: "luz", humo: "oscuro", estela: "vuela", nota: "nota", destello: "moneda", esquirla: "escudo" };
   const ef = (k, x, y, dur, extra) => { son(SON_EF[k], extra); return efs.push({ k, x, y, t: -((extra && extra.tras) || 0), dur, ...extra }); };
@@ -596,6 +596,17 @@ window.MD_ESCENA = (() => {
   /* antes de la definitiva: la camara va a tu heroe, sale el nombre y vuelve abierta para ver a todos */
   async function presenta(n, o) {
     if (quieto) return; const i = window.MD_MOTOR.INFO_CLASE[o.clase]; if (i) rotulo(sinPrisa(i.def), "", 1300); camara(1.55, o.x + 6, o.y - 28, 200); o.pose = "invoca"; await espera(n, 420); camara(1, W / 2, SUELO, 240); await espera(n, 90);
+  }
+  /* 0.40: una jugada. La camara junta a los dos, un lazo va de quien abrio a quien remato y sale el nombre */
+  async function anuncia(n, g) {
+    const a = heroes[g.de], b = heroes[g.h], x = window.MD_MOTOR.JUGADAS[g.id], t = enemigos[g.a] || enemigos.find((e) => e.ver); if (!x || !b) return;
+    son("talento"); rotulo(x.nombre + (g.n > 1 ? `  x${g.n}` : ""), "", 1500); if (quieto) return;
+    const ca = (a && CHISPA[a.clase]) || ["#7ff0d0"], cb = CHISPA[b.clase] || ["#fff4d0"]; b.pose = "invoca"; if (a) a.pose = "invoca";
+    camara(1.35, a ? (a.x + b.x) / 2 : b.x, b.y - 30, 200); if (a) { ef("onda", a.x, a.y - 26, 380, { c: [ca[0], "#ffffff"], r: 24, p: 0.9 }); }
+    ef("onda", b.x, b.y - 26, 380, { c: [cb[0], "#ffffff"], r: 24, p: 0.9 });
+    if (a) await mover(n, 320, (q) => { for (let i = 0; i < 2; i++) { const k = Math.min(1, q + i * 0.05); parts.push({ x: a.x + (b.x - a.x) * k, y: a.y - 30 + (b.y - a.y) * k - Math.sin(k * 3.14) * 22, vx: 0, vy: -6, v: 380, c: i ? ca[0] : cb[0], n: 3 }); } }); else await espera(n, 260);
+    if (!vivo(n)) return; camara(1, W / 2, SUELO, 180); b.pose = "golpe"; if (t) await mover(n, 170, (q) => { for (let i = 0; i < 3; i++) parts.push({ x: b.x + 10 + (t.x - b.x - 10) * q + azar(-3, 3), y: b.y - 28 + (t.y - 20 - b.y + 28) * q + azar(-4, 4), vx: 0, vy: 0, v: 260, c: i % 2 ? cb[0] : ca[0], n: 3 }); });
+    tiembla = 5 + g.n * 2; if (t) chispas(t.x, t.y - 20, [ca[0], cb[0], "#ffffff"], 26 + g.n * 8, 130, 90); if (a) a.pose = "quieto"; b.pose = "quieto";
   }
   const sinPrisa = (x) => (window.MD_UI && window.MD_UI.conTildes ? window.MD_UI.conTildes(x) : x);
   async function ataqueHeroe(n, h, b, primero, accion) {
@@ -749,7 +760,7 @@ window.MD_ESCENA = (() => {
       if (!(await mover(n, 380, (q) => { sn.corte = 1 - q; tinte = 1 - q; }))) return; tinte = 0; circulo = null; o.pose = "quieto";
     }
     /* golpes seguidos del mismo origen van juntos */
-    const tandas = []; fx.forEach((f) => { const k = f.t === "accion" ? "accion" : f.i < 0 ? "horda" : ["golpe", "crit", "compa", "reaccion"].includes(f.t) ? "h" + f.h : f.t; const u = tandas[tandas.length - 1]; if (u && u.k === k && k !== "accion") { u.g.push(f); u.b++; } else { const a = u ? u.b : 0; tandas.push({ k, g: [f], a, b: a + 1 }); } });
+    const tandas = []; fx.forEach((f) => { const k = f.t === "accion" || f.t === "jugada" ? f.t : f.i < 0 ? "horda" : ["golpe", "crit", "compa", "reaccion"].includes(f.t) ? "h" + f.h : f.t; const u = tandas[tandas.length - 1]; if (u && u.k === k && k !== "accion") { u.g.push(f); u.b++; } else { const a = u ? u.b : 0; tandas.push({ k, g: [f], a, b: a + 1 }); } });
     /* vida que gano o perdio cada heroe dentro de una tanda; muestra() la dibuja y la descuenta de lo que falta */
     const enTanda = (b, sg) => heroes.map((_, j) => VV.reduce((t, v) => t + (v.h === j && v.n > b.a && v.n <= b.b && Math.sign(v.d) === sg ? v.d : 0), 0));
     const muestra = (j, d) => { const h = heroes[j]; if (!h || !d) return; dado[j] += d; hud("heroe", j, d); cartel(h, d > 0 ? "+" + d : -d, d > 0 ? "#9be08a" : "#ff9a8a", 58); };
@@ -763,6 +774,7 @@ window.MD_ESCENA = (() => {
         if (!vivo(n)) return; [1, -1].forEach((sg) => enTanda(b, sg).forEach((d, j) => muestra(j, d)));
         continue;
       }
+      if (b.k === "jugada") { await anuncia(n, b.g[0]); if (!vivo(n)) return; continue; }
       if (b.k === "horda") { const quita = enTanda(b, -1); await ataqueHorda(n, b.g, VV.length ? quita : deltas); if (!vivo(n)) return; if (VV.length) { const dio = b.g.some(duele); quita.forEach((d, j) => { if (dio) dado[j] += d; else muestra(j, d); }); enTanda(b, 1).forEach((d, j) => muestra(j, d)); } else deltas.forEach((d, j) => { if (d < 0 && b.g.some(duele)) dado[j] = d; }); continue; }
       if (b.k === "horda") { /* ya */ }
       else if (b.k[0] === "h") { const mio = hizo && hizo.h === +b.k.slice(1); await ataqueHeroe(n, +b.k.slice(1), b.g, mio, mio ? hizo.a : "atacar"); hizo = null; }

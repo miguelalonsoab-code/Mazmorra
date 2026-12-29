@@ -115,7 +115,7 @@
   }
   /* Una linea de la cronica: si habla de otro heroe, con su nombre delante */
   function lineaCronica(l, ctx, grupo, extra = "") {
-    if (l.h === undefined || !grupo || grupo.length < 2 || l.h === ctx.yo) return `<div class="linea t-${l.t}"${extra}>${esc(l.m)}</div>`;
+    if (l.t === "jugada" || l.h === undefined || !grupo || grupo.length < 2 || l.h === ctx.yo) return `<div class="linea t-${l.t}"${extra}>${esc(l.m)}</div>`;
     const h = grupo[l.h];
     const quien = h ? `<span class="quien h${l.h}">${esc(nomHeroe(h, l.h))}</span> ` : "";
     return `<div class="linea t-${l.t} de-otro"${extra}>${quien}${esc(enTercera(l.m))}</div>`;
@@ -248,6 +248,7 @@
       ${sube ? `<p class="cuerpo pagina">${esc(F[s.frasco === 2 ? "frasco_vacio" : "frasco_lleno"])}</p>` : yo ? `<p class="grabado">${esc2(yo.nom)}</p>` : ""}
       ${s.puestoRecord ? `<p class="aviso">Nuevo récord: puesto ${s.puestoRecord} de tus 5 mejores partidas.</p>` : ""}
       ${resumenHTML(s, ctx, marca)}
+      ${finalEdicion(s, ctx)}
       <p class="cifra">Escribiste la página 16 del Diario. Está en Crónicas de Valdren.</p>
       ${boton("compartir", "Compartir mi partida")}
       ${pie(sube ? "" : boton("ver", "Ver el Muro de los Carceleros", "", "", false, "muro"), ctx.mando ? boton("fin_puerta", "Terminar", "Vuelve al inicio", "principal") : boton("portada", "Salir de la sala"))}
@@ -329,7 +330,8 @@
         ${hayGuardado ? boton("continuar", "Continuar la partida", hayGuardado, salas.volver ? "" : "principal") : ""}
         ${salas.aparte ? boton("continuar_aparte", "Continuar la partida de la sala", `${salas.aparte}, con la IA`) : ""}
         ${boton("nueva", "Nueva partida", "Elige clase y dificultad", hayGuardado || salas.volver ? "" : "principal")}
-        ${botonDiario(dia)}
+        ${M.completo() ? botonDiario(dia) : boton("compra", "Desafío del día", conCompra, "cerrado")}
+        ${!M.esApp() ? "" : M.completo() ? boton("heroes", "Tus héroes", M.porGanar().length ? (M.paso().busca ? `Buscas a ${NOMBRE_CLASE[M.paso().busca]}. ${faltaPara(M.paso().busca)}` : `${M.saldoEsq()} esquirlas. Elige a quién buscar`) : "Los tienes a todos", M.heroeListo(M.paso().busca) ? "lista" : "") : boton("compra", "El juego completo", "Todos los pisos, tus salas y un héroe nuevo", "lista")}
         ${boton("online", "Cooperativo online", "Juega con otra persona desde su celular")}
         ${!nb ? "" : nb.activa ? boton("nube", `Nube${nb.nombre ? ` de ${esc(nb.nombre)}` : ""}`, esc(estadoNube(nb)), nb.fase === "choque" ? "lista" : "") : boton("nube", "Guardar en la nube", "Entra con Google y sigue tu partida en otro equipo")}
         ${puedeInstalar ? boton("instalar", "Instalar en el celular", "Se abre como una app, también sin internet") : ""}
@@ -337,13 +339,113 @@
       <div class="pila coleccion-menu">
         ${botonesColeccion()}
       </div>
-      <p class="version">Versión web 0.37 | datos del juego ${esc(window.MD_DATOS.version_bat)}<br>© 2026 miguelalonsoab-code. Todos los derechos reservados.</p>
+      ${window.MD_EDICION.prueba ? '<p class="aviso">Estás probando la versión de la app. Tu partida de verdad no se toca. <a href="./">Volver a mi juego</a></p>' : ""}
+      <p class="version">Versión web 0.40 | datos del juego ${esc(window.MD_DATOS.version_bat)}<br>© 2026 miguelalonsoab-code. Todos los derechos reservados.</p>
     </section>`;
+  }
+
+  /* ------------------------------------------------------------ 0.39: VERSION DE LA APP [parte gratis, compra y heroes por ganar] */
+  const CANDADO = '<svg class="ico candado" viewBox="0 0 9 10" width="18" height="20" aria-hidden="true"><path d="M2 4V2h1V1h3v1h1v2h1v6H1V4zm1 0h3V2H3zm1 2v2h1V6z" fill-rule="evenodd"/></svg>';
+  const FRAGUA = '<svg class="ico esquirla" viewBox="0 0 7 10" width="11" height="16" aria-hidden="true"><path d="M3 0h1v1h1v2h1v3H5v2H4v2H3V8H2V6H1V3h1V1h1z"/></svg>';
+  const esqTxt = (n) => `${n} ${n === 1 ? "esquirla" : "esquirlas"}`;
+  const conCompra = "Con el juego completo";
+  /* linea corta de cuanto falta para un heroe */
+  function faltaPara(k) {
+    const r = M.RETOS[k], p = M.paso(); if (!M.completo()) return conCompra; if (M.heroeListo(k)) return "¡Listo para liberar!";
+    return `Reto ${Math.min(p.av[k] || 0, r.meta)} de ${r.meta} | ${Math.min(M.saldoEsq(), r.esq)} de ${r.esq} esquirlas`;
+  }
+  const tarjetaCerrada = (k) => `<button class="boton clase cerrada${M.heroeListo(k) ? " lista" : ""}" data-accion="heroe" data-valor="${k}">${retrato(k, "chico")}${CANDADO}<h3>${NOMBRE_CLASE[k]}${M.paso().busca === k ? ' <span class="tenue">lo buscas</span>' : ""}</h3>
+        <span class="rol">${esc(M.INFO_CLASE[k].rol)}</span><span class="detalle">${faltaPara(k)}</span></button>`;
+  const cerradas = () => { const l = M.porGanar(); return l.length ? `<h3>${M.completo() ? "Por ganar" : "Héroes del juego completo"}</h3><div class="pila">${l.map(tarjetaCerrada).join("")}</div>` : ""; };
+  function progresoHeroe(k) {
+    const r = M.RETOS[k], n = Math.min(M.paso().av[k] || 0, r.meta), e = Math.min(M.saldoEsq(), r.esq);
+    return `<div class="progreso${n >= r.meta ? " hecho" : ""}"><div><b>Reto</b><span class="cifra">${n} de ${r.meta}</span></div>${medidor(n, r.meta, "avance")}<p>${esc(r.txt)}.</p></div>
+      <div class="progreso${e >= r.esq ? " hecho" : ""}"><div><b>${FRAGUA} Esquirlas</b><span class="cifra">${e} de ${r.esq}</span></div>${medidor(e, r.esq, "avance")}</div>`;
+  }
+  function compra(r) {
+    const n = M.saldoEsq();
+    return `<section class="relato">
+      <h2>El juego completo</h2>
+      <p class="cuerpo">Un solo pago, para siempre. Sin anuncios y sin nada que dé ventaja.</p>
+      <ul class="trae">
+        <li><b>Un héroe nuevo, el que elijas.</b> Los demás se ganan jugando.</li>
+        <li><b>Tus propias salas.</b> Hasta 4 amigos entran gratis contigo.</li>
+        <li><b>Los pisos 4 y 5,</b> Ashkar, el Abismo y lo que espera al fondo.</li>
+        <li><b>Difícil, Pesadilla</b> y el desafío del día.</li>
+      </ul>
+      ${n ? `<p class="aviso">Ya juntaste ${esqTxt(n)}. Te servirán para ganar héroes.</p>` : ""}
+      ${r.mensaje ? `<p class="aviso malo" role="alert">${esc(r.mensaje)}</p>` : ""}
+      ${r.prueba ? '<p class="cifra">Versión de prueba: esta compra no cobra.</p>' : ""}
+      ${pie(boton("atras", "Ahora no"), boton("comprar_juego", r.comprando ? "Un momento..." : `Comprar por ${esc(r.precio).replace(" ", "&nbsp;")}`, "", "principal", r.comprando))}
+    </section>`;
+  }
+  function regalo(k) {
+    return `<section class="relato">
+      <h2>Elige a tu héroe nuevo</h2>
+      <p class="cuerpo">Es tuyo desde ahora. Los otros se ganan jugando, así que no hay elección mala.</p>
+      <div class="pila">${M.porGanar().map((c) => { const i = M.INFO_CLASE[c]; return `<button class="boton clase${c === k ? " elegida" : ""}" data-accion="regalo_ver" data-valor="${c}" aria-pressed="${c === k}">${retrato(c)}<h3>${NOMBRE_CLASE[c]}</h3><span class="rol">${esc(i.rol)}</span>
+        ${c === k ? `<span class="detalle"><span class="oro">Don, ${esc(i.don)}:</span> ${esc(i.donTxt)}</span><span class="detalle">${esc(i.hab)}: ${esc(i.habTxt)}</span>` : ""}</button>`; }).join("")}</div>
+      ${pie(boton("regalo_elegir", k ? `Quedarme con ${NOMBRE_CLASE[k]}` : "Toca un héroe", "", "principal", !k))}
+    </section>`;
+  }
+  function heroes(r) {
+    const k = M.paso().busca, quedan = M.porGanar(), l = M.CLASES.filter(M.abierta);
+    return `<section class="relato">
+      <h2>Tus héroes</h2>
+      ${M.completo() ? `<p class="saldo">${FRAGUA} ${esqTxt(M.saldoEsq())}</p>` : ""}
+      ${!quedan.length ? '<p class="cuerpo">Los diez héroes bajan contigo. No queda nadie por ganar.</p>' : !M.completo() ? "" : k ? `<h3>Buscas a: ${NOMBRE_CLASE[k]}</h3>${progresoHeroe(k)}
+        ${M.heroeListo(k) ? boton("liberar", `Liberar a ${NOMBRE_CLASE[k]}`, `Gasta ${esqTxt(M.RETOS[k].esq)}`, "principal", false, k) : `<p class="cifra">Cada piso que superas da 1 esquirla en Normal, 2 en Difícil y 3 en Pesadilla, y 1 más por cada juramento. La primera partida del día da ${M.PRIMERA_DEL_DIA} extra.</p>`}`
+        : '<p class="aviso">Elige a quién buscar. Solo cuenta el reto del héroe que buscas; las esquirlas se juntan siempre.</p>'}
+      ${cerradas()}
+      <h3>Ya son tuyos</h3>
+      <div class="mis-heroes">${l.map((c) => `<div>${retrato(c, "chico")}<span>${NOMBRE_CLASE[c]}</span></div>`).join("")}</div>
+      ${r.prueba && M.completo() ? `<h3>Herramientas de prueba</h3><div class="pila">${boton("prueba", "Sumar 100 esquirlas", "", "", false, "esq")}${boton("prueba", "Cumplir el reto del héroe que busco", "", "", !k, "reto")}${boton("prueba", "Empezar la prueba de cero", "No toca tu partida de verdad", "", false, "cero")}</div>` : ""}
+      ${pie(boton("portada", "Inicio"), M.completo() ? (r.partida ? boton("seguir_partida", "Seguir mi partida", "", "principal") : boton("nueva", "Jugar", "", "principal")) : boton("compra", "Ver el juego completo", "", "principal"))}
+    </section>`;
+  }
+  function heroe(k) {
+    const i = M.INFO_CLASE[k], b = M.paso().busca;
+    return `<section class="relato">
+      <h2>${NOMBRE_CLASE[k]}</h2>
+      ${retrato(k, "grande")}
+      <p class="cuerpo">${esc(i.rol)}</p>
+      ${M.completo() ? progresoHeroe(k) : `<p class="aviso">Con el juego completo puedes elegir a ${NOMBRE_CLASE[k]} al comprar o ganar a este héroe jugando.</p>`}
+      <h3>Sus habilidades</h3>
+      ${kitHTML(i)}
+      ${b && b !== k && M.completo() ? `<p class="cifra">Ahora buscas a ${NOMBRE_CLASE[b]}. Si cambias, su avance se guarda.</p>` : ""}
+      ${pie(boton("atras", "Volver"), !M.completo() ? boton("compra", "Ver el juego completo", "", "principal") : M.heroeListo(k) ? boton("liberar", "Liberar", `Gasta ${esqTxt(M.RETOS[k].esq)}`, "principal", false, k) : b === k ? "" : boton("buscar", `Buscar a ${NOMBRE_CLASE[k]}`, "", "principal", false, k))}
+    </section>`;
+  }
+  /* la parte gratis acaba con Gorrash. La partida queda guardada en la tienda del piso 3 */
+  function finGratis(s) {
+    return `<section class="relato">
+      <h2>Gorrash ha caído. Ashkar ya lo sabe</h2>
+      <p class="cuerpo">Detrás de su trono, la escalera sigue bajando. Hasta aquí llega la parte gratis.</p>
+      <p class="aviso">Tu partida queda guardada: ${NOMBRE_CLASE[s.clase]} de nivel ${s.nivel} te espera en la puerta del piso 4.</p>
+      <p class="cuerpo">Con el juego completo sigues bajando ahora mismo, eliges un héroe nuevo y puedes traer hasta 4 amigos gratis.</p>
+      ${pie(boton("portada", "Inicio"), boton("compra", "Ver el juego completo", "", "principal"))}
+    </section>`;
+  }
+  /* al final de cada partida: lo que se gano y, a quien juega gratis, lo que podria abrir */
+  function finalEdicion(s, ctx) {
+    if (!M.esApp()) return "";
+    const gano = s.esq ? `Ganaste ${esqTxt(s.esq)} en esta partida.` : "";
+    if (M.completo()) { const k = M.paso().busca; if (!M.porGanar().length) return "";
+      return `<div class="tarjeta-edicion">${gano ? `<p>${FRAGUA} ${gano}</p>` : ""}${k ? `<h3>Buscas a: ${NOMBRE_CLASE[k]}</h3>${progresoHeroe(k)}` : ""}${boton("heroes", k ? M.heroeListo(k) ? `Liberar a ${NOMBRE_CLASE[k]}` : "Ver tus héroes" : "Elegir a quién buscar", "", M.heroeListo(k) ? "lista" : "")}</div>`; }
+    const junto = [...Array(M.nGrupo(s)).keys()].filter((i) => i !== ctx.yo).map((i) => M.heroeDe(s, i)), ajenos = [...new Set(junto.map((h) => h.clase))].filter((k) => !M.abierta(k)), n = M.saldoEsq();
+    const quien = (k) => { const h = junto.find((x) => x.clase === k && x.control !== "ia"); return h && h.nom ? ` <span class="tenue">jugó ${esc2(h.nom)}</span>` : ""; };
+    return `<div class="tarjeta-edicion">
+      <h3>${ctx.online ? "La próxima sala puede ser tuya" : "Hay más mazmorra abajo"}</h3>
+      ${ajenos.length ? `<p>Estos héroes bajaron contigo y puedes tenerlos:</p><div class="mis-heroes">${ajenos.map((k) => `<div>${retrato(k, "chico")}<span>${NOMBRE_CLASE[k]}${quien(k)}</span></div>`).join("")}</div>` : ""}
+      <p>${ctx.online ? "Con el juego completo creas tus salas, invitas gratis a 4 amigos y eliges un héroe nuevo." : "Con el juego completo sigues hasta Ashkar y el Abismo, y eliges un héroe nuevo."}</p>
+      ${n ? `<p>${FRAGUA} ${gano} ${gano ? "Tienes" : "Ya tienes"} ${n} en total: cuentan desde el primer día para ganar héroes.</p>` : ""}
+      ${boton("compra", "Ver el juego completo", "Un solo pago, sin anuncios", "lista")}
+    </div>`;
   }
 
   /* ------------------------------------------------------------ CLASE Y DIFICULTAD */
   function elegirClase() {
-    const tarjetas = M.CLASES.map((c) => {
+    const tarjetas = M.CLASES.filter(M.abierta).map((c) => {
       const s = M.nuevaPartida(c, 1, true);
       const i = M.INFO_CLASE[c];
       return `<button class="boton clase" data-accion="clase" data-valor="${c}">
@@ -358,6 +460,7 @@
     return `<section class="relato">
       <h2>¿Quién baja a las Fauces?</h2>
       <div class="pila">${tarjetas}</div>
+      ${cerradas()}
       ${boton("portada", "Volver")}
     </section>`;
   }
@@ -415,8 +518,8 @@
           sinVentajas ? "Juegas sin los premios de tus logros. El récord lleva ★" : "Tus logros te dan ventajas. Actívalo para el reto puro", sinVentajas ? "lista" : "", false, sinVentajas ? "no" : "si") : ""}
         ${hayJuramentos() ? boton("juramentos", `Juramentos: ${lista.length ? lista.length : "ninguno"}`, lista.length ? esc(nombresJura(lista)) : "Reglas más duras a cambio de Honor y títulos", lista.length ? "lista" : "") : ""}
         ${boton("dificultad", "Normal", `La aventura como fue pensada${paga(1)}`, "principal", false, 1)}
-        ${boton("dificultad", "Difícil", `Enemigos +30%, precios +25%${paga(2)}`, "", false, 2)}
-        ${boton("dificultad", "Pesadilla", `Enemigos +60%, precios +50%${paga(3)}`, "", false, 3)}
+        ${boton("dificultad", "Difícil", `Enemigos +30%, precios +25%${paga(2)}${M.completo() ? "" : `. ${conCompra}`}`, M.completo() ? "" : "cerrado", false, 2)}
+        ${boton("dificultad", "Pesadilla", `Enemigos +60%, precios +50%${paga(3)}${M.completo() ? "" : `. ${conCompra}`}`, M.completo() ? "" : "cerrado", false, 3)}
         ${boton("nueva", "Elegir otra clase")}
       </div>
     </section>`;
@@ -436,14 +539,25 @@
       ${r.mensaje ? `<p class="aviso">${esc(r.mensaje)}</p>` : ""}
       <div class="pila">
         ${r.volver ? boton("volver_sala", `Volver a la sala ${esc(r.volver)}`, r.conectando ? "Conectando..." : "La IA juega con tu héroe mientras no estás", "principal", r.conectando) : ""}
-        ${boton("crear_sala", "Crear una sala", "Tú eliges tu héroe y la dificultad, y decides cuándo seguir", r.volver ? "" : "principal", r.sinRed || r.conectando)}
+        ${M.completo() ? boton("crear_sala", "Crear una sala", "Tú eliges tu héroe y la dificultad, y decides cuándo seguir", r.volver ? "" : "principal", r.sinRed || r.conectando) : boton("compra", "Crear una sala", `${conCompra}. A la sala de un amigo entras gratis`, "cerrado")}
         ${boton("ir_unirse", "Unirme con un código", "Entras con tu héroe a la sala de otra persona", "", r.sinRed || r.conectando)}
         ${boton("portada", "Volver")}
       </div>
     </section>`;
   }
+  /* 0.38: lo que se manda por WhatsApp. Sin enlace [vista previa], va el codigo solo */
+  const textoInvitar = (codigo, enlace) => `Baja conmigo a La Mazmorra del Dragón. ${enlace ? `Toca el enlace y entras directo a mi sala: ${enlace}` : `Entra a Cooperativo online, Unirme con un código: ${codigo}`}`;
+  function invitacion(r) {
+    const i = r.invita;
+    if (i.fase === "buscando") return `<section class="relato"><h2>Te invitaron a jugar</h2><p class="cuerpo" role="status">Buscando la sala ${esc(i.codigo)}...</p>${boton("portada", "Ir al inicio")}</section>`;
+    if (i.fase === "mal") return `<section class="relato"><h2>No se pudo entrar</h2><p class="aviso malo" role="alert">${esc(r.mensaje)}</p>
+      <div class="pila">${i.vieja ? boton("actualizar_juego", "Actualizar el juego", "", "principal") : boton("reintentar_invita", "Intentar de nuevo", "", "principal", r.conectando)}${boton("portada", "Ir al inicio")}</div></section>`;
+    return null;
+  }
   function unirse(r) {
-    const clases = M.CLASES.map((k) => {
+    const previa = r.invita && invitacion(r); if (previa) return previa;
+    const inv = r.invita;
+    const clases = M.CLASES.filter(M.abierta).map((k) => {
       const i = M.INFO_CLASE[k];
       return `<button class="boton clase${r.clase === k ? " elegida" : ""}" data-accion="clase_inv" data-valor="${k}" aria-pressed="${r.clase === k}">
         <h3>${NOMBRE_CLASE[k]}</h3>
@@ -451,15 +565,18 @@
       </button>`;
     }).join("");
     return `<section class="relato">
-      <h2>Unirme a una sala</h2>
-      ${campo("codigo", "Código de la sala", r.codigo, 'maxlength="4" autocapitalize="characters" autocomplete="off" inputmode="text"')}
+      ${inv ? `<h2>${esc(inv.nombre)} te invita a su mazmorra</h2>
+      <div class="resumen"><div>Dificultad<b>${esc(M.DIFICULTAD[inv.dif].nombre)}</b></div><div>Lugares<b>${inv.libres === 1 ? "queda 1" : `quedan ${inv.libres}`}</b></div><div>Sala<b>${esc(inv.codigo)}</b></div></div>
+      ${inv.jura.length ? `<p class="aviso honor">Esta sala juró: ${esc(nombresJura(inv.jura))}.</p>` : ""}` : `<h2>Unirme a una sala</h2>
+      ${campo("codigo", "Código de la sala", r.codigo, 'maxlength="4" autocapitalize="characters" autocomplete="off" inputmode="text"')}`}
       ${campo("nombre", "Tu nombre", r.nombre, 'maxlength="12" autocomplete="nickname"')}
       <h3>Elige tu clase</h3>
       <p class="cifra">Juegas con el kit completo de la clase, igual que en solitario. Tu oro, tu equipo y tu mochila son tuyos.</p>
       <div class="pila">${clases}</div>
-      ${r.mensaje ? `<p class="aviso malo">${esc(r.mensaje)}</p>` : ""}
-      ${boton("unirse", "Entrar a la sala", "", "principal", r.conectando)}
-      ${boton("online", "Volver")}
+      ${M.porGanar().length ? `<p class="cifra">${M.completo() ? "Los demás héroes se ganan jugando: míralos en Tus héroes." : "Entras gratis. Con el juego completo hay 7 héroes más."}</p>` : ""}
+      ${inv ? pie(r.mensaje ? `<p class="aviso malo" role="alert">${esc(r.mensaje)}</p>` : "", `<div class="dos">${boton("portada", "Ahora no")}${boton("unirse", `Entrar con ${NOMBRE_CLASE[r.clase]}`, "", "principal", r.conectando)}</div>`)
+        : `${r.mensaje ? `<p class="aviso malo">${esc(r.mensaje)}</p>` : ""}${boton("unirse", "Entrar a la sala", "", "principal", r.conectando)}
+      ${boton("online", "Volver")}`}
     </section>`;
   }
   /* Lista de la sala: el anfitrion, las personas que entraron y los companeros IA */
@@ -478,24 +595,26 @@
     return `<section class="relato">
       <h2>Tu sala</h2>
       <p class="codigo-sala" aria-label="Código de la sala">${esc(r.codigo)}</p>
-      <p class="cuerpo">Pasa este código. Entran en <b>Cooperativo online → Unirme con un código</b>. Caben ${M.MAX_GRUPO} héroes: ${libres > 1 ? `quedan ${libres} lugares` : libres === 1 ? "queda 1 lugar" : "la sala está llena"}.</p>
+      ${libres > 0 ? boton("invitar", "Invitar con un enlace", "Mándalo por WhatsApp: lo tocan y entran directo", r.jugadores.length ? "" : "principal") : ""}
+      <p class="cuerpo">También pueden escribir el código en <b>Cooperativo online → Unirme con un código</b>. Caben ${M.MAX_GRUPO} héroes: ${libres > 1 ? `quedan ${libres} lugares` : libres === 1 ? "queda 1 lugar" : "la sala está llena"}.</p>
       <div class="resumen"><div>Dificultad<b>${esc(M.DIFICULTAD[r.dif].nombre)}</b></div><div>Héroes<b>${total} de ${M.MAX_GRUPO}</b></div><div>Personas<b>${1 + r.jugadores.length}</b></div></div>
       ${r.jura && r.jura.length ? `<p class="aviso honor">Juramentos para todo el grupo: ${esc(nombresJura(r.jura))}.</p>` : ""}
       ${listaSala({ ...r, rol: "anfitrion" })}
       ${sumarIA}
       <p class="cifra">La horda crece con el grupo: más vida y más ataque, y en grupos grandes cada enemigo golpea a varios. Cada uno gana su oro, abre su cofre y compra lo suyo. Tú decides cuándo seguir entre peleas.</p>
-      ${boton("empezar_online", "Empezar la partida", total < 2 ? "Espera a alguien o suma un compañero IA" : presentes ? "" : "Alguien no está conectado", "principal", total < 2 || !presentes)}
+      ${boton("empezar_online", "Empezar la partida", total < 2 ? "Espera a alguien o suma un compañero IA" : presentes ? "" : "Alguien no está conectado", total < 2 ? "" : "principal", total < 2 || !presentes)}
       ${boton("cerrar_sala", "Cerrar la sala")}
     </section>`;
   }
   function salaInvitado(r) {
     return `<section class="relato">
       <h2>Sala ${esc(r.codigo)}</h2>
-      <p class="cuerpo">Estás dentro como ${NOMBRE_CLASE[r.clase]}. ${r.jugando ? "Entrando a la partida..." : `Esperando a que ${esc(r.anfitrion || "quien creó la sala")} empiece la partida...`}</p>
+      <p class="cuerpo">Estás dentro como ${NOMBRE_CLASE[r.miClase]}. ${r.jugando ? "Entrando a la partida..." : `Esperando a que ${esc(r.anfitrion || "quien creó la sala")} empiece la partida...`}</p>
       ${r.anfitrionPresente === false && !r.jugando ? '<p class="aviso malo">Quien creó la sala no está conectado.</p>' : ""}
       ${r.jura && r.jura.length ? `<p class="aviso honor">Esta sala juró: ${esc(nombresJura(r.jura))}. Vale para todo el grupo y también ganas Honor.</p>` : ""}
       ${r.jugadores ? listaSala({ ...r, rol: "invitado" }) : ""}
       <p class="cifra">Lo que descubras y ganes aquí (páginas, hazañas, logros y récords) se guarda en tu celular.</p>
+      ${r.jugando ? "" : boton("invitar", "Invitar a otra persona", "Manda el enlace de esta sala")}
       ${boton("salir_sala", "Salir de la sala")}
     </section>`;
   }
@@ -556,10 +675,37 @@
   }
 
   /* 0.11: boton de habilidad. No se desactiva: si no se puede usar, tocarlo muestra por que */
-  function botonHab(h, aturdido, clase) {
+  /* ------------------------------------------------------------ 0.40: JUGADAS ENTRE DOS HEROES */
+  const HIZO = { HIELO: "heló a la horda", FUEGO: "prendió a la horda", VENENO: "envenenó a la horda", GUARDIA: "rompió su guardia", PRESA: "acorraló a una presa", GRITO: "lanzó su grito", ALMA: "soltó un alma" };
+  const CON_QUE = { VEN: "Frasco de Ácido", FUE: "Frasco de Brasa", ESC: "Frasco de Escarcha", F: "Runa de Fuego", H: "Runa de Hielo", T: "Runa de Trueno" };
+  const deQuien = (s, i) => { const h = M.heroeDe(s, i); return h.nom || nomHeroe(h, i); };
+  const oLista = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} o ${l[l.length - 1]}` : l[0] || "");
+  const conQueRemata = (x) => oLista(x.remata.split(" ").map((r) => M.REMATES[r]));
+  const mejorJugada = (s) => M.jugadasListas(s).filter((j) => j.ok).sort((a, b) => b.n - a.n)[0];
+  function avisoJugada(s) {
+    const j = mejorJugada(s); if (!j) return ""; const a = s.combate.abre[j.de], i = M.INFO_CLASE[s.clase], con = CON_QUE[j.op] || i[{ habilidad: "hab", hab2: "a2", hab3: "a3", definitiva: "def" }[j.accion]];
+    return `<p class="aviso-jugada" role="status"><span class="h${j.de}"><b>${esc(deQuien(s, j.de))}</b></span> ${HIZO[a.t]}. Remata con <b>${esc(con)}</b>: <b class="jug">${esc(M.JUGADAS[j.id].nombre)}${j.n > 1 ? ` x${j.n}` : ""}</b></p>`;
+  }
+  /* lo que dejaron abierto los demas, para la tira y para la hoja de estados */
+  const abiertas = (s) => (s.combate ? M.aberturas(s, -1) : []);
+  function jugadasDe(clase, accion) {
+    const todo = (x) => (!x ? [] : typeof x === "object" ? Object.values(x) : [x]), ab = todo((M.ABRE[clase] || {})[accion]), re = accion === "definitiva" ? ["DEFINITIVA"] : todo((M.REMATA[clase] || {})[accion]);
+    const l = Object.values(M.JUGADAS), r = l.filter((x) => x.remata.split(" ").some((k) => re.includes(k))), linea = (t, x) => (x ? `<p class="cifra jugadas-de"><b class="jug">${t}</b> ${x}</p>` : "");
+    return linea("Abre para tu grupo:", ab.length ? esc(oLista(ab.map((k) => M.ABERTURAS[k]))) : "") + linea("Remata:", r.map((x) => `${esc(x.nombre)} <span class="tenue">[${esc(M.ABERTURAS[x.abre])}]</span>`).join(", "));
+  }
+  const marcaJugada = (s, accion, op) => { const j = M.enGrupo(s) && M.jugadaCon(s, accion, op); return j ? ` <b class="jug">Sale ${esc(M.JUGADAS[j.id].nombre)}</b>` : ""; };
+  function hojaJugadas() {
+    const col = M.coleccion().jugadas || {}, l = Object.entries(M.JUGADAS), n = l.filter(([k]) => col[k]).length;
+    return `<p class="cuerpo">En grupo, un héroe abre y otro remata antes de que el primero vuelva a jugar. También funciona con los compañeros IA. Si el que remata deja otra abertura, el siguiente puede seguir la cadena, y cada eslabón pega más.</p>
+      <p class="cifra">Descubriste ${n} de ${l.length}.</p>
+      <div class="lista-lore">${l.map(([k, x]) => `<div class="entrada jugada${col[k] ? "" : " oculta"}"><span><b>${col[k] ? esc(x.nombre) : "???"}</b>${col[k] ? ` <span class="tenue">${col[k]} ${col[k] === 1 ? "vez" : "veces"}</span>` : ""}</span>
+        <span class="cifra"><b class="jug">${esc(M.ABERTURAS[x.abre])}</b> y luego ${esc(conQueRemata(x))}</span>${col[k] ? `<span class="cifra">${esc(x.que[0].toUpperCase() + x.que.slice(1))}.</span>` : ""}</div>`).join("")}</div>`;
+  }
+
+  function botonHab(h, aturdido, clase, jug = null) {
     const apagado = !h.ok || aturdido;
     const titulo = `${esc(h.nombre)}`;
-    return `<button class="boton habil${h.accion === "definitiva" && h.ok ? " lista" : ""}${apagado ? " apagado" : ""}" data-accion="${h.accion}" data-habil="1"${apagado ? ' aria-disabled="true"' : ""} aria-label="${esc(h.nombre)}${h.rango ? `, rango ${h.rango}` : ""}: ${esc(h.estado)}"><span class="cima">${icono(clase, h.accion)}<span class="detalle">${estadoCorto(h.estado)}</span></span><span class="nom">${titulo}</span></button>`;
+    return `<button class="boton habil${h.accion === "definitiva" && h.ok ? " lista" : ""}${apagado ? " apagado" : ""}${jug && !apagado ? " remata" : ""}" data-accion="${h.accion}" data-habil="1"${apagado ? ' aria-disabled="true"' : ""} aria-label="${esc(h.nombre)}${h.rango ? `, rango ${h.rango}` : ""}: ${esc(h.estado)}${jug && !apagado ? `. Remata: ${esc(M.JUGADAS[jug.id].nombre)}` : ""}">${jug && !apagado ? '<span class="sello" aria-hidden="true">Remata</span>' : ""}<span class="cima">${icono(clase, h.accion)}<span class="detalle">${estadoCorto(h.estado)}</span></span><span class="nom">${titulo}</span></button>`;
   }
 
   /* 0.11: que hace cada pieza del kit [al tocar una habilidad, o al mantenerla presionada] */
@@ -577,6 +723,7 @@
     return `<div class="velo" data-accion="cerrar"><div class="hoja hoja-desc" role="dialog" aria-label="${esc(d.nombre)}">
       <div class="titulo-pieza">${icono(s.clase, pieza, "grande")}<div><p class="tipo-pieza">${esc(d.tipo)}</p><h3>${esc(d.nombre)}</h3></div></div>
       <p class="cuerpo">${esc(d.texto)}</p>
+      ${usable && M.enGrupo(s) ? jugadasDe(s.clase, pieza) : ""}
       ${d.extra ? `<p class="cifra">${esc(d.extra)}</p>` : ""}
       ${filas ? `<table class="tabla-equipo">${filas}</table>` : ""}
       ${usable ? boton("usar_hab", `Usar ${esc(d.nombre)}`, puede ? "" : "No se puede usar ahora", puede ? "principal" : "", !puede, pieza) : ""}
@@ -624,7 +771,7 @@
     const filas = ["F", "H", "T"].map((k) => {
       const q = s.tablilla.concat([k]).slice(-max);
       const cj = q.length >= 2 ? `Siguiente conjuro: ${esc(M.CONJUROS[q.slice(0, 2).sort().join("")].nombre)}` : "Primera runa";
-      return boton("usar", `${glifo(k)} Runa de ${M.RUNAS_R[k]}`, `${QUE_RUNA[k]()}. <b>${cj}</b>`, "", false, `habilidad:${k}`);
+      return boton("usar", `${glifo(k)} Runa de ${M.RUNAS_R[k]}`, `${QUE_RUNA[k]()}. <b>${cj}</b>${marcaJugada(s, "habilidad", k)}`, "", false, `habilidad:${k}`);
     }).join("");
     return hojaOpciones("Grabar Runa", `Golpeas al objetivo y guardas la runa. El conjuro usa las dos más viejas${s.tablilla.length >= max ? "; la tablilla está llena, así que la más vieja se borra" : ""}. Cuesta ${s.costoHab} de energía.`, filas, tablillaHTML(s));
   }
@@ -695,7 +842,7 @@
     const que = { VEN: "Veneno: daño cada turno durante varios turnos", FUE: "Fuego: más daño por turno, dura menos", ESC: "Escarcha: la horda pega menos; con 3 queda hecha hielo" };
     const piso5 = M.tipoPiso(s) === 5;
     const filas = Object.entries(M.FRASCOS).map(([k, nom]) =>
-      boton("usar", `Frasco de ${nom}`, `${que[k]} | ahora x${n(k)} de ${tope[k]}${k === "ESC" && piso5 ? " | el calor de Ashkar la derrite" : ""}`, "", false, `habilidad:${k}`)).join("");
+      boton("usar", `Frasco de ${nom}`, `${que[k]} | ahora x${n(k)} de ${tope[k]}${k === "ESC" && piso5 ? " | el calor de Ashkar la derrite" : ""}${marcaJugada(s, "habilidad", k)}`, "", false, `habilidad:${k}`)).join("");
     return `<div class="velo" data-accion="cerrar"><div class="hoja" role="dialog" aria-label="Frasco">
       <h3>Frasco</h3>
       <p class="cifra">Daño a toda la horda y una acumulación del estado que elijas. Cuesta ${s.costoHab} de energía.</p>
@@ -813,6 +960,7 @@
       (hc.trampas || []).forEach((id) => ch.push(`<span class="chip"><b>${esc(M.nombreTrampa(id))}</b></span>`));
       if (hc.circulo) ch.push(`<span class="chip"><b>Círculo de ${M.RUNAS_R[hc.circulo.k]}</b> <span>${hc.circulo.t}t</span></span>`);
     }
+    abiertas(s).forEach((a) => ch.unshift(`<span class="chip ch-abre"><b>${esc(M.ABERTURAS[a.t])}</b> <span>${esc(a.de === s.activo ? "tú" : deQuien(s, a.de))}</span></span>`));
     return ch.length ? `<button class="tira" data-accion="estados" aria-label="Estados de la pelea: ver el detalle">${ch.join("")}</button>` : "";
   }
   function hojaEstados(s) {
@@ -824,6 +972,7 @@
       <h3>Tu héroe</h3>
       ${mio.map((x) => fila(x)).join("") || '<p class="cifra">Sin estados.</p>'}
       ${campo ? `<h3>En el campo</h3>${campo}` : ""}
+      ${M.enGrupo(s) ? `<h3>Para rematar</h3>${abiertas(s).map((a) => fila(`${M.ABERTURAS[a.t]}, de ${a.de === s.activo ? "ti" : deQuien(s, a.de)}`, `${a.de === s.activo ? "otro héroe remata" : "remata"} con ${oLista([...new Set(Object.values(M.JUGADAS).filter((x) => x.abre === a.t).map(conQueRemata))])}`)).join("") || '<p class="cifra">Nadie dejó una abertura todavía.</p>'}` : ""}
       ${boton("cerrar", "Volver al combate")}
     </div></div>`;
   }
@@ -912,7 +1061,7 @@
     const c = s.combate;
     const p = M.datosPiso(s);
     const aturdido = c.pjAturdido;
-    const habs = M.habilidades(s), pide = pideAhora(s);
+    const habs = M.habilidades(s), pide = pideAhora(s), jugs = M.enGrupo(s) && s.activo === ctx.yo && c.turnoDe === ctx.yo ? M.jugadasListas(s) : [], avisoJug = jugs.length && !aturdido && !s.caido && !ctx.enviado ? avisoJugada(s) : "";
     const consumibles = s.pociones + s.elixires + s.antidotos + (c.puerta && s.frasco === 1 ? 1 : 0);
     const grupo = M.enGrupo(s) ? M.grupo(s) : null;
     const miTurno = !grupo || (c.turnoDe === ctx.yo && !s.caido);
@@ -930,7 +1079,7 @@
       mando = `<div class="espera-turno" role="status"><p>Enviado. Esperando la respuesta...</p></div>`;
     } else {
       mando = `<nav class="acciones" aria-label="Acciones">
-        <div class="fila-hab${pide === "ARTE" ? " pide" : ""}">${habs.map((h) => botonHab(h, aturdido, s.clase)).join("")}</div>
+        <div class="fila-hab${pide === "ARTE" ? " pide" : ""}">${habs.map((h) => botonHab(h, aturdido, s.clase, jugs.find((j) => j.accion === h.accion))).join("")}</div>
         <div class="fila-base">
         ${boton("atacar", aturdido ? "Recuperarte" : "Atacar", aturdido ? "Estás aturdido" : `+${s.ganaAtk}${RAYO}`, pide === "GOLPE" ? "ataque pide" : "ataque")}
         ${boton("esquivar", "Esquivar", `${Math.round((1 - 1 / s.probEsquiva) * 100)}%`, c.cargando ? "lista" : pide === "TEMPLE" ? "pide" : "", aturdido)}
@@ -944,7 +1093,7 @@
         <span class="horda">${M.esFinal(s) || c.puerta ? "batalla final" : s.combate.extra ? "pelea extra" : `${s.piso > 5 ? `piso ${s.piso} | ` : "horda "}${s.horda} de ${s.hordasTotal}`}${ctx.online ? ` | sala ${esc(ctx.codigo)}` : ""}</span>
       </header>
       ${ctx.banner || ""}
-      ${conEscena ? `<div class="escena" data-escena="combate">${tiraHTML(s)}</div>` : ""}
+      ${conEscena ? `<div class="escena" data-escena="combate">${tiraHTML(s)}${avisoJug}</div>` : avisoJug}
       ${runaHTML(s)}
       <section class="horda-lista${conEscena ? " con-escena" : ""}" aria-label="Enemigos">${c.enemigos.map((e, k) => enemigoHTML(s, e, k, objetivo, conEscena)).join("")}</section>
       ${conEscena ? "" : hordaEstadosHTML(s)}
@@ -1411,12 +1560,14 @@
   }
 
   const CATEGORIAS = [
+    ["JUG", "Jugadas de grupo"],
     ["Guerrero", "Arsenal del Guerrero"], ["Mago", "Arsenal del Mago"], ["Picaro", "Arsenal del Pícaro"],
     ["Paladin", "Arsenal del Paladín"], ["Berserker", "Arsenal del Berserker"], ["Alquimista", "Arsenal del Alquimista"], ["Nigromante", "Arsenal del Nigromante"],
     ["Cazadora", "Arsenal de la Cazadora"], ["Runista", "Arsenal de la Runista"], ["Cantor", "Arsenal del Cantor"], ["ACC", "Anillos y collares"],
     ["OBJ", "Objetos de mochila"], ["REL", "Reliquias y consumibles"], ["ENC", "Runas"], ["BES", "Bestiario"],
   ];
   function clavesDe(cat) {
+    if (cat === "JUG") return Object.keys(M.JUGADAS);
     const todas = Object.keys(window.MD_DATOS.lore);
     if (M.CLASES.includes(cat)) return ["AI_", "AC_", "ENC_LEG_", "CI_", "PI_", "BI_", "CC_", "PC_", "BC_"].map((p) => p + cat).filter((k) => window.MD_DATOS.lore[k]);
     if (cat === "REL") return todas.filter((k) => k.startsWith("REL_") || k.startsWith("CON_"));
@@ -1428,10 +1579,10 @@
     const n = M.contarColeccion();
     const tabs = CATEGORIAS.map(([id, nombre]) => {
       const ks = clavesDe(id);
-      const vistos = ks.filter((k) => col.vistos[k]).length;
+      const vistos = ks.filter((k) => (id === "JUG" ? (col.jugadas || {})[k] : col.vistos[k])).length;
       return `<button class="pestana${cat === id ? " activa" : ""}" data-accion="categoria" data-valor="${id}" aria-pressed="${cat === id}">${nombre}<span class="cifra">${vistos}/${ks.length}</span></button>`;
     }).join("");
-    const lista = clavesDe(cat).map((k) => {
+    const lista = cat === "JUG" ? "" : clavesDe(cat).map((k) => {
       const l = window.MD_DATOS.lore[k];
       if (!col.vistos[k]) return `<div class="entrada oculta"><span>???</span><span class="cifra">todavía no lo encontraste</span></div>`;
       return `<details class="entrada"><summary>${esc(l.nombre)}</summary><p class="cuerpo pagina">${esc(l.texto.join(" "))}</p><p class="cifra">${esc(l.fuente)}</p></details>`;
@@ -1442,7 +1593,7 @@
       <p class="cifra">Objetos: ${n.codice}/${n.codiceTotal} | Enemigos: ${n.bes}/${n.besTotal}. Se guarda entre partidas.</p>
       <nav class="pestanas categorias" aria-label="Categorías">${tabs}</nav>
       <h3>${titulo}</h3>
-      <div class="lista-lore">${lista}</div>
+      ${cat === "JUG" ? hojaJugadas() : `<div class="lista-lore">${lista}</div>`}
       ${boton("volver", volver === "juego" ? "Volver a la partida" : "Volver", "", "principal")}
     </section>`;
   }
@@ -1509,7 +1660,7 @@
   /* Avisos pequenos: nueva entrada del Codice o del Bestiario, logro desbloqueado */
   function avisos(lista) {
     if (!lista.length) return "";
-    const pre = { codice: "Nuevo en el Códice", bestiario: "Nuevo en el Bestiario", logro: "", red: "", vuelve: "" };
+    const pre = { codice: "Nuevo en el Códice", bestiario: "Nuevo en el Bestiario", logro: "", esquirla: "", red: "", vuelve: "" };
     const juntos = [];
     lista.forEach((a) => {
       const previo = (a.tipo === "codice" || a.tipo === "bestiario") && juntos.find((x) => x.tipo === a.tipo);
@@ -1537,7 +1688,7 @@
   /* ------------------------------------------------------------ RESUMEN DE LA PARTIDA [0.25] */
   const CON = { atacar: "tu ataque", esquivar: "un contraataque", espectro: "tu espectro", trampa: "una trampa", usar: "un objeto", campo: "la Poción de Campo" };
   const campoDe = { habilidad: "hab", hab2: "a2", hab3: "a3", definitiva: "def" };
-  const nombreAccion = (cl, a) => (campoDe[a] ? M.INFO_CLASE[cl][campoDe[a]] : CON[a] || "tu ataque");
+  const nombreAccion = (cl, a) => (campoDe[a] ? M.INFO_CLASE[cl][campoDe[a]] : /^jugada:/.test(a || "") ? (M.JUGADAS[a.slice(7)] || {}).nombre || "una jugada" : CON[a] || "tu ataque");
   const miles = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
   const lista = (v) => (v.length < 2 ? v.join("") : v.slice(0, -1).join(", ") + " y " + v[v.length - 1]);
   const juntar = (v) => { const n = {}; v.forEach((x) => { n[x] = (n[x] || 0) + 1; }); return lista(Object.entries(n).map(([x, k]) => (k > 1 ? `${x} x${k}` : x))); };
@@ -1567,6 +1718,7 @@
         ${dato("Vencidos", M.enGrupo(s) ? z.bajas : s.estadisticas.enemigos)}${dato("Recibido", miles(z.recibido))}${dato("Curado", miles(z.curado))}
       </div>
       ${fav ? `<p class="favorita">${icono(s.clase, fav, "chico")}<span>Tu favorita: <b>${esc(nombreAccion(s.clase, fav))}</b>, ${z.usos[fav]} ${z.usos[fav] > 1 ? "veces" : "vez"}</span></p>` : ""}
+      ${z.jugadas ? `<p class="cifra"><b class="jug">${z.jugadas} ${z.jugadas > 1 ? "jugadas" : "jugada"}</b> con tu grupo.</p>` : ""}
       ${s.sellada ? `<p class="cifra">${s.final === "subir" ? "Tu arma se quedó abajo, sosteniendo la runa de Thrain." : "Cerraste la última puerta."}</p>` : ""}
       ${s.jura ? `<p class="aviso honor">Juraste ${esc(nombresJura(s.jura))}: <b>+${s.honor || 0} de Honor</b>. Rango: ${esc(M.rangoHonor(M.honor().total).titulo)}.</p>` : ""}
       ${jefes.length ? `<p class="cifra">Jefes vencidos: ${esc(juntar(jefes))}.</p>` : ""}
@@ -1591,6 +1743,7 @@
       <h2>${M.enGrupo(s) ? "Cayó todo el grupo" : "Caíste en las Fauces"}</h2>
       <p class="cuerpo">${vivos.length ? `Te ${vivos.length > 1 ? "vencieron" : "venció"}: ${esc(juntar(vivos))}. ` : ""}Tobías anota tu nombre en su libro.</p>
       ${resumenHTML(s, ctx, marca)}
+      ${finalEdicion(s, ctx)}
       ${c ? `<p class="consejo"><b>Para la próxima:</b> ${esc(c)}</p>` : ""}
       ${s.puestoRecord ? `<p class="aviso">Nuevo récord: puesto ${s.puestoRecord} de tus 5 mejores partidas.</p>` : ""}
       ${boton("compartir", "Compartir mi partida")}
@@ -1603,6 +1756,7 @@
       <h2>Ashkar ha caído</h2>
       <p class="cuerpo">Por primera vez en tres siglos, la grieta queda en silencio. Pero en el Diario de Borin queda una pregunta: ¿a quién vigilaba el dragón?</p>
       ${resumenHTML(s, ctx, marca)}
+      ${finalEdicion(s, ctx)}
       ${boton("compartir", "Compartir mi partida")}
       <p class="cuerpo">Bajo el cadáver de Ashkar, la grieta se abre. Ashkar no era el amo de este lugar: era su carcelero. Y ahora la cárcel está abierta.</p>
       ${ctx.mando ? pie(boton("abismo", "Descender al Abismo", "Modo infinito", "principal"), boton("terminar", "Terminar", "Guarda tu récord")) : `${esperaMando(ctx, "decide si bajan al Abismo")}${boton("portada", "Salir de la sala")}`}
@@ -1610,10 +1764,11 @@
   }
 
   window.MD_UI = {
+    compra, regalo, heroes, heroe, finGratis,
     conTildes: t, nube, textoCompartir, hojaEstados, altavoz, puertaSalir, hojaSalir, portada, elegirClase, elegirDificultad, juramentos, introPiso, contrato, guardian, evento, combate, hojaObjetos, hojaEquipo, hojaNivel, hojaTalento, hojaFrasco, hojaBrebaje,
     hojaDescripcion, hojaAlmas,
     entreHordas, cofre, tienda, taller, derrota, victoriaFinal, puerta, puertaFinal, epilogo, muro, t,
     hojaPagina, cronicas, canciones, diario, textoDiario, codice, logros, avisos, elegirModo, elegirCompa,
-    online, unirse, salaAnfitrion, graficos, salaInvitado, espera, grupoHTML, enTercera, hojaTrampas, hojaRunas, hojaCirculo, hojaCanciones,
+    online, unirse, textoInvitar, salaAnfitrion, graficos, salaInvitado, espera, grupoHTML, enTercera, hojaTrampas, hojaRunas, hojaCirculo, hojaCanciones,
   };
 })();

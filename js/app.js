@@ -9,12 +9,14 @@
   const M = window.MD_MOTOR;
   const UI = window.MD_UI;
   const app = document.getElementById("app");
-  const CLAVE = "md_partida_v1"; // se mantiene: las partidas viejas se convierten con M.migrar
-  const CLAVE_DIA = "md_diario_v1"; // 0.30: el desafio del dia se guarda aparte y no pisa tu partida
-  const CLAVE_APARTE = "md_sala_partida_v1"; // 0.34: partida de una sala que me toco seguir teniendo ya otra guardada: no la pisa
-  const CLAVE_SALA = "md_sala_v1"; // 0.34: la ultima sala en la que jugue, para volver desde el menu
+  const ED = window.MD_EDICION; /* 0.39: web completa o version de la app */
+  M.usarEdicion(ED.app);
+  const CLAVE = ED.clave("md_partida_v1"); // se mantiene: las partidas viejas se convierten con M.migrar
+  const CLAVE_DIA = ED.clave("md_diario_v1"); // 0.30: el desafio del dia se guarda aparte y no pisa tu partida
+  const CLAVE_APARTE = ED.clave("md_sala_partida_v1"); // 0.34: partida de una sala que me toco seguir teniendo ya otra guardada: no la pisa
+  const CLAVE_SALA = ED.clave("md_sala_v1"); // 0.34: la ultima sala en la que jugue, para volver desde el menu
   const claveDe = (p) => (p && p.diario ? CLAVE_DIA : p && p.aparte ? CLAVE_APARTE : CLAVE);
-  const CLAVE_COL = "md_coleccion_v1"; // Codice, Cronicas, logros, records y ajustes: duran entre partidas
+  const CLAVE_COL = ED.clave("md_coleccion_v1"); // Codice, Cronicas, logros, records y ajustes: duran entre partidas
 
   let piezaDesc = null; // 0.11: habilidad cuya descripcion se esta mostrando
   let suprimirClic = false; // despues de mantener presionado no se usa la habilidad
@@ -48,7 +50,7 @@
   let compas = [];              // companeros IA elegidos para una partida sin conexion
 
   /* ------------------------------------------------------------ COOPERATIVO ONLINE [estado de la sesion] */
-  const VERSION_RED = "0.37";
+  const VERSION_RED = "0.40"; /* 0.40: las jugadas cambian la partida compartida */
   let red = null;               // transporte [MD_RED]
   let uid = null;
   let sala = null;              // { codigo, rol: anfitrion | invitado, ... }
@@ -56,7 +58,9 @@
   let campos = { nombre: "", codigo: "" };
   let mensajeOnline = "";
   let conectando = false;
-  let claseInv = "Mago";
+  let claseInv = "Mago", pantallaVista = "";
+  let heroeVisto = "", comprando = false, mensajeCompra = "", alVolver = []; /* 0.39: alVolver = de donde se vino a la compra o a un heroe */
+  const irA = (p) => { if (pantalla !== p) alVolver.push(pantalla); pantalla = p; };
   let creandoSala = false;      // el anfitrion esta eligiendo clase y dificultad para su sala
   let enviado = false;          // invitado: ya mando su accion de este turno [idTurno]
   let ultimoPublicado = "";
@@ -134,13 +138,14 @@
     } catch (e) { /* sin almacenamiento */ }
   }
   cargarColeccion();
+  if (!ED.app && M.coleccion().records.length) M.coleccion().fundador = 1; /* quien ya jugo en la web completa tendra todos los heroes en la app */
   { const a = M.coleccion().ajustes; window.MD_SONIDO.ajustar({ estilo: a.estilo || "mazmorra", efectos: a.efectos !== false, musica: a.musica !== false, volumen: a.volumen || "medio", silencio: !!a.silencio }); }
 
   /* ------------------------------------------------------------ guardado */
   /* 0.32: lo que gane como invitado se cobra una vez, aunque la sala se cierre y vuelva a entrar */
   let paginaMia = 0;
   function cobrar() {
-    const K = "md_premios_v1", id = (s.online || {}).id + "/" + yo; let m = null; try { m = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { /* sin almacenamiento */ }
+    const K = ED.clave("md_premios_v1"), id = (s.online || {}).id + "/" + yo; let m = null; try { m = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { /* sin almacenamiento */ }
     if (!cobrar.m || cobrar.m.id !== id) cobrar.m = m && m.id === id ? m : { id, n: 0 };
     const r = M.cobrarPremios(s, yo, cobrar.m.n); if (r.pagina) paginaMia = r.pagina; s.paginaNueva = paginaMia;
     if (r.n !== cobrar.m.n) { cobrar.m.n = r.n; try { localStorage.setItem(K, JSON.stringify(cobrar.m)); } catch (e) { /* sin almacenamiento */ } }
@@ -200,8 +205,33 @@
     const e = document.querySelector(".cargando-voz"); if (e) { e.hidden = !!v; const m = M.coleccion().ajustes.silencio ? "El juego está en silencio. Toca el altavoz para escuchar." : SON.falla() ? "No se pudo cargar la canción. Revisa tu internet y vuelve a tocarla." : "Cargando la canción..."; if (e.textContent !== m) e.textContent = m; }
   }
   const enlaceWeb = () => (/^https:$/.test(location.protocol) && !/claude/.test(location.hostname) ? location.origin + location.pathname : "");
-  function mandar(texto) {
-    const copiar = () => { const ok = () => { avisar("", "Resumen copiado. Pégalo donde quieras."); dibujar(); }, no = () => { avisar("", texto); dibujar(); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, no); else no(); };
+  /* 0.38: el enlace de la sala. Va tras el #, asi que no llega a ningun servidor y funciona con la copia guardada del juego */
+  const enlaceSala = (cod) => (/^https?:$/.test(location.protocol) && !/claude/.test(location.hostname) ? location.origin + location.pathname + (((l) => (l.length ? "?" + l.join("&") : ""))(["red=local", "edicion=app"].filter((x) => location.search.slice(1).split("&").includes(x)))) + "#sala=" + cod : "");
+  const codigoDelEnlace = () => ((/^#sala=([A-Za-z0-9]{4})$/.exec(location.hash) || [])[1] || "").toUpperCase();
+  let invita = null; /* { codigo, fase: buscando | lista | mal, nombre, dif, libres, jura, vieja } */
+  function quitarInvitacion() { invita = null; if (location.hash.startsWith("#sala=")) history.replaceState(null, "", location.pathname + location.search); }
+  async function abrirInvitacion() {
+    const codigo = codigoDelEnlace(); if (!codigo) return;
+    if (sala) { const misma = sala.codigo === codigo; quitarInvitacion(); if (!misma) avisar("", "Ya estás en una sala. Sal de ella y vuelve a tocar el enlace."); dibujar(); return; }
+    if (pantalla === "juego" && s) { guardar(); pantalla = "portada"; s = null; yo = 0; }
+    coleccionVista = null; hoja = null; creandoSala = false; mensajeOnline = "";
+    campos.codigo = codigo; campos.nombre = campos.nombre || M.coleccion().ajustes.nombre || "";
+    if ((leerSala() || {}).codigo === codigo) { quitarInvitacion(); volverASala(); return; } /* ya jugaba ahi: vuelve a su heroe */
+    const esta = invita = { codigo, fase: "buscando" }; pantalla = "unirse"; dibujar();
+    const mal = (m, mas) => { if (invita !== esta) return; Object.assign(esta, { fase: "mal" }, mas); mensajeOnline = m; dibujar(); };
+    if (!(await conectar())) { mal(mensajeOnline); return; }
+    let i = null, p = null;
+    try { i = await conTiempo(red.leer(`salas/${codigo}/info`)); p = await red.leer(`salas/${codigo}/puestos`).catch(() => null); } catch (e) { mal(ERROR_BASE); return; }
+    if (invita !== esta) return;
+    if (!i || i.estado === "cerrada") { mal("Esta sala ya se cerró. Pide un enlace nuevo a tu amigo."); return; }
+    if (i.version !== VERSION_RED) { mal("Tu amigo juega con otra versión. Actualiza el juego y, si sigue igual, pídele que lo actualice él.", { vieja: true }); return; }
+    const mio = Object.values(p || {}).includes(uid), libres = M.MAX_GRUPO - 1 - Object.values(p || {}).filter(Boolean).length - (i.ia || []).length;
+    if (!mio && i.estado !== "esperando") { mal(`${i.nombre} ya empezó la partida. Pídele que te invite a la siguiente.`); return; }
+    if (!mio && libres < 1) { mal("La sala está llena."); return; }
+    Object.assign(esta, { fase: "lista", nombre: String(i.nombre || "").slice(0, 12), dif: M.DIFICULTAD[i.dif] ? i.dif : 1, libres, jura: M.limpiarJura(i.jura) }); dibujar();
+  }
+  function mandar(texto, copiado = "Resumen copiado. Pégalo donde quieras.") {
+    const copiar = () => { const ok = () => { avisar("", copiado); dibujar(); }, no = () => { avisar("", texto); dibujar(); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, no); else no(); };
     if (navigator.share) navigator.share({ text: texto }).catch((e) => { if (e.name !== "AbortError") copiar(); }); else copiar();
   }
   const ponerSonido = () => { const a = M.coleccion().ajustes; SON.ajustar({ estilo: a.estilo || "mazmorra", efectos: a.efectos !== false, musica: a.musica !== false, volumen: a.volumen || "medio", silencio: !!a.silencio }); };
@@ -224,7 +254,7 @@
 
   /* ------------------------------------------------------------ NUBE [0.26]: js/nube.js decide, aqui se le presta la partida y se dibuja */
   let borrarNube = false, esperoNube = false, avisoChoque = false;
-  const hayNube = !/claude/.test(location.hostname) && !/[?&]red=local\b/.test(location.search) && !!window.MD_RED.crear(); // en la vista de claude.ai no hay salida a Firebase
+  const hayNube = !ED.prueba && !/claude/.test(location.hostname) && !/[?&]red=local\b/.test(location.search) && !!window.MD_RED.crear(); // en la vista de claude.ai no hay salida a Firebase
   function datosNube() {
     if (!hayNube) return null; const n = window.MD_NUBE.estado();
     if (n.choque) n.choque = { nube: n.choque.nube || {}, aqui: textoGuardado() || "Sin partida" };
@@ -233,14 +263,14 @@
   /* 0.32: tabla de amigos del desafio del dia */
   const redLocal = /[?&]red=local\b/.test(location.search); let tablaVer = "hoy", tablaSale = false;
   window.MD_TABLA.usar({ dias: () => M.diasDiario(), hoy: () => M.hoy(), fecha: (d) => M.hoy(d), alCambiar() { if (pantalla === "diario" && !coleccionVista) { const a = document.activeElement, k = a && a.dataset && a.dataset.campo; dibujar(); if (k) { const n = document.querySelector(`[data-campo="${k}"]`); if (n) n.focus(); } } } });
-  const conTabla = () => (hayNube || redLocal) && window.MD_TABLA.activa();
+  const conTabla = () => (hayNube || redLocal) && !ED.prueba && window.MD_TABLA.activa();
   function iniciarNube() {
     if (!hayNube) return;
     window.MD_NUBE.usar({
       partida: () => { try { return localStorage.getItem(CLAVE) || ""; } catch (e) { return ""; } },
       ponerPartida(t) { try { if (t) localStorage.setItem(CLAVE, t); else localStorage.removeItem(CLAVE); } catch (e) { /* sin almacenamiento */ } },
       coleccion: () => M.coleccion(),
-      ponerColeccion(c) { const col = M.coleccion(); ["vistos", "paginas", "logros", "records", "marcas", "hazanas", "diario", "carceleros", "honor"].forEach((k) => { if (c[k]) col[k] = c[k]; }); },
+      ponerColeccion(c) { const col = M.coleccion(); ["vistos", "paginas", "logros", "records", "marcas", "hazanas", "diario", "carceleros", "honor", "paso", "fundador", "jugadas"].forEach((k) => { if (c[k]) col[k] = c[k]; }); },
       jugando: () => pantalla === "juego" && !!s && !s.diario && !s.aparte && !esInvitado(),
       resumen: (t) => { try { return textoDe(JSON.parse(t)); } catch (e) { return ""; } },
       alCambiar() {
@@ -283,15 +313,20 @@
     else if (coleccionVista === "muro") html = UI.muro(volverA);
     else if (coleccionVista === "canciones") html = UI.canciones(canta, volverA);
     else if (pantalla === "portada") html = UI.portada(textoGuardado(), !!instalador, datosNube(), leerDia(), datosSalas());
-    else if (pantalla === "diario") html = UI.diario(leerDia(), hayNube || redLocal ? window.MD_TABLA.datos() : null, { nom: campos.tabla_nom === undefined ? M.coleccion().ajustes.nombre || "" : campos.tabla_nom, cod: campos.tabla_cod || "", ver: tablaVer, sale: tablaSale });
+    else if (pantalla === "diario") html = UI.diario(leerDia(), (hayNube || redLocal) && !ED.prueba ? window.MD_TABLA.datos() : null, { nom: campos.tabla_nom === undefined ? M.coleccion().ajustes.nombre || "" : campos.tabla_nom, cod: campos.tabla_cod || "", ver: tablaVer, sale: tablaSale });
     else if (pantalla === "nube") html = UI.nube(datosNube(true) || window.MD_NUBE.estado(), borrarNube);
     else if (pantalla === "clase") html = UI.elegirClase();
+    else if (pantalla === "compra") html = UI.compra({ precio: ED.precio, prueba: ED.prueba, comprando, mensaje: mensajeCompra });
+    else if (pantalla === "regalo") html = UI.regalo(heroeVisto);
+    else if (pantalla === "heroes") html = UI.heroes({ prueba: ED.prueba, partida: textoGuardado() });
+    else if (pantalla === "heroe") html = UI.heroe(heroeVisto, ED.prueba);
+    else if (pantalla === "fin_gratis") html = UI.finGratis(s);
     else if (pantalla === "dificultad") html = UI.elegirDificultad(claseElegida, sinVentajas, juras);
     else if (pantalla === "juramentos") html = UI.juramentos(juras);
     else if (pantalla === "modo") html = UI.elegirModo(claseElegida);
     else if (pantalla === "compa") html = UI.elegirCompa(claseElegida, compas);
     else if (pantalla === "online") html = UI.online({ nombre: campos.nombre, mensaje: mensajeOnline, conectando, sinRed: !window.MD_RED.crear(), local: /red=local/.test(location.search), volver: (leerSala() || {}).codigo });
-    else if (pantalla === "unirse") html = UI.unirse({ codigo: campos.codigo, nombre: campos.nombre, clase: claseInv, mensaje: mensajeOnline, conectando });
+    else if (pantalla === "unirse") html = UI.unirse({ codigo: campos.codigo, nombre: campos.nombre, clase: claseInv, mensaje: mensajeOnline, conectando, invita });
     else if (pantalla === "sala_anf") html = UI.salaAnfitrion(datosSala());
     else if (pantalla === "sala_inv") html = UI.salaInvitado(datosSala());
     else {
@@ -332,6 +367,7 @@
       else if (hoja === "desc" && s.combate) html += UI.hojaDescripcion(s, piezaDesc, usarConToque());
       else if (hoja === "equipo") html += UI.hojaEquipo(s, cx, verHeroe, seccionEquipo);
     }
+    if (pantalla !== pantallaVista) { if (pantallaVista) window.scrollTo(0, 0); pantallaVista = pantalla; } /* 0.38: cada pantalla nueva se abre desde arriba */
     app.innerHTML = UI.altavoz() + (sePuedeSalir() ? UI.puertaSalir() : "") + html + UI.avisos(avisosVisibles);
     app.classList.toggle("en-partida", sePuedeSalir());
     app.classList.toggle("peleando", !!app.querySelector("[data-escena=combate]")); /* 0.23: la pelea ocupa justo la pantalla */
@@ -681,6 +717,7 @@
   /* ------------------------------------------------------------ acciones de los botones */
   const acciones = {
     portada() {
+      quitarInvitacion(); alVolver = [];
       const cierra = sala && sala.rol === "anfitrion" && !!s && !sala.cedida;
       if (cierra) red.escribir(`salas/${sala.codigo}/info/estado`, "cerrada");
       if (cierra || (sala && s && ["derrota", "epilogo"].includes(s.escena))) olvidarSala();
@@ -697,13 +734,21 @@
       MD_ESCENA.olvidar(); acciones.portada(); window.scrollTo(0, 0);
     },
     online() {
-      mensajeOnline = "";
+      mensajeOnline = ""; quitarInvitacion();
       campos.nombre = campos.nombre || M.coleccion().ajustes.nombre || "";
       pantalla = "online";
     },
-    ir_unirse() { mensajeOnline = ""; pantalla = "unirse"; },
-    clase_inv(v) { claseInv = v; },
+    invitar() { if (sala) mandar(UI.textoInvitar(sala.codigo, enlaceSala(sala.codigo)), "Invitación copiada. Pégala en el chat de tus amigos."); return true; },
+    reintentar_invita() { abrirInvitacion(); return true; },
+    /* baja la version nueva y vuelve a abrir el mismo enlace */
+    actualizar_juego() {
+      const ir = () => location.reload(), sw = navigator.serviceWorker; setTimeout(ir, 5000); if (!sw) { ir(); return true; }
+      sw.addEventListener("controllerchange", ir); sw.getRegistration().then((r) => r && r.update()).catch(() => {}); avisar("", "Buscando la versión nueva..."); return undefined;
+    },
+    ir_unirse() { mensajeOnline = ""; quitarInvitacion(); pantalla = "unirse"; },
+    clase_inv(v) { if (M.abierta(v)) claseInv = v; },
     crear_sala() {
+      if (!M.completo()) { acciones.compra(); return; }
       if (!nombreValido()) return;
       creandoSala = true;
       pantalla = "clase";
@@ -728,22 +773,41 @@
       return true;
     },
     nueva() { pantalla = "clase"; },
+    /* ---- 0.39: la version de la app */
+    atras() { pantalla = alVolver.pop() || "portada"; if (pantalla === "portada") acciones.portada(); },
+    compra() { mensajeCompra = ""; irA("compra"); },
+    heroes() { irA("heroes"); },
+    heroe(v) { heroeVisto = v; irA("heroe"); },
+    comprar_juego() {
+      if (comprando) return true; comprando = true; mensajeCompra = "";
+      ED.comprar().then((bien) => { comprando = false; if (!bien) mensajeCompra = "La compra no se completó. No se cobró nada."; else { M.comprado(); suena("logro"); heroeVisto = ""; pantalla = M.coleccion().fundador ? "heroes" : "regalo"; } dibujar(); },
+        () => { comprando = false; mensajeCompra = "No se pudo conectar con la tienda. No se cobró nada."; dibujar(); });
+      return undefined;
+    },
+    regalo_ver(v) { heroeVisto = v; },
+    regalo_elegir() { if (M.regalar(heroeVisto)) { avisar("logro", "Tu héroe nuevo ya está listo para bajar."); pantalla = "heroes"; } },
+    buscar(v) { if (M.buscar(v)) { alVolver = []; pantalla = "heroes"; } },
+    liberar(v) { if (M.liberar(v)) { suena("logro"); avisar("logro", "¡Se une a ti! Ya puedes jugar con este héroe."); alVolver = []; pantalla = "heroes"; } },
+    seguir_partida() { const p = s && pantalla !== "juego" && s.escena === "tienda" && !sala; if (p) { pantalla = "juego"; return undefined; } return acciones.continuar(); },
+    /* solo con ?edicion=app: para ver cada pantalla sin jugar 95 partidas */
+    prueba(v) { if (!ED.prueba) return; const p = M.paso(); if (v === "esq") p.gana += 100; else if (v === "reto" && M.RETOS[p.busca]) p.av[p.busca] = M.RETOS[p.busca].meta; else if (v === "cero") { Object.keys(localStorage).filter((k) => k.startsWith("prueba_")).forEach((k) => localStorage.removeItem(k)); cargarColeccion(); alVolver = []; acciones.portada(); } },
     diario() { pantalla = "diario"; tablaSale = false; window.scrollTo(0, 0); if (conTabla()) window.MD_TABLA.refrescar(); },
     tabla_crear() { M.coleccion().ajustes.nombre = String(campos.tabla_nom || M.coleccion().ajustes.nombre || "").trim().slice(0, 12); window.MD_TABLA.crear(M.coleccion().ajustes.nombre); },
     tabla_entrar() { M.coleccion().ajustes.nombre = String(campos.tabla_nom || M.coleccion().ajustes.nombre || "").trim().slice(0, 12); window.MD_TABLA.entrar(campos.tabla_cod, M.coleccion().ajustes.nombre); },
     tabla_ver(v) { tablaVer = v; }, tabla_otra() { window.MD_TABLA.refrescar(); },
     tabla_salir(v) { if (v !== "si") { tablaSale = true; return; } tablaSale = false; window.MD_TABLA.salir(); },
     tabla_compartir() { const e = enlaceWeb(); mandar(`Juguemos el desafío del día en La Mazmorra del Dragón. Entra a Desafío del día y pon este código en Tabla de amigos: ${window.MD_TABLA.datos().cod}${e ? " " + e : ""}`); },
-    diario_empezar() { s = M.nuevoDiario(); yo = 0; historial = []; nuevas = []; M.entrarPiso(s); pantalla = "juego"; guardar(); guardarColeccion(); },
+    diario_empezar() { if (!M.completo()) { acciones.compra(); return; } s = M.nuevoDiario(); yo = 0; historial = []; nuevas = []; M.entrarPiso(s); pantalla = "juego"; guardar(); guardarColeccion(); },
     diario_seguir() { const g = leerDia(); if (g) acciones.continuar(g); },
     compartir_dia() { const f = M.hoy(), v = M.diasDiario()[f]; if (v) mandar(UI.textoDiario(f, v, enlaceWeb())); return true; },
     titulo(v) { M.coleccion().ajustes.titulo = v; guardarColeccion(); },
-    clase(v) { claseElegida = v; pantalla = "dificultad"; },
+    clase(v) { if (!M.abierta(v)) return; claseElegida = v; pantalla = "dificultad"; },
     sin_ventajas(v) { sinVentajas = v === "si"; },
     juramentos() { pantalla = "juramentos"; window.scrollTo(0, 0); },
     juramento(v) { juras = juras.includes(v) ? juras.filter((k) => k !== v) : M.limpiarJura(juras.concat(v)); },
     juras_listo(v) { if (v === "no") juras = []; pantalla = "dificultad"; window.scrollTo(0, 0); },
     dificultad(v) {
+      if (+v > 1 && !M.completo()) { acciones.compra(); return; }
       difElegida = +v;
       if (creandoSala) { crearSala(); return true; }
       pantalla = "modo";
@@ -893,7 +957,9 @@
         forja: "Tobías martilla tu arma: +4 de ataque.", descanso: "Descansas junto al fuego de Tobías." };
       mensajeTienda = error || nombres[v];
     },
-    avanzar() { mensajeTienda = ""; hacer("listo"); },
+    avanzar() {
+      if (!M.completo() && s.piso === M.PISOS_GRATIS && !s.online) { guardar(); irA("fin_gratis"); return; } /* 0.39: hasta aqui la parte gratis */
+      mensajeTienda = ""; hacer("listo"); },
     no_listo() { hacer("no_listo"); },
   };
 
@@ -1002,7 +1068,7 @@
       .sort((a, b) => a.puesto - b.puesto).slice(0, M.MAX_GRUPO - 1);
     sala.jugadores = jugadores;
     return { codigo: sala.codigo, rol: sala.rol, anfitrion: sala.rol === "anfitrion" ? campos.nombre : sala.anfitrion,
-      clase: sala.clase, dif: sala.dif, jugadores, ia: sala.ia || [], anfitrionPresente: sala.anfitrionPresente, jugando: sala.estadoSala === "jugando", jura: sala.rol === "anfitrion" ? juras : M.limpiarJura((sala.info || {}).jura) };
+      clase: sala.rol === "anfitrion" ? sala.clase : (sala.info || {}).clase || sala.clase, miClase: sala.clase, dif: sala.dif, jugadores, ia: sala.ia || [], anfitrionPresente: sala.anfitrionPresente, jugando: sala.estadoSala === "jugando", jura: sala.rol === "anfitrion" ? juras : M.limpiarJura((sala.info || {}).jura) };
   }
   function escribirInfo() {
     red.escribir(ruta("info"), { nombre: campos.nombre, clase: sala.clase, dif: sala.dif, sinVentajas, jura: juras, ia: sala.ia,
@@ -1144,6 +1210,7 @@
     const L = M.coleccion().logros || {};
     if (!esMia) await red.escribir(ruta(`jugadores/${uid}`), { nombre: campos.nombre, clase: claseInv, puesto,
       logros: { horda: !!L.horda, legendario: !!L.legendario, nivel: !!L.nivel, dragon: !!L.dragon, codice: !!L.codice } });
+    quitarInvitacion();
     pantalla = "sala_inv";
     oirComoInvitado();
     dibujar();
@@ -1320,5 +1387,6 @@
 
   dibujar();
   iniciarNube();
-  revisarSala();
+  window.addEventListener("hashchange", abrirInvitacion);
+  if (codigoDelEnlace()) abrirInvitacion(); else revisarSala();
 })();
