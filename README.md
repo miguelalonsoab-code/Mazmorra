@@ -6,6 +6,51 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.45: tres jefes para la cueva y el Honor en la tabla de amigos
+
+- **Los tres de la cueva** (pelea opcional de los pisos 4, 9, 14...). Los pisos conservan todas sus hordas. La primera vez sale el Guardián; después salen los tres al azar, sin repetir hasta verlos todos.
+  - **Reina de Cuarzo:** cada 3 turnos levanta espejos por un turno. El 40% de cada golpe directo vuelve a quien lo dio (máximo 20% de su vida). No rebotan el veneno, el fuego, los espectros ni el contraataque de Esquivar. Una jugada entre dos héroes rompe los espejos.
+  - **Grumm, el Cavador:** cada 3 turnos se hunde y marca a un héroe. Bajo tierra recibe 70% menos de daño y al turno siguiente sale con el doble de fuerza sobre el marcado. Si el marcado esquiva, Grumm pierde su próximo ataque.
+  - Los tres dan la Escama, una Piedra Rúnica y una página. Hay dos entradas nuevas en el Bestiario, dos almas para el Nigromante y la hazaña "Nadie duerme aquí".
+- **Honor en la tabla de amigos.** Cada nombre lleva su rango, y la pestaña "Honor" ordena a todos por Honor total. **Hay que publicar `firebase-reglas.json` otra vez**; mientras tanto la tabla funciona igual y la pestaña avisa.
+- En una sala, todos necesitan la 0.45.
+- Código: `CUEVAS`, `sortearCueva` y `turnoCueva` en `js/motor.js`; dibujos en `js/arte_cueva.js`; `traerHonor` en `js/tabla.js`. Pruebas: `probar_cueva.js` y `.py`.
+
+## Versión 0.44: tres jefes para el trono, juramento de la semana y jugada del día
+
+- **Tres dueños del trono de huesos.** La última pelea de los pisos 3, 8, 13... puede ser Gorrash, el Coloso de la Forja o Ysra, la Tejedora. La primera vez siempre sale Gorrash (y en la parte gratis de la app, siempre él); después salen al azar, sin repetir hasta ver los tres. El mapa del piso dice quién espera.
+  - **Coloso de la Forja:** cada 3 turnos abre el horno y levanta los puños. En ese momento recibe 30% más de daño, y al turno siguiente golpea a todo el grupo. Esquivar lo anula para todos.
+  - **Ysra, la Tejedora:** envenena, y cada 3 turnos envuelve a un héroe en seda: hace 40% menos de daño por 3 turnos o hasta que intente esquivar.
+  - Los tres dan lo mismo (Piedra Rúnica, página, hazaña "Sin una gota"). Hay entradas nuevas en el Bestiario, dos almas nuevas para el Nigromante y la hazaña "El trono vacío".
+- **Juramento de la semana.** De lunes a domingo, uno de los 8 juramentos paga el doble de Honor. Sale de la fecha, así que es el mismo para todos sin servidor. Vencer a Ashkar con él da la hazaña "El juramento de la semana" y suma una semana cumplida.
+- **Desafío del día con jugada.** Ahora baja contigo un compañero IA, y el desafío pide una jugada entre los dos: 150 puntos cada vez, hasta 5 veces. La pantalla dice quién abre, quién remata y con qué.
+- En una sala, todos necesitan la 0.44. Una partida guardada en el piso 3 sigue con Gorrash.
+- Código: `REYES`, `sortearRey`, `turnoRey`, `juraSemana`, `jugadaDelDia` y `parteDelSocio` en `js/motor.js`; dibujos en `js/arte_reyes.js`; animaciones `alza`, `mazo` y `seda` en `js/escena.js`. Pruebas: `probar_jefes.js` y `.py`.
+
+## Versión 0.43: Difícil en grupo, más duro
+
+- En **Difícil**, la horda de un grupo tiene entre 8 y 9% más de vida y de ataque (10% con tres héroes). Con la IA, un grupo gana cerca del 77%; antes ganaba más del 90%.
+- Solitario, Normal y Pesadilla no cambian. Las salas de la 0.42 y la 0.43 pueden jugar juntas: manda la versión de quien crea la sala.
+- Código: `ESCALA_GRUPO.dificil` en `js/motor.js`.
+
+## Versión 0.42: pisos que cambian, jugadas de tres y siete aspectos más
+
+- **Rasgos del piso.** Cada piso sin jefe final amanece con uno de 10 rasgos al azar: Inundado, Esporas, Techo flojo, Veta de oro, Sin antorchas, Tambores, Eco de la forja, Tierra hambrienta, Huellas grandes o Taller olvidado. Cada uno trae algo bueno y algo malo, se explica al entrar y se ve en la escena. No se repiten en la misma partida. En el desafío del día son iguales para todos.
+- **Jugadas de tres.** Si tres héroes distintos siguen la misma cadena, además sale una de cinco: Yunque de Tres, Tres Filos, Fragua Viva, Alud o Canto de Valdren. Decide con qué remata el tercero. Están en el Códice, y las cinco dan la hazaña "Tres voces".
+- **Aspectos para las otras siete clases:** Alba de Hierro, Ceniza Roja, Reina del Musgo, Doctor Cobre, Novio de la Tumba, Guardiana de Thrain y Coro de Invierno. Se ganan **venciendo a Ashkar en Difícil o Pesadilla** con ese héroe, también en la web.
+- En una sala, todos necesitan la 0.42.
+- **Equilibrio.** El simulador (`pruebas/simular_motor.js`) empezaba el piso 1 sin mapa, contrato ni cofres de camino. Ahora juega como el juego real, y sus porcentajes suben: con la IA, en Difícil se gana cerca de 82% en solitario y 94% en grupo con jugadas. En la 0.41, medida igual, era lo mismo. Las cifras de las versiones anteriores eran más bajas que la realidad.
+- Código: `RASGOS`, `sortearRasgo` y `lugarDelPiso` y `TRIOS`, `trioDe` y `jugar3` en `js/motor.js`; `LUGAR` en `js/escena.js`; `ASP` en `js/arte_heroes.js`. Pruebas: `probar_rasgos.js` y `.py`, `simular_rasgos.js`.
+
+## Versión 0.41: aspectos
+
+- **Un aspecto para cada héroe inicial:** Piel de Lobo (Guerrero), Luna Vieja (Mago) y Cráneo de Cuervo (Pícaro). Cambian cómo se ve el héroe en todas sus poses, en Clásico, Brasas y 8 bits. **No dan ventajas.**
+- Se notan con cualquier equipo: la rareza sigue tiñendo el arma y la armadura, pero no la piel de lobo, la barba ni la máscara.
+- Se elige al empezar, en la sala de espera, en Equipo (abajo) o, en la app, en Tus héroes. Se puede cambiar en plena partida y los demás de la sala lo ven.
+- **En la web están los tres.** En la app (`?edicion=app`), quien compra elige uno de regalo y los otros se ganan venciendo a Ashkar con ese héroe.
+- En una sala, todos necesitan la 0.41.
+- Código: `ASP` y `ASPECTOS` en `js/arte_heroes.js` (dibujo y colores); `ASPECTOS`, `tieneAspecto`, `ponerAspecto`, `regalarAspecto` y `vestirHeroe` en `js/motor.js`; `selectorAspecto` en `js/ui.js`. Pruebas: `probar_aspectos.js` y `.py`.
+
 ## Versión 0.40: jugadas entre dos héroes
 
 - **En grupo, un héroe abre y otro remata.** Lo que hace uno deja una abertura (helada, en llamas, envenenada, sin guardia, acorralada, grito de guerra o almas sueltas). Si otro la aprovecha antes de que el primero vuelva a jugar, sale una de las **10 jugadas**: Rompehielos, Lluvia de Cristal, Nube Ardiente, Beso de Víbora, Acero al Rojo, Boca de Horno, Sin Salida, Por la Brecha, A Una Voz y Fuego Fatuo.

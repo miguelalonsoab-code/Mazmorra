@@ -63,7 +63,7 @@
   const INTRO_PISO = {
     1: "Los túneles donde los mineros de Valdren cantaban al picar. Ahora solo se oyen goblins.",
     2: "Borin enterró aquí a los suyos. El Culto de la Ceniza no los deja descansar.",
-    3: "Los tronos de los generales enanos. Gorrash se sienta en el más alto.",
+    3: "Los tronos de los generales enanos.", /* 0.44: el resto lo dice quien este sentado: M.reyDe(s).intro */
     4: "La guardia real sigue haciendo la ronda, aunque ya no recuerda a quién protege.",
     5: "El calor te seca los ojos. Al fondo, algo enorme respira.",
   };
@@ -82,6 +82,15 @@
     `<div class="medidor ${tipo}" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.max(0, v)}"><span style="width:${Math.max(0, Math.min(100, (v / max) * 100))}%"></span></div>`;
   const pre = (lineas, vivo = true) => `<pre class="sprite${vivo ? " vivo" : ""}" aria-hidden="true">${lineas.map(esc).join("\n")}</pre>`;
   /* 0.15: hueco que MD_ESCENA.retratos llena con el dibujo de la clase */
+  /* 0.41: la clase con el aspecto que lleva puesto en este celular */
+  const vestido = (c) => (M.llevaAspecto(c) ? `${c}|0000||1` : c);
+  const faltaAspecto = (k) => (!M.completo() ? "Con el juego completo" : M.ASPECTOS[k].reto ? "Vence a Ashkar en Difícil con este héroe" : !M.completo() ? "Con el juego completo" : `Vence a Ashkar con ${{ Guerrero: "el Guerrero", Mago: "el Mago", Picaro: "el Pícaro" }[k]}`);
+  /* dos botones con el dibujo de cada uno. h: el heroe en partida, para verlo con su equipo */
+  function selectorAspecto(k, h = null) {
+    const x = M.ASPECTOS[k]; if (!x) return ""; const va = h ? !!h.asp : M.llevaAspecto(k), tiene = M.tieneAspecto(k), eq = h ? M.aspecto({ ...h, asp: 0 }) : "0000", con = eq.includes("|") ? `${eq}|1` : `${eq}||1`;
+    const b = (v, dib, nom, det) => `<button class="boton aspecto${(v === 1) === va ? " elegida" : ""}${v && !tiene ? " cerrado" : ""}" data-accion="aspecto" data-valor="${k}:${v}" aria-pressed="${(v === 1) === va}">${retrato(`${k}|${dib}`, "amplio")}<span class="nom">${nom}</span>${det ? `<span class="detalle">${det}</span>` : ""}</button>`;
+    return `<div class="aspectos" role="group" aria-label="Aspecto">${b(0, eq, "De siempre", "")}${b(1, con, esc(x.nombre), tiene ? "" : esc(faltaAspecto(k)))}</div>`;
+  }
   const retrato = (c, extra = "") => (graficos() === "texto" ? "" : `<span class="retrato ${extra}${(M.coleccion().hazanas || {}).PUERTA ? " sellado" : ""}" data-retrato="${c}" aria-hidden="true"></span>`);
   const boton = (accion, titulo, detalle = "", extra = "", desactivado = false, valor = "") =>
     `<button class="boton ${extra}" data-accion="${accion}"${valor !== "" ? ` data-valor="${valor}"` : ""}${desactivado ? " disabled" : ""}>${titulo}${detalle ? `<span class="detalle">${detalle}</span>` : ""}</button>`;
@@ -178,24 +187,33 @@
       ${boton("tabla_crear", carga ? "Conectando..." : "Crear una tabla", "", "", carga)}
       ${campo("tabla_cod", "O entra con el código de un amigo", op.cod, 'maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false"')}
       ${boton("tabla_entrar", carga ? "Conectando..." : "Entrar a la tabla", "", "", carga)}</section>`;
-    const sem = op.ver === "semana", l = sem ? T.semana : T.hoy, fila = (x, i) => `<li${x.yo ? ' class="yo"' : ""}><b class="puesto-n">${i + 1}</b><span class="quien"><b>${esc2(x.nom)}</b><span class="cifra">${sem ? `${x.dias} ${x.dias > 1 ? "días" : "día"}` : `${NOMBRE_CLASE[x.clase] || "Héroe"}, piso ${x.piso}`}</span></span><b class="pts">${puntos(x.p)}</b></li>`;
+    const sem = op.ver === "semana", hon = op.ver === "honor", rango = (x) => (x.honor > 0 ? `<span class="rango-h r${M.rangoHonor(x.honor).i}">${esc(M.rangoHonor(x.honor).titulo)}</span>` : ""), l = hon ? T.honor : sem ? T.semana : T.hoy, fila = hon ? (x, i) => `<li${x.yo ? ' class="yo"' : ""}><b class="puesto-n">${i + 1}</b><span class="quien"><b>${esc2(x.nom)}</b>${rango(x) || '<span class="cifra">sin juramentos todavía</span>'}</span><b class="pts">${puntos(x.honor)}</b></li>` : (x, i) => `<li${x.yo ? ' class="yo"' : ""}><b class="puesto-n">${i + 1}</b><span class="quien"><b>${esc2(x.nom)}</b>${rango(x)}<span class="cifra">${sem ? `${x.dias} ${x.dias > 1 ? "días" : "día"}` : `${NOMBRE_CLASE[x.clase] || "Héroe"}, piso ${x.piso}`}</span></span><b class="pts">${puntos(x.p)}</b></li>`;
     return `<section class="tabla-amigos"><h3>Tabla de amigos</h3>
       <div class="codigo-tabla"><span><span class="cifra">Código</span><b>${esc2(T.cod)}</b></span>${boton("tabla_compartir", "Invitar")}</div>
-      <div class="pestanas" role="group" aria-label="Qué puntajes ver">${[["hoy", "Hoy"], ["semana", "Esta semana"]].map(([k, n]) => `<button class="pestana${(sem ? "semana" : "hoy") === k ? " activa" : ""}" data-accion="tabla_ver" data-valor="${k}" aria-pressed="${(sem ? "semana" : "hoy") === k}">${n}</button>`).join("")}</div>
+      <div class="pestanas" role="group" aria-label="Qué puntajes ver">${[["hoy", "Hoy"], ["semana", "Esta semana"], ["honor", "Honor"]].map(([k, n]) => `<button class="pestana${(hon ? "honor" : sem ? "semana" : "hoy") === k ? " activa" : ""}" data-accion="tabla_ver" data-valor="${k}" aria-pressed="${(hon ? "honor" : sem ? "semana" : "hoy") === k}">${n}</button>`).join("")}</div>
       ${mal}${l.length ? `<ol class="ranking">${l.map(fila).join("")}</ol>` : carga ? '<p class="cifra" role="status">Buscando los puntajes...</p>' : T.fase === "lista" ? `<p class="cifra">${sem ? "Nadie jugó todavía esta semana." : "Nadie terminó el desafío de hoy. Puedes ser el primero."}</p>` : ""}
-      ${!sem && l.length && T.faltan.length ? `<p class="cifra">Falta${T.faltan.length > 1 ? "n" : ""}: ${T.faltan.map(esc2).join(", ")}.</p>` : ""}
+      ${hon ? `<p class="cifra">${T.sinHonor ? "Todavía no se puede compartir el Honor: falta publicar las reglas nuevas de Firebase." : "El Honor se gana bajando con juramentos. No se reinicia."}</p>` : ""}
+      ${!sem && !hon && l.length && T.faltan.length ? `<p class="cifra">Falta${T.faltan.length > 1 ? "n" : ""}: ${T.faltan.map(esc2).join(", ")}.</p>` : ""}
       ${T.fase === "error" ? boton("tabla_otra", "Intentar otra vez") : ""}
       ${boton("tabla_salir", op.sale ? "Sí, salir y borrar mis puntajes" : "Salir de la tabla", op.sale ? "Se borran tu nombre y tus puntajes de esta semana" : "", "", carga, op.sale ? "si" : "")}</section>`;
+  }
+  /* 0.44: que hay que hacer y quien hace cada parte */
+  function jugadaDiaHTML(d, clase, hechas = -1) {
+    const x = M.JUGADAS[d.jugada], con = (p) => esc(CON_QUE[p.op] || M.INFO_CLASE[p.clase][p.accion === "hab2" ? "a2" : "hab"]), paso1 = (p, verbo) => `<li class="${p.clase === clase ? "tuyo" : ""}">${icono(p.clase, p.accion, "chico")}<span><b>${p.clase === clase ? "Tú" : NOMBRE_CLASE[p.clase]}</b> ${p.clase === clase ? verbo[0] : verbo[1]} con <b>${con(p)}</b></span></li>`;
+    return `<div class="jugada-dia"><p><b>Jugada del día: <span class="jug">${esc(x.nombre)}</span></b>${hechas >= 0 ? ` <span class="cifra">${hechas} de ${M.JUGADA_MAX}</span>` : ""}</p>
+      <ol>${paso1(d.abre, ["abres", "abre"])}${paso1(d.remata, ["rematas", "remata"])}</ol>
+      <p class="cifra">${M.JUGADA_PTS} puntos cada vez, hasta ${M.JUGADA_MAX} veces.</p></div>`;
   }
   function diario(guardado, T = null, op = {}) {
     const d = M.desafio(), todos = M.diasDiario(), v = todos[d.fecha], racha = M.rachaDiaria(), o = M.objeto(d.regalo), ant = Object.keys(todos).filter((f) => f !== d.fecha).sort().reverse().slice(0, 6);
     return `<section class="relato">
       <h2>Desafío del ${diaDe(d.fecha)} ${fechaCorta(d.fecha)}</h2>
       ${retrato(d.clase, "grande")}
-      <p class="cuerpo"><b>${NOMBRE_CLASE[d.clase]}</b> en <b>${esc(M.DIFICULTAD[d.dificultad].nombre)}</b>. Empiezas con: ${esc(o ? o.nombre : "Piedra Runica")}.</p>
+      <p class="cuerpo"><b>${NOMBRE_CLASE[d.clase]}</b> en <b>${esc(M.DIFICULTAD[d.dificultad].nombre)}</b>. Empiezas con: ${esc(o ? o.nombre : "Piedra Runica")}. Baja contigo <b>${NOMBRE_CLASE[d.socio]}</b>, que juega solo.</p>
+      ${jugadaDiaHTML(d, d.clase, v && !v.sigue && v.j !== undefined ? v.j : -1)}
       ${v && !v.sigue ? `<div class="hazanas dia"><div class="hazana"><span>Tu puntaje de hoy</span><b>${puntos(v.p)}</b><span class="tenue">${v.gano ? "Venciste a Ashkar. " : ""}Piso ${v.piso}</span></div><div class="hazana"><span>Días seguidos</span><b>${racha}</b></div></div>` : ""}
       <p class="cuerpo">Hoy todos bajan a la misma mazmorra: las mismas hordas, cofres y eventos. Tu primer intento es el que cuenta. Se juega sin las ventajas de tus logros.</p>
-      <p class="cifra">1000 puntos por piso superado, 25 por enemigo y 2000 por cerrar la última puerta. Cada turno resta 5.</p>
+      <p class="cifra">1000 puntos por piso superado, 25 por enemigo, 150 por cada jugada del día y 2000 por cerrar la última puerta. Cada turno resta 5.</p>
       ${guardado ? boton("diario_seguir", guardado.diario.cuenta ? "Continuar el desafío" : "Continuar la práctica", `Piso ${guardado.piso}, nivel ${guardado.nivel}`, "principal") : boton("diario_empezar", v ? "Practicar" : "Bajar a las Fauces", v ? "No cambia tu puntaje" : "Solo tienes un intento oficial", v && !v.sigue ? "" : "principal")}
       ${v && !v.sigue ? boton("compartir_dia", "Compartir mi puntaje") : ""}
       ${tablaAmigos(T, op)}
@@ -203,7 +221,7 @@
       ${boton("portada", "Volver")}
     </section>`;
   }
-  const textoDiario = (f, v, enlace) => `Desafío del ${fechaCorta(f)} en La Mazmorra del Dragón: ${puntos(v.p)} puntos con ${NOMBRE_CLASE[v.clase]} en ${conTilde(M.DIFICULTAD[v.dif].nombre)}, ${v.gano ? "vencí a Ashkar y llegué al" : "caí en el"} piso ${v.piso}. ¿Me ganas?${enlace ? " " + enlace : ""}`;
+  const textoDiario = (f, v, enlace) => `Desafío del ${fechaCorta(f)} en La Mazmorra del Dragón: ${puntos(v.p)} puntos con ${NOMBRE_CLASE[v.clase]} en ${conTilde(M.DIFICULTAD[v.dif].nombre)}, ${v.gano ? "vencí a Ashkar y llegué al" : "caí en el"} piso ${v.piso}${v.j ? `, con ${v.j} de ${M.JUGADA_MAX} jugadas del día` : ""}. ¿Me ganas?${enlace ? " " + enlace : ""}`;
 
   /* ------------------------------------------------------------ LA ULTIMA PUERTA [0.31] */
   /* la runa de Thrain, cinco trazos: los dibujados arden */
@@ -340,7 +358,7 @@
         ${botonesColeccion()}
       </div>
       ${window.MD_EDICION.prueba ? '<p class="aviso">Estás probando la versión de la app. Tu partida de verdad no se toca. <a href="./">Volver a mi juego</a></p>' : ""}
-      <p class="version">Versión web 0.40 | datos del juego ${esc(window.MD_DATOS.version_bat)}<br>© 2026 miguelalonsoab-code. Todos los derechos reservados.</p>
+      <p class="version">Versión web 0.45 | datos del juego ${esc(window.MD_DATOS.version_bat)}<br>© 2026 miguelalonsoab-code. Todos los derechos reservados.</p>
     </section>`;
   }
 
@@ -369,6 +387,7 @@
       <p class="cuerpo">Un solo pago, para siempre. Sin anuncios y sin nada que dé ventaja.</p>
       <ul class="trae">
         <li><b>Un héroe nuevo, el que elijas.</b> Los demás se ganan jugando.</li>
+        <li><b>Un aspecto nuevo</b> para el Guerrero, el Mago o el Pícaro.</li>
         <li><b>Tus propias salas.</b> Hasta 4 amigos entran gratis contigo.</li>
         <li><b>Los pisos 4 y 5,</b> Ashkar, el Abismo y lo que espera al fondo.</li>
         <li><b>Difícil, Pesadilla</b> y el desafío del día.</li>
@@ -388,17 +407,30 @@
       ${pie(boton("regalo_elegir", k ? `Quedarme con ${NOMBRE_CLASE[k]}` : "Toca un héroe", "", "principal", !k))}
     </section>`;
   }
+  function regaloAspecto(k) {
+    return `<section class="relato">
+      <h2>Y un aspecto de regalo</h2>
+      <p class="cuerpo">Cambia cómo se ve tu héroe, con cualquier equipo. No da ventajas. Los otros dos se ganan venciendo a Ashkar con ese héroe.</p>
+      <div class="pila">${Object.entries(M.ASPECTOS).filter(([, x]) => !x.reto).map(([c, x]) => `<button class="boton clase${c === k ? " elegida" : ""}" data-accion="regalo_ver" data-valor="${c}" aria-pressed="${c === k}">${retrato(`${c}|0000||1`)}<h3>${esc(x.nombre)}</h3><span class="rol">${NOMBRE_CLASE[c]}</span><span class="detalle">${esc(x.txt)}</span></button>`).join("")}</div>
+      ${pie(boton("regalo_asp_elegir", k && M.ASPECTOS[k] ? `Quedarme con ${esc(M.ASPECTOS[k].nombre)}` : "Toca un aspecto", "", "principal", !M.ASPECTOS[k]))}
+    </section>`;
+  }
+  /* los tres, en Tus heroes */
+  const aspectosHTML = () => `<h3>Aspectos</h3><div class="aspectos tres">${Object.entries(M.ASPECTOS).map(([k, x]) => { const t = M.tieneAspecto(k), va = M.llevaAspecto(k); return `<button class="boton aspecto${va ? " elegida" : ""}${t ? "" : " cerrado"}" data-accion="aspecto" data-valor="${k}:${va ? 0 : 1}" aria-pressed="${va}">${retrato(`${k}|0000||1`)}<span class="nom">${esc(x.nombre)}</span><span class="detalle">${t ? (va ? "Puesto" : "Poner") : esc(faltaAspecto(k))}</span></button>`; }).join("")}</div>`;
   function heroes(r) {
     const k = M.paso().busca, quedan = M.porGanar(), l = M.CLASES.filter(M.abierta);
     return `<section class="relato">
       <h2>Tus héroes</h2>
+      ${M.completo() && !M.coleccion().fundador && !M.paso().regalo ? boton("regalo_heroe", "Elige a tu héroe de regalo", "Viene con el juego completo", "principal") : ""}
+      ${M.completo() && !M.coleccion().fundador && !M.paso().asp ? boton("regalo_asp", "Elige tu aspecto de regalo", "Viene con el juego completo", "lista") : ""}
       ${M.completo() ? `<p class="saldo">${FRAGUA} ${esqTxt(M.saldoEsq())}</p>` : ""}
       ${!quedan.length ? '<p class="cuerpo">Los diez héroes bajan contigo. No queda nadie por ganar.</p>' : !M.completo() ? "" : k ? `<h3>Buscas a: ${NOMBRE_CLASE[k]}</h3>${progresoHeroe(k)}
         ${M.heroeListo(k) ? boton("liberar", `Liberar a ${NOMBRE_CLASE[k]}`, `Gasta ${esqTxt(M.RETOS[k].esq)}`, "principal", false, k) : `<p class="cifra">Cada piso que superas da 1 esquirla en Normal, 2 en Difícil y 3 en Pesadilla, y 1 más por cada juramento. La primera partida del día da ${M.PRIMERA_DEL_DIA} extra.</p>`}`
         : '<p class="aviso">Elige a quién buscar. Solo cuenta el reto del héroe que buscas; las esquirlas se juntan siempre.</p>'}
       ${cerradas()}
       <h3>Ya son tuyos</h3>
-      <div class="mis-heroes">${l.map((c) => `<div>${retrato(c, "chico")}<span>${NOMBRE_CLASE[c]}</span></div>`).join("")}</div>
+      <div class="mis-heroes">${l.map((c) => `<div>${retrato(vestido(c), "chico")}<span>${NOMBRE_CLASE[c]}</span></div>`).join("")}</div>
+      ${aspectosHTML()}
       ${r.prueba && M.completo() ? `<h3>Herramientas de prueba</h3><div class="pila">${boton("prueba", "Sumar 100 esquirlas", "", "", false, "esq")}${boton("prueba", "Cumplir el reto del héroe que busco", "", "", !k, "reto")}${boton("prueba", "Empezar la prueba de cero", "No toca tu partida de verdad", "", false, "cero")}</div>` : ""}
       ${pie(boton("portada", "Inicio"), M.completo() ? (r.partida ? boton("seguir_partida", "Seguir mi partida", "", "principal") : boton("nueva", "Jugar", "", "principal")) : boton("compra", "Ver el juego completo", "", "principal"))}
     </section>`;
@@ -449,7 +481,7 @@
       const s = M.nuevaPartida(c, 1, true);
       const i = M.INFO_CLASE[c];
       return `<button class="boton clase" data-accion="clase" data-valor="${c}">
-        ${retrato(c)}
+        ${retrato(vestido(c))}
         <h3>${NOMBRE_CLASE[c]}</h3>
         <span class="rol">${esc(i.rol)}</span>
         <span class="numeros"><span>Vida <b>${s.vidaMax}</b></span><span>Ataque <b>${s.ataque}</b></span><span>Defensa <b>${s.defensa}</b></span><span>${c === "Berserker" ? "Ira" : "Energía"} <b>${s.energiaMax}</b></span></span>
@@ -484,13 +516,21 @@
   const pesas = (n) => `<span class="pesas" aria-label="Honor ${n}">${"<i></i>".repeat(n)}</span>`;
   /* se ofrecen despues de la primera partida terminada: quien recien llega ya tiene bastante que aprender */
   const hayJuramentos = () => M.coleccion().records.length > 0 || M.honor().total > 0;
+  /* 0.44: el de la semana paga doble. Va primero en la lista y se repite en el boton de la pantalla de dificultad */
+  const quedan = (n) => (n > 1 ? `Quedan ${n} días` : "Último día");
+  function semanaHTML(lista) {
+    const w = M.juraSemana(), j = M.JURAMENTOS[w.k], si = lista.includes(w.k), hecho = (M.honor().semanas || {})[w.n];
+    return `<div class="jura-semana${si ? " elegido" : ""}"><p><b>Juramento de la semana: ${esc(j.nombre)}</b></p>
+      <p class="cifra">Paga el doble de Honor y es el mismo para todos. ${quedan(w.faltan)}.${hecho ? ' <span class="cumplido">Ya venciste a Ashkar con él esta semana</span>' : ""}</p></div>`;
+  }
   function juramentos(lista) {
-    const lleno = lista.length >= M.MAX_JURA, hechos = M.honor().cumplidos, paga = (d) => M.honorPorPiso(lista, d);
+    const w = M.juraSemana().k, orden = Object.entries(M.JURAMENTOS).sort(([a], [b]) => (b === w) - (a === w)), lleno = lista.length >= M.MAX_JURA, hechos = M.honor().cumplidos, paga = (d) => M.honorPorPiso(lista, d, w);
     return `<section class="relato">
       <h2>Juramentos</h2>
       <p class="cuerpo">Antes de bajar, un enano jura ante el yunque. Elige hasta ${M.MAX_JURA}: hacen más difícil la partida y te dan Honor en cada piso que superes, aunque después caigas.</p>
-      <div class="juras" role="group" aria-label="Juramentos">${Object.entries(M.JURAMENTOS).map(([k, j]) => { const si = lista.includes(k);
-        return `<button class="boton jura${si ? " elegido" : ""}" data-accion="juramento" data-valor="${k}" aria-pressed="${si}"${!si && lleno ? " disabled" : ""}><span class="jura-nombre">${esc(j.nombre)}${pesas(j.peso)}</span><span class="detalle">${esc(j.txt)}.${hechos[k] ? ' <span class="cumplido">Ya venciste a Ashkar así</span>' : ""}</span></button>`; }).join("")}</div>
+      ${semanaHTML(lista)}
+      <div class="juras" role="group" aria-label="Juramentos">${orden.map(([k, j]) => { const si = lista.includes(k);
+        return `<button class="boton jura${si ? " elegido" : ""}${k === w ? " de-semana" : ""}" data-accion="juramento" data-valor="${k}" aria-pressed="${si}"${!si && lleno ? " disabled" : ""}><span class="jura-nombre">${esc(j.nombre)}${pesas(j.peso * (k === w ? 2 : 1))}</span><span class="detalle">${esc(j.txt)}.${hechos[k] ? ' <span class="cumplido">Ya venciste a Ashkar así</span>' : ""}</span></button>`; }).join("")}</div>
       <p class="cifra">${lista.length ? `Honor por piso: ${paga(1)} en Normal, ${paga(2)} en Difícil y ${paga(3)} en Pesadilla.` : "Cada marca dorada es 1 de Honor por piso: el doble en Difícil y el triple en Pesadilla."}</p>
       ${pie(boton("juras_listo", lista.length ? `Jurar ${lista.length > 1 ? `los ${lista.length}` : ""}`.trim() : "Volver sin jurar", "", "principal", false, "si"), lista.length ? boton("juras_listo", "Quitar todos", "", "", false, "no") : "")}
     </section>`;
@@ -501,22 +541,22 @@
     return `<p class="cifra">Honor <b class="oro">${miles(h.total)}</b> | rango: <b>${esc(r.titulo)}</b></p>
       ${r.sig ? `<div class="medidor xp" role="meter" aria-label="Avance al próximo rango" aria-valuemin="${r.desde}" aria-valuemax="${r.sig}" aria-valuenow="${h.total}"><span style="width:${Math.round(((h.total - r.desde) / (r.sig - r.desde)) * 100)}%"></span></div>
       <p class="cifra">Faltan ${r.sig - h.total} para "${esc(r.sigTitulo)}".</p>` : ""}
-      <p class="cifra">Juramentos con los que venciste a Ashkar: ${n} de ${Object.keys(M.JURAMENTOS).length}.</p>`;
+      <p class="cifra">Juramentos con los que venciste a Ashkar: ${n} de ${Object.keys(M.JURAMENTOS).length}.${h.semanas ? ` Juramentos de la semana cumplidos: ${Object.keys(h.semanas).length}.` : ""}</p>`;
   }
-  const juraPartida = (s) => (s.jura ? `<p class="cifra jura-linea">Juraste: <b>${esc(nombresJura(s.jura))}</b>. +${M.honorPorPiso(s.jura, s.dificultad)} de Honor por piso</p>` : "");
+  const juraPartida = (s) => (s.jura ? `<p class="cifra jura-linea">Juraste: <b>${esc(nombresJura(s.jura))}</b>. +${M.honorPorPiso(s.jura, s.dificultad, s.semJ)} de Honor por piso${s.semJ ? ", con el juramento de la semana" : ""}</p>` : "");
 
   function elegirDificultad(clase, sinVentajas, lista = []) {
-    const i = M.INFO_CLASE[clase], paga = (d) => (lista.length ? ` | +${M.honorPorPiso(lista, d)} de Honor por piso` : "");
+    const i = M.INFO_CLASE[clase], paga = (d) => (lista.length ? ` | +${M.honorPorPiso(lista, d, M.juraSemana().k)} de Honor por piso` : "");
     return `<section class="relato">
       <h2>${NOMBRE_CLASE[clase]}</h2>
-      ${retrato(clase, "grande")}
+      ${selectorAspecto(clase) || retrato(clase, "grande")}
       <div class="cuerpo pila">
         ${kitHTML(i)}
       </div>
       <div class="pila">
         ${Object.keys(M.coleccion().logros).length ? boton("sin_ventajas", `Sin ventajas: ${sinVentajas ? "sí" : "no"}`,
           sinVentajas ? "Juegas sin los premios de tus logros. El récord lleva ★" : "Tus logros te dan ventajas. Actívalo para el reto puro", sinVentajas ? "lista" : "", false, sinVentajas ? "no" : "si") : ""}
-        ${hayJuramentos() ? boton("juramentos", `Juramentos: ${lista.length ? lista.length : "ninguno"}`, lista.length ? esc(nombresJura(lista)) : "Reglas más duras a cambio de Honor y títulos", lista.length ? "lista" : "") : ""}
+        ${hayJuramentos() ? boton("juramentos", `Juramentos: ${lista.length ? lista.length : "ninguno"}`, lista.length ? esc(nombresJura(lista)) : `Esta semana, ${esc(M.JURAMENTOS[M.juraSemana().k].nombre)} paga el doble de Honor`, lista.length ? "lista" : "") : ""}
         ${boton("dificultad", "Normal", `La aventura como fue pensada${paga(1)}`, "principal", false, 1)}
         ${boton("dificultad", "Difícil", `Enemigos +30%, precios +25%${paga(2)}${M.completo() ? "" : `. ${conCompra}`}`, M.completo() ? "" : "cerrado", false, 2)}
         ${boton("dificultad", "Pesadilla", `Enemigos +60%, precios +50%${paga(3)}${M.completo() ? "" : `. ${conCompra}`}`, M.completo() ? "" : "cerrado", false, 3)}
@@ -610,6 +650,7 @@
     return `<section class="relato">
       <h2>Sala ${esc(r.codigo)}</h2>
       <p class="cuerpo">Estás dentro como ${NOMBRE_CLASE[r.miClase]}. ${r.jugando ? "Entrando a la partida..." : `Esperando a que ${esc(r.anfitrion || "quien creó la sala")} empiece la partida...`}</p>
+      ${r.jugando ? "" : selectorAspecto(r.miClase)}
       ${r.anfitrionPresente === false && !r.jugando ? '<p class="aviso malo">Quien creó la sala no está conectado.</p>' : ""}
       ${r.jura && r.jura.length ? `<p class="aviso honor">Esta sala juró: ${esc(nombresJura(r.jura))}. Vale para todo el grupo y también ganas Honor.</p>` : ""}
       ${r.jugadores ? listaSala({ ...r, rol: "invitado" }) : ""}
@@ -681,10 +722,10 @@
   const deQuien = (s, i) => { const h = M.heroeDe(s, i); return h.nom || nomHeroe(h, i); };
   const oLista = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} o ${l[l.length - 1]}` : l[0] || "");
   const conQueRemata = (x) => oLista(x.remata.split(" ").map((r) => M.REMATES[r]));
-  const mejorJugada = (s) => M.jugadasListas(s).filter((j) => j.ok).sort((a, b) => b.n - a.n)[0];
+  const mejorJugada = (s) => M.jugadasListas(s).filter((j) => j.ok).sort((a, b) => !!b.trio - !!a.trio || b.n - a.n)[0];
   function avisoJugada(s) {
     const j = mejorJugada(s); if (!j) return ""; const a = s.combate.abre[j.de], i = M.INFO_CLASE[s.clase], con = CON_QUE[j.op] || i[{ habilidad: "hab", hab2: "a2", hab3: "a3", definitiva: "def" }[j.accion]];
-    return `<p class="aviso-jugada" role="status"><span class="h${j.de}"><b>${esc(deQuien(s, j.de))}</b></span> ${HIZO[a.t]}. Remata con <b>${esc(con)}</b>: <b class="jug">${esc(M.JUGADAS[j.id].nombre)}${j.n > 1 ? ` x${j.n}` : ""}</b></p>`;
+    return `<p class="aviso-jugada" role="status"><span class="h${j.de}"><b>${esc(deQuien(s, j.de))}</b></span> ${HIZO[a.t]}. Remata con <b>${esc(con)}</b>: <b class="jug">${esc(M.JUGADAS[j.id].nombre)}${j.n > 1 ? ` x${j.n}` : ""}${j.trio ? ` y ${esc(M.TRIOS[j.trio].nombre)}` : ""}</b></p>`;
   }
   /* lo que dejaron abierto los demas, para la tira y para la hoja de estados */
   const abiertas = (s) => (s.combate ? M.aberturas(s, -1) : []);
@@ -693,13 +734,18 @@
     const l = Object.values(M.JUGADAS), r = l.filter((x) => x.remata.split(" ").some((k) => re.includes(k))), linea = (t, x) => (x ? `<p class="cifra jugadas-de"><b class="jug">${t}</b> ${x}</p>` : "");
     return linea("Abre para tu grupo:", ab.length ? esc(oLista(ab.map((k) => M.ABERTURAS[k]))) : "") + linea("Remata:", r.map((x) => `${esc(x.nombre)} <span class="tenue">[${esc(M.ABERTURAS[x.abre])}]</span>`).join(", "));
   }
-  const marcaJugada = (s, accion, op) => { const j = M.enGrupo(s) && M.jugadaCon(s, accion, op); return j ? ` <b class="jug">Sale ${esc(M.JUGADAS[j.id].nombre)}</b>` : ""; };
+  const marcaJugada = (s, accion, op) => { const j = M.enGrupo(s) && M.jugadaCon(s, accion, op); return j ? ` <b class="jug">Sale ${esc(M.JUGADAS[j.id].nombre)}${j.trio ? ` y ${esc(M.TRIOS[j.trio].nombre)}` : ""}</b>` : ""; };
   function hojaJugadas() {
-    const col = M.coleccion().jugadas || {}, l = Object.entries(M.JUGADAS), n = l.filter(([k]) => col[k]).length;
+    const col = M.coleccion().jugadas || {}, l = Object.entries(M.JUGADAS), n = l.filter(([k]) => col[k]).length, t = Object.entries(M.TRIOS), nt = t.filter(([k]) => col[k]).length;
     return `<p class="cuerpo">En grupo, un héroe abre y otro remata antes de que el primero vuelva a jugar. También funciona con los compañeros IA. Si el que remata deja otra abertura, el siguiente puede seguir la cadena, y cada eslabón pega más.</p>
       <p class="cifra">Descubriste ${n} de ${l.length}.</p>
       <div class="lista-lore">${l.map(([k, x]) => `<div class="entrada jugada${col[k] ? "" : " oculta"}"><span><b>${col[k] ? esc(x.nombre) : "???"}</b>${col[k] ? ` <span class="tenue">${col[k]} ${col[k] === 1 ? "vez" : "veces"}</span>` : ""}</span>
-        <span class="cifra"><b class="jug">${esc(M.ABERTURAS[x.abre])}</b> y luego ${esc(conQueRemata(x))}</span>${col[k] ? `<span class="cifra">${esc(x.que[0].toUpperCase() + x.que.slice(1))}.</span>` : ""}</div>`).join("")}</div>`;
+        <span class="cifra"><b class="jug">${esc(M.ABERTURAS[x.abre])}</b> y luego ${esc(conQueRemata(x))}</span>${col[k] ? `<span class="cifra">${esc(x.que[0].toUpperCase() + x.que.slice(1))}.</span>` : ""}</div>`).join("")}</div>
+      <h3>Jugadas de tres</h3>
+      <p class="cuerpo">Tres héroes distintos en la misma cadena: el primero abre, el segundo remata y abre, el tercero remata. Con qué remata el tercero decide cuál sale.</p>
+      <p class="cifra">Descubriste ${nt} de ${t.length}.</p>
+      <div class="lista-lore">${t.map(([k, x]) => `<div class="entrada jugada${col[k] ? "" : " oculta"}"><span><b>${col[k] ? esc(x.nombre) : "???"}</b>${col[k] ? ` <span class="tenue">${col[k]} ${col[k] === 1 ? "vez" : "veces"}</span>` : ""}</span>
+        <span class="cifra">El tercero remata con <b class="jug">${esc(conQueRemata(x))}</b></span>${col[k] ? `<span class="cifra">${esc(x.que[0].toUpperCase() + x.que.slice(1))}.</span>` : ""}</div>`).join("")}</div>`;
   }
 
   function botonHab(h, aturdido, clase, jug = null) {
@@ -818,7 +864,7 @@
   }
 
   /* 0.11: tus espectros, al lado del heroe */
-  const SPR_ALMA = { ESQ: "S", B1: "G", C1: "GC", L1: "L", B2: "S", A2: "SA", N2: "N", B3: "O", C3: "OC", R3: "R", B4: "K", A4: "KA", N4: "N", J: "RO", W: "W", X: "M" };
+  const SPR_ALMA = { ESQ: "S", B1: "G", C1: "GC", L1: "L", B2: "S", A2: "SA", N2: "N", B3: "O", C3: "OC", R3: "R", B4: "K", A4: "KA", N4: "N", J: "RO", JC: "CO", JT: "TE", W: "W", WR: "RC", WG: "GR", X: "M" };
   function espectrosHTML(s, conEscena = false) {
     const c = s.combate;
     if (!c || !c.espectros || !c.espectros.length) return "";
@@ -873,17 +919,27 @@
   }
 
   /* ------------------------------------------------------------ PISO */
+  /* 0.42: con que amanecio el piso */
+  const rasgoDe = (s) => (s.combate && s.combate.puerta ? null : M.RASGOS[s.rasgo] || null);
+  const efectosRasgo = (x) => `<span class="rasgo-bien">${esc(x.bien)}.</span> <span class="rasgo-mal">${esc(x.mal)}.</span>`;
+  function rasgoHTML(s) {
+    const x = rasgoDe(s); if (!x) return ""; const u = window.MD_ICONOS && window.MD_ICONOS.url("Rasgo", s.rasgo);
+    return `<div class="rasgo">${u ? `<img class="icono" src="${u}" alt="" width="32" height="32">` : ""}<div><p class="rasgo-nom"><b>${esc(x.nombre)}.</b> ${esc(x.txt)}</p><p class="cifra">${efectosRasgo(x)}</p></div></div>`;
+  }
   function introPiso(s, ctx = CTX0) {
     const p = M.datosPiso(s);
     return `<section class="relato">
       <p class="tenue">${s.piso > 5 ? `Abismo | piso ${s.piso}` : `Piso ${s.piso} de 5`}</p>
       <h2>${esc(p.piso_nombre)}</h2>
-      <p class="cuerpo">${s.piso > 5 ? "Bajo el Nido no hay oro: hay oscuridad y algo que respira. Cada piso es más profundo, y los enemigos, más fuertes." : esc(INTRO_PISO[s.piso])}</p>
+      <p class="cuerpo">${s.piso > 5 ? "Bajo el Nido no hay oro: hay oscuridad y algo que respira. Cada piso es más profundo, y los enemigos, más fuertes." : esc(INTRO_PISO[s.piso] + (s.piso === 3 ? " " + M.reyDe(s).intro : ""))}</p>
+      ${s.piso > 5 && M.tipoPiso(s) === 3 ? `<p class="aviso malo">En la última pelea te espera ${esc(M.reyDe(s).corto)}.</p>` : ""}
+      ${s.diario && s.diario.j ? jugadaDiaHTML(s.diario.j, s.clase, s.diario.hechas || 0) : ""}
       ${s.piso > 5 && M.tipoPiso(s) === 5 ? '<p class="aviso malo">Un rugido sube desde lo profundo: te espera un dragón.</p>' : ""}
       ${s.piso > 5 ? `<p class="cifra">Presión del Abismo: enemigos x${(M.presionAbismo(s.piso) / 100).toFixed(1)}${M.coleccion().records.length ? ` | tu récord: piso ${M.coleccion().records[0].piso}` : ""}</p>` : ""}
       ${s.sinVentajas ? '<p class="cifra">★ Partida sin ventajas</p>' : ""}
       ${juraPartida(s)}
       ${M.enGrupo(s) ? `<p class="cifra">Grupo de ${M.nGrupo(s)}: la horda crece contigo [+${M.ESCALA_GRUPO.vida[M.nGrupo(s) - 1] - 100}% de vida, +${M.ESCALA_GRUPO.atk[M.nGrupo(s) - 1] - 100}% de ataque${M.ESCALA_GRUPO.golpes[M.nGrupo(s) - 1] > 1 ? `, cada enemigo golpea a ${M.ESCALA_GRUPO.golpes[M.nGrupo(s) - 1]}` : ""}].</p>` : ""}
+      ${rasgoHTML(s)}
       <p class="tenue">Te esperan ${s.hordasTotal} ${s.hordasTotal > 1 ? "hordas" : M.esFinal(s) ? "batalla final" : "batalla contra el dragón"}. Al terminar, Tobías tiene su puesto.</p>
       ${s.mapa ? `<h3>Mapa del piso</h3>${mapaHTML(s)}` : ""}
       ${ctx.mando ? pie(boton("salir_intro", "Entrar al combate", "", "principal")) : esperaMando(ctx, "decide cuándo entrar")}
@@ -904,13 +960,14 @@
   }
 
   function guardian(s, ctx = CTX0) {
+    const G = M.cuevaDe(s), quien = G.corto, el = G.spr === "W";
     return `<section class="relato">
-      <h2>La Cueva del Guardián</h2>
-      ${pre(M.sprite("W"))}
-      <p class="cuerpo">Detrás de una reja con runas de Thrain duerme la bestia que protegía a los reyes de Valdren.</p>
-      <p class="aviso">Si lo derrotas, ganas la Escama del Guardián: la próxima vez que caigas, te levantas con toda tu vida. También suelta una Piedra Rúnica.</p>
-      <p class="cifra">Es mucho más fuerte que cualquier enemigo del piso y puede aturdirte con la cola.</p>
-      ${ctx.mando ? pie(boton("guardian", "Desafiarlo", "Vida x4 y ataque x1.5", "principal", false, "si"), boton("guardian", "Dejarlo dormir", "", "", false, "no")) : esperaMando(ctx, "decide si despierta al Guardián")}
+      <h2>${el ? "La Cueva del Guardián" : "La cueva de " + esc(quien)}</h2>
+      ${graficos() === "texto" ? pre(M.sprite(G.spr)) : `<span class="retrato grande cueva" data-retrato="${G.spr}" aria-hidden="true"></span>`}
+      <p class="cuerpo">${esc(G.cuenta)}</p>
+      <p class="aviso">${el ? "Si lo derrotas, ganas" : "Entre sus cosas brilla algo que no es suyo. Si ganas, te llevas"} la Escama del Guardián: la próxima vez que caigas, te levantas con toda tu vida. También suelta una Piedra Rúnica.</p>
+      <p class="cifra">Es mucho más fuerte que cualquier enemigo del piso y ${esc(G.aviso)}.</p>
+      ${ctx.mando ? pie(boton("guardian", el ? "Desafiarlo" : "Entrar", "Vida x4 y ataque x1.5", "principal", false, "si"), boton("guardian", el ? "Dejarlo dormir" : "Seguir de largo", "", "", false, "no")) : esperaMando(ctx, "decide si entran a la cueva")}
     </section>`;
   }
 
@@ -929,7 +986,7 @@
 
   /* Familia de cada sprite: le da su color en pantalla */
   const FAMILIA = { G: "goblin", GC: "goblin", L: "slime", LS: "slime", S: "hueso", SA: "hueso", N: "nigro", O: "orco", OC: "orco",
-    RO: "orco", R: "ladron", K: "caballero", KA: "caballero", M: "mimic", W: "guardian", D: "dragon" };
+    RO: "orco", R: "ladron", K: "caballero", KA: "caballero", M: "mimic", W: "guardian", CO: "caballero", TE: "nigro", RC: "nigro", GR: "guardian", D: "dragon" };
 
   /* Estados de toda la horda, con sus acumulaciones */
   function estadosHorda(s) {
@@ -945,6 +1002,7 @@
   }
   function hordaEstadosHTML(s) {
     const ch = s.combate ? estadosHorda(s) : [];
+    if (rasgoDe(s)) ch.unshift(["rasgo", rasgoDe(s).nombre, `${rasgoDe(s).bien}. ${rasgoDe(s).mal}`]);
     if (!ch.length) return "";
     return `<div class="chips horda-estados" aria-label="Estados de la horda">${ch.map(([k, t, d]) =>
       `<span class="chip ch-${k}"><b>${esc(t)}</b> ${esc(d)}</span>`).join("")}</div>`;
@@ -961,12 +1019,16 @@
       if (hc.circulo) ch.push(`<span class="chip"><b>Círculo de ${M.RUNAS_R[hc.circulo.k]}</b> <span>${hc.circulo.t}t</span></span>`);
     }
     abiertas(s).forEach((a) => ch.unshift(`<span class="chip ch-abre"><b>${esc(M.ABERTURAS[a.t])}</b> <span>${esc(a.de === s.activo ? "tú" : deQuien(s, a.de))}</span></span>`));
+    if (s.diario && s.diario.j && (s.diario.hechas || 0) < M.JUGADA_MAX) ch.unshift(`<span class="chip ch-dia"><b>${esc(M.JUGADAS[s.diario.j.jugada].nombre)}</b> <span>${s.diario.hechas || 0} de ${M.JUGADA_MAX}</span></span>`);
+    if (rasgoDe(s)) ch.unshift(`<span class="chip ch-rasgo"><b>${esc(rasgoDe(s).nombre)}</b></span>`);
     return ch.length ? `<button class="tira" data-accion="estados" aria-label="Estados de la pelea: ver el detalle">${ch.join("")}</button>` : "";
   }
   function hojaEstados(s) {
     const h = estadosHorda(s), mio = estadosHeroe(s), campo = espectrosHTML(s, true) + sueloHTML(s);
     const fila = (n, d) => `<p class="cifra"><b class="talento">${esc(n)}</b>${d ? `: ${esc(d)}` : ""}</p>`;
     return `<div class="velo" data-accion="cerrar"><div class="hoja" role="dialog" aria-label="Estados de la pelea">
+      ${rasgoDe(s) ? `<h3>El piso</h3><p class="cifra"><b class="talento">${esc(rasgoDe(s).nombre)}</b>: ${efectosRasgo(rasgoDe(s))}</p>` : ""}
+      ${s.diario && s.diario.j ? jugadaDiaHTML(s.diario.j, s.clase, s.diario.hechas || 0) : ""}
       <h3>La horda</h3>
       ${h.map(([, n, d]) => fila(n, d)).join("") || '<p class="cifra">Sin estados.</p>'}
       <h3>Tu héroe</h3>
@@ -984,8 +1046,8 @@
     if (e.tipo === "R" && e.botin) etq.push(`lleva ${e.botin} de tu oro`);
     if (e.tipo === "C") etq.push(s.combate && ((s.piso - 1) % 5) + 1 >= 3 ? "cura y puede silenciarte" : "cura a la horda");
     if (e.tipo === "A") etq.push("ignora tu defensa");
-    if (e.tipo === "W") etq.push("puede aturdirte");
-    if (e.tipo === "J") etq.push("llama refuerzos");
+    if (e.tipo === "W") etq.push(s.combate && s.combate.espejo && e.gua === "CUARZO" ? `espejos: devuelve ${M.ESPEJO}% del golpe` : s.combate && s.combate.hondo && e.gua === "CAVADOR" ? "bajo tierra: casi no le llegas" : (M.CUEVAS[e.gua] || M.CUEVAS.GUARDIAN).etq);
+    if (e.tipo === "J") etq.push(e.rey === "COLOSO" && s.combate && s.combate.mazo ? "horno abierto: recibe +30% de daño" : (M.REYES[e.rey] || M.REYES.GORRASH).etq);
     if (e.tipo === "Q" && conEscena) etq.push("solo la runa puede vencerlo");
     if (e.eco) etq.push("eco de un carcelero");
     if (e.afijo) etq.push(M.AFIJOS[e.afijo].txt);
@@ -1020,6 +1082,10 @@
     const est = [];
     if (c) {
       if (c.cargando) est.push(c.puerta ? "¡Mil ojos: esquiva!" : "¡Fuego: esquiva!");
+      if (c.mazo) est.push("¡Puños: esquiva!");
+      if (c.espejo) est.push("Espejos: no golpees");
+      if (c.hondo) est.push(c.marcado === s.activo || !M.enGrupo(s) ? "¡Viene por ti: esquiva!" : `Grumm va por ${esc(M.nombreDe(s, c.marcado))}`);
+      if (c.seda > 0) est.push(`En seda: esquiva para soltarte. Haces ${M.SEDA}% menos de daño, ${c.seda} turno${c.seda > 1 ? "s" : ""}`);
       if (c.olvido) est.push(`Olvidaste ${M.INFO_CLASE[s.clase][{ habilidad: "hab", hab2: "a2", hab3: "a3" }[c.olvido.a]]}: ${c.olvido.t} turno${c.olvido.t > 1 ? "s" : ""}`);
       if (c.pjAturdido) est.push("Aturdido: pierdes este turno");
       if (c.pjSilencio) est.push("Silenciado: este turno sin habilidades");
@@ -1082,7 +1148,7 @@
         <div class="fila-hab${pide === "ARTE" ? " pide" : ""}">${habs.map((h) => botonHab(h, aturdido, s.clase, jugs.find((j) => j.accion === h.accion))).join("")}</div>
         <div class="fila-base">
         ${boton("atacar", aturdido ? "Recuperarte" : "Atacar", aturdido ? "Estás aturdido" : `+${s.ganaAtk}${RAYO}`, pide === "GOLPE" ? "ataque pide" : "ataque")}
-        ${boton("esquivar", "Esquivar", `${Math.round((1 - 1 / s.probEsquiva) * 100)}%`, c.cargando ? "lista" : pide === "TEMPLE" ? "pide" : "", aturdido)}
+        ${boton("esquivar", "Esquivar", `${Math.round((1 - 1 / s.probEsquiva) * 100)}%`, c.cargando || c.mazo || c.seda > 0 || (c.hondo && (c.marcado === s.activo || !M.enGrupo(s))) ? "lista" : pide === "TEMPLE" ? "pide" : "", aturdido)}
         ${boton("objetos", "Objetos", String(consumibles), "", aturdido)}
         ${boton("equipo", "Equipo", `nivel ${s.nivel}`)}
         </div>
@@ -1191,7 +1257,8 @@
         <tr><td>Collar: ${s.collar ? esc(s.collar.nombre) : '<span class="tenue">ninguno</span>'}</td><td>${s.collar ? esc(M.textoAccesorio(s.collar)) : ""}</td></tr>
       </table>
       ${s.jura ? `<h3>Juramentos</h3>${s.jura.map((k) => `<p class="cifra"><b>${esc(M.JURAMENTOS[k].nombre)}:</b> ${esc(M.JURAMENTOS[k].txt)}.</p>`).join("")}` : ""}
-      ${reliquias}`;
+      ${reliquias}
+      ${mio && M.ASPECTOS[s.clase] ? `<h3>Aspecto</h3>${selectorAspecto(s.clase, s)}` : ""}`;
     cuerpos.kit = `${kitHTML(i, s)}
       <h3>Talentos</h3>
       ${[3, 5, 7].map((n) => {
@@ -1275,7 +1342,7 @@
   }
   function mapaHTML(s, sel = -1, ctx = CTX0) {
     const m = s.mapa; if (!m) return "";
-    const toca = M.tramoPendiente(s), vota = M.seVota(s), votos = (vota && m.votos) || {}, pide = toca >= 0 && (ctx.mando || vota), jefe = M.tipoPiso(s) === 3 ? "Gorrash" : "", hechas = s.horda - (s.combate ? 1 : 0);
+    const toca = M.tramoPendiente(s), vota = M.seVota(s), votos = (vota && m.votos) || {}, pide = toca >= 0 && (ctx.mando || vota), jefe = M.tipoPiso(s) === 3 ? M.reyDe(s).corto.replace(/^[a-z]/, (c) => c.toUpperCase()) : "", hechas = s.horda - (s.combate ? 1 : 0);
     const estado = (h) => (h <= hechas && s.escena !== "intro_piso" ? "hecha" : h === hechas + 1 || (s.escena === "intro_piso" && h === 1) ? "viene" : "");
     const rotulo = (h) => (h === s.hordasTotal && jefe ? jefe : `Horda ${h}`) + (estado(h) === "hecha" ? " vencida" : "");
     let h = toca > 0 ? "" : `<div class="franja corta"><span class="parada ${estado(1)}">${rotulo(1)}</span></div>`;
@@ -1326,7 +1393,7 @@
       ${guardian ? '<p class="cuerpo">Entre los restos de la bestia brilla una escama dorada. La próxima vez que caigas, te levantas con toda tu vida. Se rompe al usarse.</p>'
         : s.mapa ? "" : '<p class="cuerpo">Recuperas el aliento en el pasillo. No hay mercader hasta que limpies el piso: administra bien tus pociones.</p>'}
       ${s.mapa && s.horda > 0 ? `<h3>${tramo >= 0 ? "Elige por dónde seguir" : "Tu camino"}</h3>
-        ${tramo >= 0 ? `<p class="cifra">${tramo + 1 < s.mapa.tramos.length ? "Luego solo se puede seguir recto o pasar al de al lado." : "Es el último tramo antes de " + (M.tipoPiso(s) === 3 ? "Gorrash" : "la última horda") + "."}${vota ? " Gana el camino con más votos; si empatan, decide una moneda." : M.enGrupo(s) ? " Todo el grupo va junto." : ""}</p>` : ""}
+        ${tramo >= 0 ? `<p class="cifra">${tramo + 1 < s.mapa.tramos.length ? "Luego solo se puede seguir recto o pasar al de al lado." : "Es el último tramo antes de " + (M.tipoPiso(s) === 3 ? esc(M.reyDe(s).corto) : "la última horda") + "."}${vota ? " Gana el camino con más votos; si empatan, decide una moneda." : M.enGrupo(s) ? " Todo el grupo va junto." : ""}</p>` : ""}
         ${vota && miVoto !== undefined && faltan.length ? `<p class="aviso" role="status">Ya votaste. Falta: ${esc(lista(faltan))}.</p>` : ""}
         ${mapaHTML(s, sel, ctx)}` : ""}
       ${M.enGrupo(s) ? `${grupoHTML(s, ctx)}<p class="cifra">El que cae en una pelea se levanta al terminarla con 25% de su vida.</p>` : ""}
@@ -1511,7 +1578,7 @@
     } else {
       const piedras = s.piedras || 0;
       cuerpo = `<p class="tobias">"Tráeme una Piedra Rúnica y repaso la runa de tu pieza. Cada pasada la sube un nivel, hasta el V. Oro no quiero."</p>
-        <p class="cifra">Piedras Rúnicas en tu bolsa: ${piedras}. Las sueltan Gorrash, el Guardián, los dragones del Abismo, los cofres de cada piso [a veces] y los cofres épicos.</p>` +
+        <p class="cifra">Piedras Rúnicas en tu bolsa: ${piedras}. Las sueltan el jefe del piso 3, el Guardián, los dragones del Abismo, los cofres de cada piso [a veces] y los cofres épicos.</p>` +
         ["arma", "casco", "pechera", "botas"].map((p) => {
           const r = s[p].runa;
           const ok = M.puedeGrabar(s, p);
@@ -1567,7 +1634,7 @@
     ["OBJ", "Objetos de mochila"], ["REL", "Reliquias y consumibles"], ["ENC", "Runas"], ["BES", "Bestiario"],
   ];
   function clavesDe(cat) {
-    if (cat === "JUG") return Object.keys(M.JUGADAS);
+    if (cat === "JUG") return Object.keys(M.JUGADAS).concat(Object.keys(M.TRIOS));
     const todas = Object.keys(window.MD_DATOS.lore);
     if (M.CLASES.includes(cat)) return ["AI_", "AC_", "ENC_LEG_", "CI_", "PI_", "BI_", "CC_", "PC_", "BC_"].map((p) => p + cat).filter((k) => window.MD_DATOS.lore[k]);
     if (cat === "REL") return todas.filter((k) => k.startsWith("REL_") || k.startsWith("CON_"));
@@ -1688,7 +1755,7 @@
   /* ------------------------------------------------------------ RESUMEN DE LA PARTIDA [0.25] */
   const CON = { atacar: "tu ataque", esquivar: "un contraataque", espectro: "tu espectro", trampa: "una trampa", usar: "un objeto", campo: "la Poción de Campo" };
   const campoDe = { habilidad: "hab", hab2: "a2", hab3: "a3", definitiva: "def" };
-  const nombreAccion = (cl, a) => (campoDe[a] ? M.INFO_CLASE[cl][campoDe[a]] : /^jugada:/.test(a || "") ? (M.JUGADAS[a.slice(7)] || {}).nombre || "una jugada" : CON[a] || "tu ataque");
+  const nombreAccion = (cl, a) => (campoDe[a] ? M.INFO_CLASE[cl][campoDe[a]] : /^jugada:/.test(a || "") ? (M.JUGADAS[a.slice(7)] || M.TRIOS[a.slice(7)] || {}).nombre || "una jugada" : CON[a] || "tu ataque");
   const miles = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
   const lista = (v) => (v.length < 2 ? v.join("") : v.slice(0, -1).join(", ") + " y " + v[v.length - 1]);
   const juntar = (v) => { const n = {}; v.forEach((x) => { n[x] = (n[x] || 0) + 1; }); return lista(Object.entries(n).map(([x, k]) => (k > 1 ? `${x} x${k}` : x))); };
@@ -1706,7 +1773,7 @@
     const z = M.haz(s, ctx.yo), i = M.INFO_CLASE[s.clase], fav = ["habilidad", "hab2", "hab3", "definitiva"].filter((a) => z.usos[a]).sort((a, b) => z.usos[b] - z.usos[a])[0];
     const dato = (n, v) => `<div>${n}<b>${v}</b></div>`, nuevo = '<span class="nueva-marca">¡Tu mejor marca!</span>';
     const jefes = s.hazanas.jefes;
-    return `${s.diario ? `<p class="aviso">Desafío del ${fechaCorta(s.diario.fecha)}: <b>${puntos(M.puntosDiario(s))} puntos</b>${s.diario.cuenta ? "" : ", de práctica"}</p>` : ""}
+    return `${s.diario ? `<p class="aviso">Desafío del ${fechaCorta(s.diario.fecha)}: <b>${puntos(M.puntosDiario(s))} puntos</b>${s.diario.cuenta ? "" : ", de práctica"}${s.diario.j ? `. Jugada del día: ${esc(M.JUGADAS[s.diario.j.jugada].nombre)}, ${s.diario.hechas || 0} de ${M.JUGADA_MAX}` : ""}</p>` : ""}
       <p class="cifra titulo-heroe">${esc(conTitulo(s.clase))}</p>
       <div class="hazanas">
         ${retrato(traje(s), "chico")}
@@ -1718,7 +1785,7 @@
         ${dato("Vencidos", M.enGrupo(s) ? z.bajas : s.estadisticas.enemigos)}${dato("Recibido", miles(z.recibido))}${dato("Curado", miles(z.curado))}
       </div>
       ${fav ? `<p class="favorita">${icono(s.clase, fav, "chico")}<span>Tu favorita: <b>${esc(nombreAccion(s.clase, fav))}</b>, ${z.usos[fav]} ${z.usos[fav] > 1 ? "veces" : "vez"}</span></p>` : ""}
-      ${z.jugadas ? `<p class="cifra"><b class="jug">${z.jugadas} ${z.jugadas > 1 ? "jugadas" : "jugada"}</b> con tu grupo.</p>` : ""}
+      ${z.jugadas ? `<p class="cifra"><b class="jug">${z.jugadas} ${z.jugadas > 1 ? "jugadas" : "jugada"}</b> con tu grupo${z.trios ? `, y <b class="jug">${z.trios} de tres</b>` : ""}.</p>` : ""}
       ${s.sellada ? `<p class="cifra">${s.final === "subir" ? "Tu arma se quedó abajo, sosteniendo la runa de Thrain." : "Cerraste la última puerta."}</p>` : ""}
       ${s.jura ? `<p class="aviso honor">Juraste ${esc(nombresJura(s.jura))}: <b>+${s.honor || 0} de Honor</b>. Rango: ${esc(M.rangoHonor(M.honor().total).titulo)}.</p>` : ""}
       ${jefes.length ? `<p class="cifra">Jefes vencidos: ${esc(juntar(jefes))}.</p>` : ""}
@@ -1731,7 +1798,7 @@
   }
   /* texto para mandar por mensaje */
   function textoCompartir(s, yo, enlace) {
-    if (s.diario) return textoDiario(s.diario.fecha, { p: M.puntosDiario(s), clase: s.clase, dif: s.dificultad, piso: s.piso, gano: s.piso > 5 || s.escena === "victoria_final" }, enlace);
+    if (s.diario) return textoDiario(s.diario.fecha, { p: M.puntosDiario(s), clase: s.clase, dif: s.dificultad, piso: s.piso, j: s.diario.hechas, gano: s.piso > 5 || s.escena === "victoria_final" }, enlace);
     const z = M.haz(s, yo), gano = s.escena === "victoria_final", tit = M.HAZANAS[M.coleccion().ajustes.titulo];
     return `${s.sellada ? "¡Cerré la última puerta" : gano ? "¡Vencí a Ashkar" : `Llegué al piso ${s.piso}`} con mi ${conTilde(s.clase)}${tit ? ` (${tit.titulo})` : ""}${gano || s.sellada ? "!" : ""} en La Mazmorra del Dragón (${conTilde(M.DIFICULTAD[s.dificultad].nombre)}${s.jura ? `, con ${s.jura.length} ${s.jura.length > 1 ? "juramentos" : "juramento"}` : ""}): ${miles(z.dano)} de daño, ${s.estadisticas.enemigos} enemigos y un golpe de ${miles(z.mejor)}. ¿Llegas más hondo?${enlace ? " " + enlace : ""}`;
   }
@@ -1764,7 +1831,7 @@
   }
 
   window.MD_UI = {
-    compra, regalo, heroes, heroe, finGratis,
+    regaloAspecto, compra, regalo, heroes, heroe, finGratis,
     conTildes: t, nube, textoCompartir, hojaEstados, altavoz, puertaSalir, hojaSalir, portada, elegirClase, elegirDificultad, juramentos, introPiso, contrato, guardian, evento, combate, hojaObjetos, hojaEquipo, hojaNivel, hojaTalento, hojaFrasco, hojaBrebaje,
     hojaDescripcion, hojaAlmas,
     entreHordas, cofre, tienda, taller, derrota, victoriaFinal, puerta, puertaFinal, epilogo, muro, t,

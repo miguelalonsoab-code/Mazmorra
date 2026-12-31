@@ -1,14 +1,14 @@
 /*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* La Mazmorra del Dragon, version web - TABLA DE AMIGOS [0.32]
  * Un grupo de amigos comparte un codigo de 6 letras y ve los puntajes oficiales del desafio del dia.
- * En Firebase: tablas/<codigo>/creada, miembros/<id> = nombre, dias/<fecha>/<id> = { nom, p, piso, clase, gano, hora }.
+ * En Firebase: tablas/<codigo>/creada, miembros/<id> = nombre, dias/<fecha>/<id> = { nom, p, piso, clase, gano, hora }, honor/<id> = numero [0.45].
  * Solo lee quien esta en la tabla, cada uno escribe lo suyo y un puntaje no se puede cambiar [lo cuidan las reglas].
  * Este archivo no toca la pantalla: avisa con alCambiar() y app.js dibuja. */
 (function () {
   "use strict";
   const CLAVE = "md_tabla_v1", LETRAS = "ACDEFHJKLMNPRTUVWXY3479"; // { cod, nom, desde, enviados: { fecha: 1 } }
   let red = null, uid = "", dep = null, enCurso = null;
-  const est = { fase: "nada", error: "", dias: {}, miembros: {} }; // nada | cargando | lista | error
+  const est = { fase: "nada", error: "", dias: {}, miembros: {}, honor: {}, sinHonor: false }; // nada | cargando | lista | error
   const leerMem = () => { try { const m = JSON.parse(localStorage.getItem(CLAVE) || "null"); return m && /^[A-Z0-9]{6}$/.test(m.cod) ? m : null; } catch (e) { return null; } };
   const ponerMem = (m) => { try { if (m) localStorage.setItem(CLAVE, JSON.stringify(m)); else localStorage.removeItem(CLAVE); } catch (e) { /* sin almacenamiento */ } };
   const avisa = (o) => { Object.assign(est, o); if (dep) dep.alCambiar(); };
@@ -31,6 +31,13 @@
       m.enviados[f] = 1; ponerMem(m);
     }
   }
+  /* 0.45: tu Honor total y el de los demas. Si las reglas nuevas no estan publicadas, la tabla sigue igual y solo falta el Honor */
+  async function traerHonor(m) {
+    try {
+      const n = Math.max(0, Math.min(1000000, Math.floor(+dep.honor() || 0))); if (m.honor !== n || m.honorDe !== uid) { await conTiempo(red.escribir(ruta(m.cod, `honor/${uid}`), n)); m.honor = n; m.honorDe = uid; ponerMem(m); }
+      const r = (await conTiempo(red.leer(ruta(m.cod, "honor")))) || {}; est.honor = Object.fromEntries(Object.entries(r).filter(([, v]) => typeof v === "number" && v >= 0).map(([u, v]) => [u, Math.floor(v)])); est.sinHonor = false;
+    } catch (e) { if (!sinPermiso(e)) throw e; est.honor = {}; est.sinHonor = true; }
+  }
   /* un nombre = una persona: si alguien entra con Google, su identidad en Firebase cambia pero sigue siendo la misma fila */
   const llave = (n) => String(n || "?").slice(0, 12).trim().toLowerCase();
   function unicos(l) { const q = {}; l.forEach((x) => { const k = llave(x.nom); if (!q[k] || x.p > q[k].p) q[k] = { ...x, yo: x.yo || !!(q[k] && q[k].yo) }; else if (x.yo) q[k].yo = true; }); return Object.values(q); }
@@ -40,7 +47,7 @@
     let mi = null; try { mi = await conTiempo(red.leer(ruta(m.cod, "miembros"))); } catch (e) { if (!sinPermiso(e)) throw e; }
     if (!mi || !mi[uid]) { await conTiempo(red.escribir(ruta(m.cod, `miembros/${uid}`), m.nom)); mi = await conTiempo(red.leer(ruta(m.cod, "miembros"))); }
     await enviar(m); const fs = semana(dep.hoy()), r = await Promise.all(fs.map((f) => conTiempo(red.leer(ruta(m.cod, `dias/${f}`))))), dias = {}; fs.forEach((f, i) => { dias[f] = unicos(limpia(r[i]).map((x) => ({ ...x, yo: x.yo || llave(x.nom) === llave(m.nom) }))); });
-    est.dias = dias; est.miembros = Object.fromEntries(Object.entries(mi || {}).map(([u, n]) => [u, String(n).slice(0, 12)]));
+    await traerHonor(m); est.dias = dias; est.miembros = Object.fromEntries(Object.entries(mi || {}).map(([u, n]) => [u, String(n).slice(0, 12)]));
   }
   function refrescar() {
     const m = leerMem(); if (!m) return Promise.resolve(); if (enCurso) return enCurso; avisa({ fase: "cargando", error: "" });
@@ -61,14 +68,16 @@
   /* al salir se borran tu nombre y tus puntajes de esta semana */
   async function salir() {
     const m = leerMem(); if (!m) return; avisa({ fase: "cargando", error: "" });
-    try { await conectar(); for (const f of semana(dep.hoy())) if ((est.dias[f] || []).some((x) => x.yo)) await conTiempo(red.borrar(ruta(m.cod, `dias/${f}/${uid}`))); await conTiempo(red.borrar(ruta(m.cod, `miembros/${uid}`))); ponerMem(null); avisa({ fase: "nada", dias: {}, miembros: {} }); }
+    try { await conectar(); for (const f of semana(dep.hoy())) if ((est.dias[f] || []).some((x) => x.yo)) await conTiempo(red.borrar(ruta(m.cod, `dias/${f}/${uid}`))); try { await conTiempo(red.borrar(ruta(m.cod, `honor/${uid}`))); } catch (e) { if (!sinPermiso(e)) throw e; } await conTiempo(red.borrar(ruta(m.cod, `miembros/${uid}`))); ponerMem(null); avisa({ fase: "nada", dias: {}, miembros: {}, honor: {} }); }
     catch (e) { avisa({ fase: "error", error: porque(e) }); }
   }
   const orden = (l) => l.sort((a, b) => b.p - a.p || a.hora - b.hora);
   function datos() {
     const m = leerMem(), h = dep.hoy(), hoy = orden((est.dias[h] || []).slice()), t = {};
     Object.values(est.dias).forEach((l) => l.forEach((x) => { const q = t[llave(x.nom)] || (t[llave(x.nom)] = { uid: x.uid, yo: x.yo, nom: x.nom, p: 0, dias: 0, hora: x.hora }); q.p += x.p; q.dias++; q.yo = q.yo || x.yo; }));
-    return { cod: m ? m.cod : "", nom: m ? m.nom : "", fase: est.fase, error: est.error, hoy, semana: orden(Object.values(t)), faltan: [...new Map(Object.values(est.miembros).map((n) => [llave(n), n])).entries()].filter(([k]) => !hoy.some((x) => llave(x.nom) === k)).map(([k, n]) => (m && k === llave(m.nom) ? "tú" : n)) };
+    const h2 = {}; Object.entries(est.miembros).forEach(([u, n]) => { const k = llave(n), v = est.honor[u] || 0, q = h2[k] || (h2[k] = { nom: n, honor: 0, yo: false }); q.honor = Math.max(q.honor, v); q.yo = q.yo || u === uid || !!(m && k === llave(m.nom)); });
+    const con = (l) => l.map((x) => ({ ...x, honor: (h2[llave(x.nom)] || {}).honor || 0 }));
+    return { honor: Object.values(h2).sort((a, b) => b.honor - a.honor || (a.nom < b.nom ? -1 : 1)), sinHonor: est.sinHonor, cod: m ? m.cod : "", nom: m ? m.nom : "", fase: est.fase, error: est.error, hoy: con(hoy), semana: con(orden(Object.values(t))), faltan: [...new Map(Object.values(est.miembros).map((n) => [llave(n), n])).entries()].filter(([k]) => !hoy.some((x) => llave(x.nom) === k)).map(([k, n]) => (m && k === llave(m.nom) ? "tú" : n)) };
   }
   window.MD_TABLA = { usar(d) { dep = d; }, crear: (nom) => entrar("", nom, true), entrar: (cod, nom) => entrar(cod, nom, false), salir, refrescar, datos, activa: () => !!leerMem() };
 })();

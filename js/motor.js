@@ -69,7 +69,7 @@
       def: "Asesinato", defTxt: "Mata al objetivo si tiene menos del 30% de vida; si no, dano x2.",
     },
     Paladin: {
-      rol: "Pega, se cura y cura a los demas.",
+      rol: "Pega, se cura y cura a los demás.",
       don: "Egida", donTxt: "El primer golpe de cada horda te hace la mitad.",
       hab: "Martillo Sagrado", habTxt: "Golpe x1.5 a un enemigo y te curas.",
       a2: "Luz Sanadora", a2Txt: "Cura 30/35/40/45% de su vida al mas herido del grupo y le quita el veneno.",
@@ -96,7 +96,7 @@
       def: "Gran Mezcla", defTxt: "Dano a toda la horda y le pones veneno x2, fuego x2 y escarcha x1.",
     },
     Nigromante: {
-      rol: "Guarda las almas de los caidos y las levanta para que peleen a su lado.",
+      rol: "Guarda las almas de los caídos y las levanta para que peleen a su lado.",
       don: "Saco de Almas", donTxt: "Guardas el alma de cada enemigo que muere, hasta 3. Se quedan entre hordas y pisos.",
       hab: "Levantar Alma", habTxt: "Eliges un alma [o un esqueleto comun] y su espectro pelea 3 turnos con la habilidad de ese enemigo. Golpea con el 80/90/100/110% de tu ataque; tiene vida y la horda tambien lo ataca.",
       a2: "Drenar Vida", a2Txt: "Golpe x1.4 a un enemigo y te curas la mitad del dano. Tu espectro dura 1 turno mas.",
@@ -227,7 +227,7 @@
    * para que todas las reglas de siempre le sirvan; los demas esperan en s.grupo y activar(s, i) los
    * intercambia. Con un solo heroe nada se mueve: el solitario juega exactamente igual que antes. */
   const MAX_GRUPO = 5;
-  const CLAVES_HEROE = ["clase", "nom", "control", "uid", "ausente", "caido", "listo", "oro", "pociones", "elixires", "antidotos",
+  const CLAVES_HEROE = ["clase", "asp", "nom", "control", "uid", "ausente", "caido", "listo", "oro", "pociones", "elixires", "antidotos",
     "bonusAttr", "habR", "a2R", "a3R", "pasR", "defR", "arma", "casco", "pechera", "botas", "anillo", "collar", "inv",
     "forjas", "talentos", "corona", "fragmento", "escama", "bonusAtk", "bonusDef", "bonusVida", "puntosPendientes",
     "piedras", "almas", "tablilla", "cancion", "vida", "energia", "itm", "tal", "attr", "vidaMax", "ataque", "defensa", "critico", "energiaMax",
@@ -236,9 +236,10 @@
   const CLAVES_COMBATE_HEROE = ["furia", "sed", "defCd", "venenoPj", "venPjAcum", "pjAturdido", "pjSilencio", "golpeFurtivo", "egida",
     "bastion", "a2Cd", "a3Cd", "desafio", "humo", "consagrar", "rugido", "espectros", "almaGrito", "almaGuardia", "breb",
     "pocCampo", "critSeguro", "fueCrit", "pjInmune", "espejo", "golpesBasicos",
-    "trampas", "circulo", "ritmo", "cancion2", "contra", "himnoFin", "olvido"];
+    "trampas", "circulo", "ritmo", "cancion2", "contra", "himnoFin", "olvido", "seda"];
   /* La horda crece con el grupo: % de vida y de ataque de cada enemigo segun cuantos heroes son */
-  const ESCALA_GRUPO = { vida: [100, 214, 345, 540, 770], /* 0.40: 210, 330, 470 y 640 antes de las jugadas */ atk: [100, 195, 170, 225, 205], golpes: [1, 1, 2, 2, 3] };
+  const ESCALA_GRUPO = { vida: [100, 214, 355, 575, 830], /* 0.40: 210, 330, 470 y 640 antes de las jugadas */ atk: [100, 195, 170, 225, 205], golpes: [1, 1, 2, 2, 3],
+    dificil: [100, 109, 110, 109, 108] /* 0.43: en Dificil, % de vida y ataque sobre lo anterior. Miguel pidio que un grupo gane cerca del 77% */ };
   /* Bonos de equipo que no estan en el .bat [solo existen en el grupo de la web] */
   const EQUIPO = { furia: 2 };
 
@@ -259,7 +260,7 @@
       critSeguro: 0, fueCrit: 0, pjInmune: 0, espejo: 0, golpesBasicos: 0,
       trampas: h.clase === "Cazadora" ? ["CEPO"] : [], circulo: null,
       ritmo: h.clase === "Cantor" ? Math.min(cfg("ritmo_max"), 1 + ((h.tal && h.tal.compas) || 0)) : 0,
-      cancion2: null, contra: 0, himnoFin: 0, olvido: null };
+      cancion2: null, contra: 0, himnoFin: 0, olvido: null, seda: 0 };
   }
   /* Intercambia el heroe activo por el heroe i [estado y, en pelea, su parte del combate] */
   function activar(s, i) {
@@ -398,7 +399,8 @@
   const nivelVisible = (it) => { const m = / (Comun|Raro|Epico|Legendario)( |$)/.exec((it && it.nombre) || ""); return m ? NIVEL_VISIBLE[m[1]] : 0; };
   /* y, si el arma tiene runas, "|IGNEO" o "|LEG_Mago+ESCAR" */
   const runasVisibles = (a) => { const r = [a.runa, a.runa2].filter((x) => x && x.cod !== "NADA").map((x) => x.cod); return r.length ? "|" + r.join("+") : ""; };
-  const aspecto = (h, prueba = {}) => ["arma", "casco", "pechera", "botas"].map((k) => nivelVisible(prueba[k] || h[k])).join("") + runasVisibles(prueba.arma || h.arma);
+  /* 0.41: con aspecto propio termina en "|1": "0000|IGNEO|1", o "0000||1" si no hay runa */
+  const aspecto = (h, prueba = {}) => { const r = runasVisibles(prueba.arma || h.arma); return ["arma", "casco", "pechera", "botas"].map((k) => nivelVisible(prueba[k] || h[k])).join("") + (h.asp && ASPECTOS[h.clase] ? (r || "|") + "|1" : r); };
   function grupo(s) {
     const c = s.combate;
     return Array.from({ length: nGrupo(s) }, (_, i) => {
@@ -406,7 +408,7 @@
       const hc = combateDe(s, i) || {};
       return { i, nom: h.nom, clase: h.clase, traje: aspecto(h), control: h.control || "local", vida: Math.max(0, h.vida), vidaMax: h.vidaMax,
         energia: h.energia, energiaMax: h.energiaMax, caido: !!h.caido, listo: !!h.listo, oro: h.oro, pociones: h.pociones,
-        turno: !!c && c.turnoDe === i, aturdido: !!hc.pjAturdido, silenciado: !!hc.pjSilencio, veneno: hc.venenoPj > 0 ? hc.venPjAcum || 1 : 0,
+        turno: !!c && c.turnoDe === i, aturdido: !!hc.pjAturdido, silenciado: !!hc.pjSilencio, seda: hc.seda > 0, veneno: hc.venenoPj > 0 ? hc.venPjAcum || 1 : 0,
         espectros: (hc.espectros || []).length, trampas: (hc.trampas || []).length,
         cancion: h.clase === "Cantor" && c ? h.cancion : null, ritmo: hc.ritmo || 0, circulo: hc.circulo || null, breb: hc.breb && hc.breb.t > 0 ? hc.breb : null,
         desafio: hc.desafio > 0, ausente: !!h.ausente, pendiente: !!(h.cofre || h.evento || h.puntosPendientes > 0 || talentoPendiente(h, s)) };
@@ -490,9 +492,10 @@
       else if (p.t === "hazanas") otorgar(String(p.v).split(" "));
       else if (p.t === "pagina") { const k = [...Array(15).keys()].map((i) => i + 1).find((i) => !COL.paginas[i]); if (k && (k <= 10 || p.v)) { COL.paginas[k] = 1; pagina = k; } }
       else if (p.t === "muro") grabarEnMuro(s, s, s.nom);
-      else if (p.t === "honor") { const v = Math.floor(+p.v); if (v > 0 && v <= MAX_JURA * 3 * 3) sumarHonor(v); }
+      else if (p.t === "honor") { const v = Math.floor(+p.v); if (v > 0 && v <= (MAX_JURA + 1) * 3 * 3) sumarHonor(v); }
       else if (p.t === "esq") { const v = Math.floor(+p.v); if (v > 0 && v <= 3 + MAX_JURA) sumarEsquirlas(v); }
       else if (p.t === "jugada") anotarJugada(String(p.v));
+      else if (p.t === "semana") { const v = Math.floor(+p.v); if (Math.abs(v - juraSemana().n) <= 60) cumplirSemana(v); }
       else if (p.t === "jura") cumplir(limpiarJura(String(p.v).split(" ")));
     }
     if (["derrota", "victoria_final", "epilogo"].includes(s.escena)) { const id = (s.online || {}).id || "sala"; COL.records = COL.records.filter((r) => r.id !== id); s.puestoRecord = registrarRecord(s, yo, id); }
@@ -557,7 +560,7 @@
       MUDEZ: `${v}% de que la horda no use habilidades`, PRISA: `${v}% de recargar 1 turno tu definitiva`,
       LUCIDEZ: "inmune al aturdimiento", SABIDURIA: `+${v}% de experiencia`, ESPINAS: `devuelve ${v} de dano a cada atacante`,
       REGEN: `+${v} HP por turno`, EVASION: `esquivas mas [+${v}]`, INMUNE: "inmune al veneno",
-      LEG_Guerrero: "tu golpe alcanza a los demas por el 50%", LEG_Mago: "Meteoros cae dos veces",
+      LEG_Guerrero: "tu golpe alcanza a los demás por el 50%", LEG_Mago: "Meteoros cae dos veces",
       LEG_Picaro: "tus criticos hacen x3", LEG_Paladin: "Martillo Sagrado y Juicio Divino curan el doble",
       LEG_Berserker: "Golpe Salvaje cuesta la mitad de vida",
       LEG_Nigromante: `cuando un espectro termina o estalla, ${cfg("filacteria")}% de que su alma vuelva al saco`,
@@ -641,13 +644,22 @@
   const jura = (s, k) => !!s.jura && s.jura.includes(k);
   const limpiarJura = (l) => [...new Set(Array.isArray(l) ? l : [])].filter((k) => JURAMENTOS[k]).slice(0, MAX_JURA);
   const pesoJura = (l) => limpiarJura(l).reduce((a, k) => a + JURAMENTOS[k].peso, 0);
-  const honorPorPiso = (l, dif) => pesoJura(l) * dif;
+  /* 0.44: cada semana, de lunes a domingo, un juramento da el doble de Honor. Sale de la fecha: es el mismo para todos, sin servidor.
+   * La partida guarda el de la semana en que empezo [s.semJ = clave, s.semN = semana]: si dura hasta el lunes, no lo pierde */
+  function juraSemana(fecha = hoy()) {
+    const n = Math.floor((numDia(fecha) + 3) / 7), ks = Object.keys(JURAMENTOS), orden = (v) => { const r = fila({ n: revuelve("jura" + v) }), l = ks.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+    const v = Math.floor(n / ks.length), l = orden(v), ant = orden(v - 1); if (l[0] === ant[ks.length - 1]) l.push(l.shift()); /* nunca dos semanas seguidas el mismo */
+    return { n, k: l[n % ks.length], faltan: 7 - ((numDia(fecha) + 3) % 7) };
+  }
+  const honorPorPiso = (l, dif, sem = "") => (pesoJura(l) + (sem && limpiarJura(l).includes(sem) ? JURAMENTOS[sem].peso : 0)) * dif;
   const honor = () => COL.honor || (COL.honor = { total: 0, cumplidos: {} });
   function sumarHonor(n) {
     const h = honor(), antes = rangoHonor(h.total); h.total += n; const r = rangoHonor(h.total);
     if (r.i > antes.i) COL.recientes.push({ tipo: "logro", txt: `Nuevo rango de Honor: ${r.titulo}` });
   }
   function rangoHonor(total) { let i = 0; while (i + 1 < RANGOS_HONOR.length && total >= RANGOS_HONOR[i + 1][0]) i++; const sig = RANGOS_HONOR[i + 1]; return { i, titulo: RANGOS_HONOR[i][1], desde: RANGOS_HONOR[i][0], sig: sig ? sig[0] : 0, sigTitulo: sig ? sig[1] : "" }; }
+  /* venciste a Ashkar con el de la semana: se marca una vez por semana */
+  function cumplirSemana(n) { const h = honor(), w = h.semanas || (h.semanas = {}); if (!w[n]) COL.recientes.push({ tipo: "logro", txt: `Cumpliste el juramento de la semana. Llevas ${Object.keys(w).length + 1}.` }); w[n] = 1; hazana("PALABRA"); }
   function cumplir(l) {
     const h = honor(); l.forEach((k) => { h.cumplidos[k] = 1; });
     if (l.length === MAX_JURA) hazana("TRIPLE"); if (Object.keys(JURAMENTOS).every((k) => h.cumplidos[k])) hazana("JURADO");
@@ -656,16 +668,16 @@
   function pagarHonor(s, log, ashkar = false) {
     pagarEsquirlas(s);
     if (!s.jura || !s.jura.length) return;
-    const n = honorPorPiso(s.jura, s.dificultad); s.honor = (s.honor || 0) + n; sumarHonor(n); premiar(s, { t: "honor", v: n });
+    const n = honorPorPiso(s.jura, s.dificultad, s.semJ); s.honor = (s.honor || 0) + n; sumarHonor(n); premiar(s, { t: "honor", v: n });
     log.push({ t: "bien", m: `Cumples tu palabra: +${n} de Honor.` });
-    if (ashkar) { cumplir(s.jura); premiar(s, { t: "jura", v: s.jura.join(" ") }); }
+    if (ashkar) { cumplir(s.jura); premiar(s, { t: "jura", v: s.jura.join(" ") }); if (s.semJ) { cumplirSemana(s.semN); premiar(s, { t: "semana", v: s.semN }); } }
   }
   /* Garganta seca: las Pociones de Vida que llegan a la mochila se vuelven oro */
   function secar(s) { if (jura(s, "SED") && s.pociones > 0) { s.oro += s.pociones * SED_ORO; s.pociones = 0; } }
 
   function nuevaPartida(clase, dificultad, vista = false, sinVentajas = false, companeros = null, nom = "", juras = null) {
     const s = estadoBase(clase, dificultad), lj = limpiarJura(juras);
-    if (lj.length) { s.jura = lj; s.honor = 0; }
+    if (lj.length) { s.jura = lj; s.honor = 0; const w = juraSemana(); if (lj.includes(w.k)) { s.semJ = w.k; s.semN = w.n; } }
     s.sinVentajas = sinVentajas;
     s.nom = nom;
     s.control = "local";
@@ -673,13 +685,13 @@
     s.activo = 0;
     if (vista) { recalcular(s); s.vida = s.vidaMax; s.energia = s.energiaMax; return s; }
     aplicarLogros(s, sinVentajas ? {} : COL.logros);
-    recalcular(s);
+    recalcular(s); if (llevaAspecto(clase)) s.asp = 1;
     s.vida = s.vidaMax;
     s.energia = clase === "Berserker" ? cfg("ira_inicial") : s.energiaMax;
     descubrirEquipo(s);
     if (typeof companeros === "string") companeros = [{ clase: companeros, control: "ia" }];
     (companeros || []).slice(0, MAX_GRUPO - 1).forEach((k) => {
-      s.grupo.push(heroeNuevo(k.clase, dificultad, sinVentajas ? {} : k.logros || {}, k.nom, k.control || "ia", k.uid));
+      const t = heroeNuevo(k.clase, dificultad, sinVentajas ? {} : k.logros || {}, k.nom, k.control || "ia", k.uid); if (k.asp && ASPECTOS[k.clase]) t.asp = 1; s.grupo.push(t);
     });
     if (s.jura) cadaHeroe(s, () => { recalcular(s); s.vida = s.vidaMax; if (jura(s, "SED")) s.pociones = 0; });
     return s;
@@ -813,12 +825,88 @@
     if (s.corona) descubrir("REL_CORONA");
     if (s.escama) descubrir("REL_ESCAMA");
   }
+  /* ------------------------------------------------------------ 0.44: LOS DUEÑOS DEL TRONO DE HUESOS
+   * La ultima horda de los pisos 3, 8, 13... es uno de estos tres. Todos son tipo "J": dan lo mismo y cuentan para lo mismo.
+   * El primero que ves es siempre Gorrash [y siempre en la parte gratis]; despues sale al azar sin repetir hasta ver los tres.
+   * vida y atk = % sobre los de Gorrash [cfg jefe_vida y jefe_atk]. alma = lo que guarda el Nigromante. */
+  const REYES = {
+    GORRASH: { nombre: "Gorrash, Rey Orco", abismo: "Gorrash Abisal", corto: "Gorrash", spr: "RO", alma: "J", vida: 100, atk: 100, etq: "llama refuerzos",
+      intro: "Gorrash se sienta en el más alto.", sale: "Gorrash se levanta de su trono de huesos: \"Otro enano perdido. Que bien.\"" },
+    COLOSO: { nombre: "Coloso de la Forja", abismo: "Coloso del Abismo", corto: "el Coloso", spr: "CO", alma: "JC", vida: 126, atk: 93, etq: "cada 3 turnos levanta los puños",
+      intro: "En el más alto no se sienta nadie. Detrás hay un horno encendido, y camina.", sale: "Algo enorme se despega de la pared. En su pecho arde un horno que nadie apagó." },
+    TEJEDORA: { nombre: "Ysra, la Tejedora", abismo: "Ysra del Abismo", corto: "la Tejedora", spr: "TE", alma: "JT", vida: 119, atk: 101, etq: "envenena y te envuelve en seda",
+      intro: "Están cubiertos de seda. En el más alto, algo cuenta cuántos entraron.", sale: "El trono se mueve. No es un trono: son ocho patas, y ya te escucharon." },
+  };
+  /* Gorrash crece solo, porque cada refuerzo tambien crece con el grupo y la dificultad. A los otros dos hay que subirlos: % por dificultad y por tamaño del grupo */
+  const REY_SOLO = { dif: [100, 100, 110, 114], grupo: [100, 99, 112, 117, 123] };
+  const reyDe = (s) => REYES[s.rey] || REYES.GORRASH;
+  let REY_FIJO; const fijarRey = (k) => { REY_FIJO = k; }; /* solo para las pruebas */
+  function sortearRey(s) {
+    delete s.rey; if (pd(s) !== 3) return; const todos = Object.keys(REYES), ya = s.reyes || [];
+    if (REY_FIJO) s.rey = REY_FIJO; else if (!s.diario && (!completo() || !COL.vistos.BES_GORRASH)) s.rey = "GORRASH";
+    else { let l = todos.filter((k) => !ya.slice(-2).includes(k)); s.rey = l[azar(l.length)]; }
+    s.reyes = ya.concat(s.rey).slice(-2);
+  }
+  const MAZO = 215, HORNO = 30, SEDA = 40, SEDA_TURNOS = 3, COLMILLO = 60; /* % del golpe, % de daño extra con el horno abierto, % que quita la seda, cuanto dura y % de envenenar */
+  /* lo que hace cada dueño del trono al final del turno de la horda, si no esta silenciado */
+  function turnoRey(s, rey, p, log) {
+    const c = s.combate; c.turnoJefe += 1; const toca = c.turnoJefe % 3 === 0;
+    if (rey.rey === "COLOSO") {
+      if (toca && !c.mazo) { c.mazo = 1; fxHorda(s, "alza", rey, -1); log.push({ t: "jefe", m: "El Coloso levanta los dos puños y el horno se abre: el próximo turno los descarga sobre todos. Esquiva, o golpéalo ahora, que recibe más daño." }); }
+      return;
+    }
+    if (rey.rey === "TEJEDORA") {
+      for (let k = 0; k < (nGrupo(s) > 2 ? 2 : 1); k++) if (pct(COLMILLO)) conHeroe(s, alAzarGrupo(s), () => {
+        const hc = s.combate; if (armadura(s, "botas", "INMUNE") || s.itm.claro) { log.push({ t: "info", m: "Ysra intenta envenenarte, pero estas protegido." }); return; }
+        hc.venPjAcum = Math.min(cfg("tope_veneno_pj"), (hc.venPjAcum || 0) + 1); hc.venenoPj = 3; fxHorda(s, "envenena", rey, activoDe(s));
+        log.push({ t: "malo", m: `Los colmillos de Ysra te envenenan [x${hc.venPjAcum}]: pierdes ${hc.venPjAcum * cfg("veneno_jugador")} HP por turno durante 3 turnos.` });
+      });
+      if (toca) conHeroe(s, alAzarGrupo(s), () => { s.combate.seda = SEDA_TURNOS; fxHorda(s, "seda", rey, activoDe(s)); log.push({ t: "malo", m: `Ysra te envuelve en seda: haces ${SEDA}% menos de daño durante ${SEDA_TURNOS} turnos. Si intentas esquivar, te sueltas.` }); });
+      return;
+    }
+    if (toca && vivos(s).length < 3) {
+      const nuevo = crearEnemigo(s, p, "B", false);
+      escalarEnemigo(s, nuevo);
+      descubrirEnemigo(s, nuevo);
+      nuevo.max = nuevo.hp = div(nuevo.max * 70, 100);
+      c.enemigos.push(nuevo);
+      fxHorda(s, "refuerzo", rey, c.enemigos.length - 1);
+      log.push({ t: "jefe", m: "Gorrash golpea su trono: un Orco acude a defenderlo." });
+    }
+  }
+
+  /* ------------------------------------------------------------ 0.45: LOS QUE DUERMEN EN LA CUEVA
+   * La pelea opcional de los pisos 4, 9, 14... Son tipo "W": los tres dan la Escama, la Piedra Runica y la pagina. El primero que ves es el Guardian.
+   * vida y atk = % sobre el Guardian; gr = % extra por cada compañero, porque el Guardian aturde y los otros no. */
+  const CUEVAS = {
+    GUARDIAN: { nombre: "Guardian de la Cueva", corto: "el Guardián", spr: "W", alma: "W", vida: 100, atk: 100, etq: "puede aturdirte",
+      cuenta: "Detrás de una reja con runas de Thrain duerme la bestia que protegía a los reyes de Valdren.", aviso: "puede aturdirte con la cola", sale: "El Guardian despierta. La reja con las runas de Thrain se abre sola." },
+    CUARZO: { nombre: "Reina de Cuarzo", corto: "la Reina de Cuarzo", spr: "RC", alma: "WR", vida: 108, atk: 107, gr: 2, etq: "cada 3 turnos refleja tu daño",
+      cuenta: "La reja está abierta. Al fondo hay una mujer sentada, con la corona puesta. No respira: brilla.", aviso: "cada 3 turnos te devuelve el daño directo", sale: "La estatua abre los ojos. Todos los cristales de la cueva se giran hacia ti." },
+    CAVADOR: { nombre: "Grumm, el Cavador", corto: "Grumm", spr: "GR", alma: "WG", vida: 100, atk: 100, gr: 5, etq: "cada 3 turnos ataca desde abajo",
+      cuenta: "La reja está rota desde adentro. Hay cascos de mineros en fila, de menor a mayor, y la tierra se mueve.", aviso: "cada 3 turnos se hunde y ataca a uno desde abajo", sale: "El piso se abre. Primero sale una lámpara, después las garras." },
+  };
+  const cuevaDe = (s) => CUEVAS[s.cueva] || CUEVAS.GUARDIAN;
+  let CUEVA_FIJA; const fijarCueva = (k) => { CUEVA_FIJA = k; }; /* solo para las pruebas */
+  function sortearCueva(s) {
+    delete s.cueva; if (pd(s) !== 4) return; const ya = s.cuevas || [];
+    if (CUEVA_FIJA) s.cueva = CUEVA_FIJA; else if (!s.diario && !COL.vistos.BES_GUARDIAN) s.cueva = "GUARDIAN";
+    else { const l = Object.keys(CUEVAS).filter((k) => !ya.includes(k)); s.cueva = l[azar(l.length)]; }
+    s.cuevas = ya.concat(s.cueva).slice(-2);
+  }
+  const ESPEJO = 40, ESPEJO_TOPE = 20, HONDO = 70, SALTO = 205; /* % del golpe que vuelve, tope en % de tu vida maxima, % que lo cubre la tierra y % del golpe al salir */
+  function turnoCueva(s, e, log) {
+    const c = s.combate; c.turnoJefe += 1; if (c.turnoJefe % 3) return;
+    if (e.gua === "CUARZO") { c.espejo = 1; fxHorda(s, "espejo", e, -1); log.push({ t: "jefe", m: `La Reina levanta sus espejos: hasta su próximo turno, el ${ESPEJO}% de cada golpe directo vuelve a quien lo dio. Cúrate, prepárate o ataca con veneno, fuego y espectros.` }); }
+    else { c.hondo = 1; c.marcado = alAzarGrupo(s); fxHorda(s, "hunde", e, c.marcado); log.push({ t: "jefe", m: `Grumm se hunde en la tierra, y casi no le llegas. El piso tiembla ${enGrupo(s) ? "bajo " + nombreDe(s, c.marcado) : "bajo tus pies"}: ${enGrupo(s) ? "tiene que esquivar" : "esquiva"}.` }); }
+  }
+
   function descubrirEnemigo(s, e) {
     let k = T["bes_" + e.tipo + pd(s)];
     if (e.tipo === "D") k = s.piso > 5 ? "DRAGON_ABISMO" : "ASHKAR";
-    if (e.tipo === "J") k = "GORRASH";
+    if (e.tipo === "J") k = REYES[e.rey] ? e.rey : "GORRASH";
     if (e.tipo === "X") k = "MIMIC";
-    if (e.tipo === "W") k = "GUARDIAN";
+    if (e.tipo === "W") k = CUEVAS[e.gua] ? e.gua : "GUARDIAN";
     if (e.tipo === "Q") k = "PUERTA";
     if (k) descubrir("BES_" + k);
     if (e.afijo) descubrir("BES_ELITES");
@@ -1092,6 +1180,40 @@
   };
   const textoContrato = (c) => CONTRATOS[c].replace("{t}", cfg("contrato_turnos"));
 
+  /* ------------------------------------------------------------ RASGOS DEL PISO [0.42, solo web]
+   * Cada piso sin jefe final amanece con un rasgo al azar, igual para todo el grupo y para la horda. Siempre trae algo bueno y algo malo.
+   * s.rasgo = clave; s.rasgos = los ultimos que salieron, para no repetir. Vida y ataque de la horda van en vida y atk [% extra]. */
+  const RASGOS = {
+    AGUA: { nombre: "Inundado", txt: "El agua llega a la rodilla y nadie se mueve bien.", bien: "La horda pega 7% menos", mal: "La horda tiene 10% más de vida y el fuego quema la mitad", vida: 10, atk: -7 },
+    ESPORAS: { nombre: "Esporas", txt: "Los hongos se abrieron de noche. Respirar aquí cuesta.", bien: "La horda pierde 4% de su vida cada turno", mal: "Tú también pierdes 3%, aunque nunca te mata" },
+    DERRUMBE: { nombre: "Techo flojo", txt: "Los puntales crujen. Cada tanto, algo cede.", bien: "Cada 3 turnos caen piedras: 13% de vida a la horda", mal: "También te caen a ti: 8%, aunque nunca te matan" },
+    VETA: { nombre: "Veta de oro", txt: "La pared brilla, y todo lo que vive aquí lo sabe.", bien: "Las hordas dan 40% más de oro", mal: "La horda tiene 5% más de vida", vida: 5 },
+    PENUMBRA: { nombre: "Sin antorchas", txt: "Alguien apagó las luces. No fue el viento.", bien: "Tienes 15% más de golpe crítico", mal: "La horda pega 7% más", atk: 7 },
+    TAMBORES: { nombre: "Tambores", txt: "Suenan abajo, cada vez más rápido.", bien: "La horda tiene 12% menos de vida", mal: "La horda pega 14% más", vida: -12, atk: 14 },
+    ECO: { nombre: "Eco de la forja", txt: "Bajo la roca todavía late un yunque de Valdren.", bien: "Recuperas 8 de energía cada turno", mal: "La horda tiene 14% más de vida", vida: 14 },
+    HAMBRE: { nombre: "Tierra hambrienta", txt: "El suelo bebe lo que cae, y algo devuelve.", bien: "Al ganar cada pelea recuperas 15% de tu vida", mal: "La horda pega 8% más", atk: 8 },
+    HUELLAS: { nombre: "Huellas grandes", txt: "Pasó algo enorme por aquí, hace poco.", bien: "Ganas 15% más de experiencia", mal: "Salen el doble de élites" },
+    TALLER: { nombre: "Taller olvidado", txt: "Mesas, moldes y polvo. Nadie se llevó nada.", bien: "El cofre del piso trae 1 objeto más", mal: "La horda tiene 12% más de vida", vida: 12 },
+  };
+  let RASGO_FIJO; /* solo para pruebas: una clave, o "" para jugar sin rasgos */
+  const fijarRasgo = (k) => { RASGO_FIJO = k; };
+  const rasgo = (s, k) => s.rasgo === k;
+  function sortearRasgo(s) {
+    delete s.rasgo; if (pd(s) === 5) return;
+    if (RASGO_FIJO !== undefined) { if (RASGO_FIJO) s.rasgo = RASGO_FIJO; return; }
+    const ya = s.rasgos || [], l = Object.keys(RASGOS).filter((k) => !ya.includes(k) && !(k === "HUELLAS" && s.piso === 1)); /* en el piso 1 no hay elites */
+    s.rasgo = l[azar(l.length)]; s.rasgos = ya.concat(s.rasgo).slice(-6);
+  }
+  /* al cerrar la ronda, antes de que ataque la horda: lo que hace el lugar. A un heroe nunca lo mata, y a un jefe le duele la mitad */
+  function lugarDelPiso(s, log) {
+    const c = s.combate, piedras = rasgo(s, "DERRUMBE"); if (!(rasgo(s, "ESPORAS") || (piedras && c.turno % 3 === 0)) || !vivos(s).length) return;
+    const [a, b] = piedras ? [13, 8] : [4, 3], jefe = c.enemigos.some(esJefe); let d = 0;
+    fxTipo = piedras ? "piedra" : "veneno"; if (piedras && s.fx) s.fx.push({ i: -1, t: "derrumbe" });
+    vivos(s).forEach((e) => { d = Math.max(1, div(e.max * a, esJefe(e) ? 200 : 100)); danar(s, e, d, log, "estado"); }); fxTipo = null;
+    let q = 0; cadaHeroe(s, () => { const n = Math.min(s.vida - 1, Math.max(1, div(s.vidaMax * b, 100))); if (s.vida <= 0 || n <= 0) return; s.vida -= n; haz(s).recibido += n; anotaVida(s, -n); q = Math.max(q, n); }, true);
+    log.push({ t: "info", m: piedras ? `El techo cede: la horda pierde ${jefe ? "6 a 13" : 13}% de su vida, y a ti te caen ${q} de daño.` : `Las esporas: la horda pierde 4% de su vida, y tú ${q}.` });
+  }
+
   /* ------------------------------------------------------------ CAMINOS [0.36, solo web]
    * Cada piso tiene un mapa: entre una horda y la siguiente hay un tramo con 3 caminos y el grupo toma uno.
    * s.mapa = { tramos: [[tipo x3], ...], ido: [carril o -1, ...] }. Desde un carril se llega al mismo o a los de al lado.
@@ -1114,7 +1236,7 @@
       const tramos = [];
       for (let g = 0; g < n; g++) {
         const bolsa = ["hoguera", "nell", "cofre", "altar", "fuente", "runa"].filter((k) => k !== "hoguera" || !jura(s, "VELA")), t = [];
-        if (s.piso >= 2 && !(pd(s) === 3 && g === n - 1) && pct(PROB_CAMINO_ELITE)) t.push("elite"); /* Gorrash pelea solo: antes de el no hay elite */
+        if (s.piso >= 2 && !(pd(s) === 3 && g === n - 1) && pct(PROB_CAMINO_ELITE)) t.push("elite"); /* el dueño del trono pelea solo: antes de el no hay elite */
         while (t.length < 3) t.push(bolsa.splice(azar(bolsa.length), 1)[0]);
         for (let i = 2; i > 0; i--) { const j = azar(i + 1); [t[i], t[j]] = [t[j], t[i]]; }
         tramos.push(t);
@@ -1170,7 +1292,7 @@
     return l;
   }
 
-  function entrarPiso(s) { if (s.piso === 10) hazana("HONDO"); if (s.piso === 20) hazana("MASHONDO"); fijo(s, "piso", () => abrirPiso(s)); trazarMapa(s); }
+  function entrarPiso(s) { if (s.piso === 10) hazana("HONDO"); if (s.piso === 20) hazana("MASHONDO"); fijo(s, "piso", () => abrirPiso(s)); fijo(s, "rasgo", () => sortearRasgo(s)); fijo(s, "rey", () => sortearRey(s)); fijo(s, "cueva", () => sortearCueva(s)); trazarMapa(s); }
   function abrirPiso(s) {
     s.horda = 0;
     s.hordasTotal = pd(s) === 5 ? 1 : s.piso >= 3 ? cfg("hordas_pisos_altos") : cfg("hordas_pisos_bajos");
@@ -1225,7 +1347,7 @@
     Object.assign(e, { estados: { apunta: 0, guardia: 0 }, dividido: false, revivido: false, turnos: 0, botin: 0, desarme: 0, sang: 0, sangF: 0, afijo: null });
     // Elites: desde el piso 2, nunca el dragon
     const eliteAbismo = s.piso > 5 ? div(s.piso - 1, 5) * cfg("elite_abismo") : 0;
-    if (permitirElite && (s.piso >= 2 || jura(s, "ELITES")) && pd(s) < 5 && pct((cfg("prob_elite") + multDif(s).elite + eliteAbismo) * (jura(s, "ELITES") ? 3 : 1))) {
+    if (permitirElite && (s.piso >= 2 || jura(s, "ELITES")) && pd(s) < 5 && pct((cfg("prob_elite") + multDif(s).elite + eliteAbismo) * (jura(s, "ELITES") ? 3 : 1) * (rasgo(s, "HUELLAS") ? 2 : 1))) {
       hacerElite(e);
     }
     e.hp = e.max;
@@ -1242,8 +1364,9 @@
   function escalarEnemigo(s, e, conVida = true) {
     const n = nGrupo(s) - 1;
     if (!n) return;
-    if (conVida) { e.max = div(e.max * ESCALA_GRUPO.vida[n], 100); e.hp = e.max; }
-    e.atk = div(e.atk * ESCALA_GRUPO.atk[n], 100);
+    const x = s.dificultad === 2 ? ESCALA_GRUPO.dificil[n] : 100;
+    if (conVida) { e.max = div(e.max * ESCALA_GRUPO.vida[n] * x, 10000); e.hp = e.max; }
+    e.atk = div(e.atk * ESCALA_GRUPO.atk[n] * x, 10000);
   }
   function nuevaHorda(s, extra = null) { const l = fijo(s, `horda${s.horda + (extra ? 0 : 1)}${extra || ""}`, () => armarHorda(s, extra)); s.combate.recibidoAntes = haz(s, 0).recibido; if (enGrupo(s)) s.combate.recibidoG = Array.from({ length: nGrupo(s) }, (_, i) => haz(s, i).recibido); return l; }
   function armarHorda(s, extra = null) {
@@ -1264,8 +1387,9 @@
       enemigos.push(solo("X", "Mimic", "M", cfg("mimic_vida"), cfg("mimic_atk")));
       log.push({ t: "jefe", m: "El cofre abre una boca llena de dientes: es un Mimic." });
     } else if (extra === "guardian") {
-      enemigos.push(solo("W", "Guardian de la Cueva", "W", cfg("guardian_vida"), cfg("guardian_atk")));
-      log.push({ t: "jefe", m: "El Guardian despierta. La reja con las runas de Thrain se abre sola." });
+      const G = cuevaDe(s); enemigos.push(solo("W", G.nombre, G.spr, div(cfg("guardian_vida") * G.vida, 100), div(cfg("guardian_atk") * G.atk, 100))); enemigos[0].gua = CUEVAS[s.cueva] ? s.cueva : "GUARDIAN";
+      if (G !== CUEVAS.GUARDIAN) { const x = 100 + G.gr * (nGrupo(s) - 1), e = enemigos[0]; e.max = e.hp = div(e.max * x, 100); e.atk = div(e.atk * x, 100); }
+      log.push({ t: "jefe", m: G.sale });
     } else if (extra === "puerta") {
       enemigos.push(nuevaPuerta(s)); log.push({ t: "jefe", m: "No tiene forma. Solo ojos, y paciencia. Lleva siglos esperando este dia." });
     } else if (pd(s) === 5) {
@@ -1282,16 +1406,19 @@
         enemigos.push(crearEnemigo(s, p, tipo));
       }
       if (s.rastro && !enemigos.some((e) => e.afijo)) hacerElite(enemigos[0]); /* 0.36: el camino del elite */
-      // La ultima horda del piso 3 es Gorrash solo: llama refuerzos cada 3 turnos
+      // La ultima horda del piso 3 es el dueño del trono, solo
       if (pd(s) === 3 && s.horda === s.hordasTotal) {
-        enemigos = [solo("J", s.piso > 5 ? "Gorrash Abisal" : "Gorrash, Rey Orco", "RO", cfg("jefe_vida"), cfg("jefe_atk"))];
-        log.push({ t: "jefe", m: "Gorrash se levanta de su trono de huesos: \"Otro enano perdido. Que bien.\"" });
+        const R = reyDe(s); enemigos = [solo("J", s.piso > 5 ? R.abismo : R.nombre, R.spr, div(cfg("jefe_vida") * R.vida, 100), div(cfg("jefe_atk") * R.atk, 100))]; enemigos[0].rey = REYES[s.rey] ? s.rey : "GORRASH";
+        if (R !== REYES.GORRASH) { const x = REY_SOLO.dif[s.dificultad] * REY_SOLO.grupo[nGrupo(s) - 1], e = enemigos[0]; e.max = e.hp = div(e.max * x, 10000); e.atk = div(e.atk * x, 10000); }
+        log.push({ t: "jefe", m: R.sale });
       }
     }
     enemigos.forEach((e) => descubrirEnemigo(s, e));
     // 0.12: la horda crece con el grupo
     enemigos.forEach((e) => escalarEnemigo(s, e));
     if (s.mapa && !extra) enemigos.forEach((e) => { e.max = div(e.max * MAPA_HORDA, 100); e.hp = e.max; e.atk = div(e.atk * MAPA_HORDA, 100); }); /* elegir camino es una ventaja: la horda la compensa */
+    const lugar = !extra && RASGOS[s.rasgo];
+    if (lugar) enemigos.forEach((e) => { e.max = div(e.max * (100 + (lugar.vida || 0)), 100); e.hp = e.max; e.atk = Math.round(e.atk * (100 + (lugar.atk || 0)) / 100); }); /* redondeo: en el piso 1 pegan 7 y cortar borraria el cambio */
     const elites = enemigos.filter((e) => e.afijo).length;
     if (elites) log.push({ t: "info", m: `Cuidado: ${elites === 1 ? "hay una elite" : `hay ${elites} elites`} en la horda.` });
     s.combate = {
@@ -1349,7 +1476,7 @@
   }
   function critico(s, d, log, e = null) {
     const c = s.combate;
-    let prob = s.critico + brebYo(s, "HALCON") + cancionEquipo(s, "COPLA");
+    let prob = s.critico + brebYo(s, "HALCON") + cancionEquipo(s, "COPLA") + (rasgo(s, "PENUMBRA") ? 15 : 0);
     if (s.clase === "Runista") prob += contarRuna(s, "T") * cfg("runa_trueno");
     if (s.tal.marcacrit && e && e.marca > 0) prob += s.tal.marcacrit;
     c.fueCrit = 0;
@@ -1382,6 +1509,7 @@
     const h = haz(s, i), m = COL.marcas || (COL.marcas = { dano: 0, mejor: 0 }), r = { dano: m.dano > 0 && h.dano > m.dano, mejor: m.mejor > 0 && h.mejor > m.mejor };
     m.dano = Math.max(m.dano, h.dano); m.mejor = Math.max(m.mejor, h.mejor); return r;
   }
+  let contra = false; /* 0.45: el contraataque de Esquivar no rebota en los espejos */
   function danar(s, e, d, log, origen = "jugador") {
     const trampa = origen === "trampa";
     if (trampa) origen = "espectro";
@@ -1392,6 +1520,8 @@
       if (s.clase === "Cazadora" && s.pasR > 0 && (e.atrapado > 0 || e.sang > 0)) d = div(d * (100 + pasiva(s, "presa")), 100);
     }
     if (e.estados && e.estados.guardia && origen !== "estado") d = div(d, 2);
+    if (e.gua === "CAVADOR" && s.combate && s.combate.hondo && origen !== "estado") d = Math.max(1, div(d * (100 - HONDO), 100));
+    if (s.combate && origen !== "estado") { if (e.rey === "COLOSO" && s.combate.mazo) d = div(d * (100 + HORNO), 100); if (s.combate.seda > 0) d = Math.max(1, div(d * (100 - SEDA), 100)); }
     if (origen !== "estado" && origen !== "espectro" && valorDe(s, "EJECUT") && div(e.hp * 100, e.max) < 30) d = div(d * (100 + valorDe(s, "EJECUT")), 100);
     if (origen !== "estado" && origen !== "espectro" && s.combate && s.combate.hieloRoto === 1) d = div(d * (100 + cfg("hielo_bono")), 100);
     if (s.clase === "Guerrero" && origen !== "estado" && origen !== "espectro" && s.combate && (s.combate.aturdido > 0 || e.desarme > 0))
@@ -1403,6 +1533,11 @@
     }
     e.hp = Math.max(e.tipo === "Q" ? sueloPuerta(s, e) : 0, e.hp - d);
     if (e.tipo === "Q") pasarFase(s, log);
+    if (e.gua === "CUARZO" && s.combate && s.combate.espejo && origen !== "estado" && origen !== "espectro" && d > 0 && !contra) {
+      const reb = Math.max(1, Math.min(div(d * ESPEJO, 100), div(s.vidaMax * ESPEJO_TOPE, 100)));
+      s.vida -= reb; haz(s).recibido += reb; anotaVida(s, -reb); log.push({ t: "malo", m: `Los espejos te devuelven ${reb} de daño.` });
+    }
+    contra = false;
     if (e.afijo === "ESPIN" && origen === "espectro") {
       // el espectro no siente las espinas
     } else if (e.afijo === "ESPIN" && origen !== "estado" && d > 0) {
@@ -1814,7 +1949,7 @@
   function codigoAlma(s, e) {
     if (e.tipo === "D" || e.tipo === "Q" || e.eco === "D") return null;
     if (e.eco) return e.eco;
-    const k = ["J", "W", "X"].includes(e.tipo) ? e.tipo : e.tipo + pd(s);
+    const k = REYES[e.rey] ? REYES[e.rey].alma : CUEVAS[e.gua] ? CUEVAS[e.gua].alma : ["J", "W", "X"].includes(e.tipo) ? e.tipo : e.tipo + pd(s);
     return T["alma_nom_" + k] ? k : null;
   }
   const nombreAlma = (k) => T["alma_nom_" + k] || k;
@@ -1841,13 +1976,13 @@
   /* Las almas que protegen o enfurecen alcanzan a todo el grupo */
   const conAlma = (hc, ks) => (hc.espectros || []).some((x) => ks.includes(x.alma));
   const gritoEquipo = (s) => enAlguno(s, (hc) => hc.almaGrito > 0 || conAlma(hc, ["B3", "J"]));
-  const guardiaEquipo = (s) => enAlguno(s, (hc) => hc.almaGuardia > 0 || conAlma(hc, ["B4"]));
+  const guardiaEquipo = (s) => enAlguno(s, (hc) => hc.almaGuardia > 0 || conAlma(hc, ["B4", "JC", "WR"]));
   function nuevoEspectro(s, k, t, hp, nom) {
     return { alma: k, nom: nom || (k === "ESQ" ? "Esqueleto" : `Espectro de ${nombreAlma(k)}`), t, hp, max: hp, pequeno: !!nom };
   }
   function levantar(s, k, log) {
     const c = s.combate;
-    const t = cfg("esp_turnos") + (s.habR >= 4 ? 1 : 0) + s.tal.espdur + (k === "W" ? 1 : 0);
+    const t = cfg("esp_turnos") + (s.habR >= 4 ? 1 : 0) + s.tal.espdur + (k === "W" || k === "WR" ? 1 : 0);
     const hp = Math.max(1, div(s.vidaMax * cfg("esp_vida"), 100));
     if (c.espectros.length >= (s.tal.legion ? 2 : 1)) {
       const viejo = c.espectros.shift();
@@ -1891,13 +2026,14 @@
         log.push({ t: "compa", m: `${esp.nom} lanza una bomba: ${div(d, 2)} a toda la horda.` });
         return r;
       }
-      if (k === "J" || k === "X") d *= 2;
+      if (["J", "JC", "JT", "WG", "X"].includes(k)) d *= 2;
       const r = golpeEspectro(s, esp, e, d, log);
+      if (k === "JT" && vivos(s).length) envenenarHorda(s, 1);
       if ((k === "A2" || k === "A4") && vivos(s).length) {
         const e2 = e.hp > 0 ? e : vivos(s)[0];
         golpeEspectro(s, esp, e2, d, log);
       }
-      if (k === "B2" && e.hp > 0 && !esJefe(e) && pct(cfg("alma_desarma"))) { e.desarme = Math.max(e.desarme, 1); log.push({ t: "bien", m: `${esp.nom} le rompe los huesos del brazo: ${e.nombre} queda desarmado.` }); }
+      if ((k === "B2" || k === "WG") && e.hp > 0 && !esJefe(e) && pct(cfg("alma_desarma"))) { e.desarme = Math.max(e.desarme, 1); log.push({ t: "bien", m: `${esp.nom} le rompe los huesos del brazo: ${e.nombre} queda desarmado.` }); }
       if (k === "C1" || k === "C3") curaAlma(s, log, esp.nom);
       if (k === "N2" || k === "N4") curar(s, Math.max(1, div(r * cfg("alma_drena"), 100)), log, `${esp.nom} drena`);
       if (k === "R3") { const o = cfg("alma_oro") + s.piso; s.oro += o; log.push({ t: "oro", m: `${esp.nom} te trae ${o} de oro.` }); }
@@ -1936,8 +2072,9 @@
     const c = s.combate;
     if (!vivos(s).length) return;
     const nom = nombreAlma(k);
-    if (k === "J") d *= 2;
+    if (["J", "JC", "JT", "WG"].includes(k)) d *= 2;
     danarTodos(s, d, log);
+    if (k === "JT" && vivos(s).length) envenenarHorda(s, 2);
     let extra = "";
     if (k === "B1" && vivos(s).length) { danarTodos(s, div(d, 2), log); extra = " y una bomba"; }
     if ((k === "A2" || k === "A4") && vivos(s).length) { danarTodos(s, d, log); extra = " dos veces"; }
@@ -1945,9 +2082,9 @@
     log.push({ t: "combo", m: `El alma de ${nom} pasa sobre la horda${extra}: ${d} de dano.` });
     if (k === "C1" || k === "C3") curaAlma(s, log, `El alma de ${nom}`);
     if (k === "N2" || k === "N4") curar(s, Math.max(1, div(d * cfg("alma_drena"), 100)), log, `El alma de ${nom}`);
-    if (k === "B2") vivos(s).forEach((e) => { if (!esJefe(e) && pct(cfg("alma_desarma"))) e.desarme = Math.max(e.desarme, 1); });
+    if (k === "B2" || k === "WG") vivos(s).forEach((e) => { if (!esJefe(e) && pct(cfg("alma_desarma"))) e.desarme = Math.max(e.desarme, 1); });
     if (k === "B3" || k === "J") { c.almaGrito = cfg("marea_turnos"); log.push({ t: "bien", m: `Grito de los muertos: tu dano sube ${cfg("alma_grito")}% durante ${cfg("marea_turnos")} turnos.` }); }
-    if (k === "B4") { c.almaGuardia = cfg("marea_turnos"); log.push({ t: "bien", m: `Guardia de los muertos: recibes ${cfg("alma_guardia")}% menos dano durante ${cfg("marea_turnos")} turnos.` }); }
+    if (["B4", "JC", "WR"].includes(k)) { c.almaGuardia = cfg("marea_turnos"); log.push({ t: "bien", m: `Guardia de los muertos: recibes ${cfg("alma_guardia")}% menos dano durante ${cfg("marea_turnos")} turnos.` }); }
     if (k === "R3") { const o = cfg("alma_oro") + s.piso; s.oro += o; log.push({ t: "oro", m: `El alma del Ladron te trae ${o} de oro.` }); }
     if (k === "W") aturdirHorda(s, 1, false, log);
     if (k === "L1" && c.espectros.length < 2) c.espectros.push(nuevoEspectro(s, "ESQ", cfg("alma_slime"), Math.max(1, div(s.vidaMax * cfg("esp_vida"), 200)), "Slime espectral pequeno"));
@@ -2067,6 +2204,14 @@
     UNAVOZ: { nombre: "A Una Voz", abre: "GRITO", remata: "DEFINITIVA", area: 1, pct: 60, que: "el grito empuja a todos: daño a la horda y energía para el grupo" },
     FATUO: { nombre: "Fuego Fatuo", abre: "ALMA", remata: "FUEGO", area: 1, pct: 60, que: "las almas arden y su calor cura al grupo" },
   };
+  /* 0.42: si en la cadena ya pasaron tres heroes distintos, ademas sale una jugada de tres, segun como remate el tercero */
+  const TRIOS = {
+    YUNQUE3: { nombre: "Yunque de Tres", remata: "GOLPE", pct: 65, que: "tres golpes suenan como uno y la horda queda aturdida" },
+    FILO3: { nombre: "Tres Filos", remata: "FILO", uno: 1, pct: 140, que: "tres cortes en la misma herida, y el objetivo recibe 25% más de daño por 2 turnos" },
+    FRAGUA3: { nombre: "Fragua Viva", remata: "FUEGO", pct: 65, que: "el piso entero se enciende: 2 de fuego más a la horda" },
+    ALUD3: { nombre: "Alud", remata: "ESTALLIDO", pct: 65, que: "la montaña responde y desarma a toda la horda" },
+    CANTO3: { nombre: "Canto de Valdren", remata: "DEFINITIVA", pct: 65, que: "nadie baja solo: cura 12% y da 10 de energía a todo el grupo" },
+  };
   const CADENA_MAX = 3, CADENA_PCT = 25; let CON_JUGADAS = true; /* solo lo apagan las pruebas de equilibrio */
   const usarJugadas = (si) => { CON_JUGADAS = !!si; };
   const tipoJugada = (tabla, clase, accion, op) => { const x = (tabla[clase] || {})[accion]; return x && typeof x === "object" ? x[op] || "" : x || (tabla === REMATA && accion === "definitiva" ? "DEFINITIVA" : ""); };
@@ -2075,10 +2220,11 @@
     const c = s.combate; if (!CON_JUGADAS || !enGrupo(s) || !c || !c.abre) return [];
     return Object.keys(c.abre).map(Number).filter((i) => i !== yo && c.abre[i] && c.turno - c.abre[i].r <= 1 && !(c.abre[i].t === "HIELO" && pd(s) === 5)).map((i) => ({ de: i, ...c.abre[i] }));
   }
+  const trioDe = (a, yo, r) => { const q = [...new Set((a.q || [a.de]).concat(yo))]; return q.length >= 3 ? Object.keys(TRIOS).find((k) => TRIOS[k].remata === r) || "" : ""; };
   /* que jugada saldria con esta accion: gana la cadena mas larga */
   function jugadaCon(s, accion, op) {
     const r = tipoJugada(REMATA, s.clase, accion, op); if (!r) return null; let mejor = null;
-    aberturas(s).forEach((a) => { const id = Object.keys(JUGADAS).find((k) => JUGADAS[k].abre === a.t && JUGADAS[k].remata.split(" ").includes(r)); if (id && (!mejor || a.n > mejor.n)) mejor = { id, de: a.de, n: a.n, accion, op: op || "" }; });
+    aberturas(s).forEach((a) => { const id = Object.keys(JUGADAS).find((k) => JUGADAS[k].abre === a.t && JUGADAS[k].remata.split(" ").includes(r)); if (id && (!mejor || a.n > mejor.n)) mejor = { id, de: a.de, n: a.n, accion, op: op || "", trio: trioDe(a, activoDe(s), r) }; });
     return mejor;
   }
   /* todo lo que el heroe activo puede rematar ahora [para los botones y para la IA] */
@@ -2088,20 +2234,26 @@
     const ok = {}; habilidades(s).forEach((h) => { ok[h.accion] = h.ok; }); return l.map((j) => ({ ...j, ok: !!ok[j.accion] }));
   }
   function anotarJugada(id) {
+    if (Object.keys(TRIOS).includes(id)) {
+      const j = COL.jugadas || (COL.jugadas = {}); j[id] = (j[id] || 0) + 1; const n = Object.keys(TRIOS).filter((k) => j[k]).length;
+      if (j[id] === 1) { COL.recientes.push({ tipo: "logro", txt: `Jugada de tres: ${TRIOS[id].nombre}. Llevas ${n} de ${Object.keys(TRIOS).length}.` }); if (n >= Object.keys(TRIOS).length) hazana("TRESVOCES"); } return;
+    }
     if (!Object.keys(JUGADAS).includes(id)) return; const j = COL.jugadas || (COL.jugadas = {}); j[id] = (j[id] || 0) + 1;
-    if (j[id] === 1) { const n = Object.keys(j).length; COL.recientes.push({ tipo: "logro", txt: `Jugada nueva: ${JUGADAS[id].nombre}. Llevas ${n} de ${Object.keys(JUGADAS).length}.` }); if (n >= Object.keys(JUGADAS).length) hazana("COMPAS"); }
+    if (j[id] === 1) { const n = Object.keys(JUGADAS).filter((k) => j[k]).length; COL.recientes.push({ tipo: "logro", txt: `Jugada nueva: ${JUGADAS[id].nombre}. Llevas ${n} de ${Object.keys(JUGADAS).length}.` }); if (n >= Object.keys(JUGADAS).length) hazana("COMPAS"); }
   }
   /* despues de la accion y antes de pasar el turno */
   function jugar2(s, accion, op, e, log) {
     const c = s.combate, yo = activoDe(s); if (!CON_JUGADAS || !enGrupo(s) || !c || !/^(habilidad|hab2|hab3|definitiva)$/.test(accion)) return;
-    const j = jugadaCon(s, accion, op), abre = tipoJugada(ABRE, s.clase, accion, op); let n = 0;
+    const j = jugadaCon(s, accion, op), abre = tipoJugada(ABRE, s.clase, accion, op); let n = 0, pasaron = [yo];
     if (j && vivos(s).length) {
       const x = JUGADAS[j.id], otro = heroeDe(s, j.de), base = div(s.ataque + otro.ataque, 2), d = Math.max(1, div(div(base * x.pct, 100) * (100 + CADENA_PCT * (j.n - 1)), 100)), t = e && e.hp > 0 ? e : vivos(s)[0];
-      delete c.abre[j.de]; n = j.n; const z = haz(s), antes = z.mejor;
+      pasaron = [...new Set((c.abre[j.de].q || [j.de]).concat(yo))]; delete c.abre[j.de]; n = j.n; const z = haz(s), antes = z.mejor;
       if (s.fx) s.fx.push({ i: -1, t: "jugada", h: yo, de: j.de, id: j.id, n, a: c.enemigos.indexOf(t) });
       const tipo = fxTipo; fxTipo = "remate2"; const hecho = x.area ? (danarTodos(s, d, log, "espectro"), d) : danar(s, t, d, log, "espectro"); fxTipo = tipo;
       if (z.mejor > antes) z.con = "jugada:" + j.id; z.jugadas = (z.jugadas || 0) + 1; const zo = haz(s, j.de); zo.jugadas = (zo.jugadas || 0) + 1;
       log.push({ t: "jugada", m: `${n > 1 ? `Cadena x${n}. ` : ""}${x.nombre}, de ${nombreDe(s, j.de)} y ${nombreDe(s, yo)}: ${x.que}. ${hecho} de daño${x.area ? " a cada enemigo" : ""}.`, h: null, id: j.id });
+      anotarDelDia(s, j.id, log);
+      if (s.combate.espejo) { s.combate.espejo = 0; fxHorda(s, "quiebra", vivos(s)[0] || t, -1); log.push({ t: "bien", m: "La jugada entre los dos hace pedazos los espejos." }); }
       if (vivos(s).length) {
         if (j.id === "CRISTAL" && c.hielo < 2) c.hielo += 1, c.hieloF = Math.max(c.hieloF || 0, 1);
         if (j.id === "VIBORA") envenenarHorda(s, 1); if (j.id === "ACERO") quemarHorda(s, 1, cfg("dur_quemado")); if (j.id === "BRECHA" && t.hp > 0) t.desarme = Math.max(t.desarme || 0, 1);
@@ -2109,8 +2261,21 @@
       if (j.id === "UNAVOZ") aliados(s).forEach((i) => conHeroe(s, i, () => ganarEnergia(s, 15)));
       if (j.id === "FATUO") vivosGrupo(s).forEach((i) => curarHeroe(s, i, div(heroeDe(s, i).vidaMax * 5, 100)));
       [yo, j.de].forEach((i) => { if (i === duenoDe(s)) anotarJugada(j.id); else premiar(s, { t: "jugada", v: j.id }, i); });
+      if (j.trio && vivos(s).length) { jugar3(s, j.trio, pasaron, t, log); pasaron = [yo]; }
     }
-    if (abre) (c.abre = c.abre || {})[yo] = { t: abre, n: Math.min(CADENA_MAX, n + 1), r: c.turno };
+    if (abre) (c.abre = c.abre || {})[yo] = { t: abre, n: Math.min(CADENA_MAX, n + 1), r: c.turno, q: pasaron };
+  }
+  function jugar3(s, id, quienes, e, log) {
+    const c = s.combate, x = TRIOS[id], yo = activoDe(s), l = quienes.slice(-3), d = Math.max(1, div(div(l.reduce((a, i) => a + heroeDe(s, i).ataque, 0), l.length) * x.pct, 100));
+    if (s.fx) s.fx.push({ i: -1, t: "jugada", h: yo, de: l[1], de0: l[0], id, n: 1, trio: 1, a: c.enemigos.indexOf(e) });
+    const z = haz(s), antes = z.mejor, tipo = fxTipo; fxTipo = "remate2"; const uno = x.uno && e.hp > 0; if (uno) danar(s, e, d, log, "espectro"); else danarTodos(s, d, log, "espectro"); fxTipo = tipo; if (z.mejor > antes) z.con = "jugada:" + id;
+    log.push({ t: "jugada", m: `${x.nombre}, de ${l.map((i) => nombreDe(s, i)).join(", ").replace(/, ([^,]*)$/, " y $1")}: ${x.que}. ${d} de daño${uno ? "" : " a cada enemigo"}.`, h: null, id });
+    if (id === "CANTO3") { vivosGrupo(s).forEach((i) => curarHeroe(s, i, div(heroeDe(s, i).vidaMax * 12, 100))); aliados(s).forEach((i) => conHeroe(s, i, () => ganarEnergia(s, 10))); }
+    if (vivos(s).length) {
+      if (id === "YUNQUE3") aturdirHorda(s, 1, false, log); if (id === "FRAGUA3") quemarHorda(s, 2, cfg("dur_quemado")); if (id === "ALUD3") vivos(s).forEach((q) => { if (!esJefe(q)) q.desarme = Math.max(q.desarme || 0, 1); });
+      if (id === "FILO3" && e.hp > 0) { e.marcaP = Math.max(e.marca > 0 ? e.marcaP || 0 : 0, 25); e.marca = Math.max(e.marca || 0, 2); }
+    }
+    l.forEach((i) => { const h = haz(s, i); h.trios = (h.trios || 0) + 1; if (i === duenoDe(s)) anotarJugada(id); else premiar(s, { t: "jugada", v: id }, i); });
   }
 
   /* 0.14: s.fx junta los golpes de varios heroes seguidos para que la escena los repita en orden */
@@ -2221,9 +2386,12 @@
       if (r === "sin_turno") return { log, sinTurno: true };
       if (r === "no") return { log, sinTurno: true };
     } else if (accion === "esquivar") {
+      if (c.seda > 0) { c.seda = 0; log.push({ t: "bien", m: "Rompes la seda y quedas libre." }); }
       if (azar(s.probEsquiva) !== 0) {
         if (pd(s) === 5 && c.cargando) { c.cargando = 0; fxHorda(s, "esquivado", vivos(s)[0], activoDe(s)); log.push({ t: "bien", m: c.puerta ? "Cierras los ojos justo a tiempo: la mirada pasa de largo." : "Esquivas el aliento de fuego justo a tiempo." }); }
-        trazar(s, "TEMPLE", log);
+        if (c.mazo) { const q = vivos(s).find((x) => x.rey === "COLOSO"); c.mazo = 0; if (q) { fxHorda(s, "mazofalla", q, activoDe(s)); log.push({ t: "bien", m: "Te apartas a tiempo: los puños del Coloso se clavan en el piso vacío." }); } }
+        if (c.hondo && c.marcado === activoDe(s)) { const q = vivos(s).find((x) => x.gua === "CAVADOR"); c.hondo = 0; if (q) { q.desarme = Math.max(q.desarme || 0, 1); fxHorda(s, "saltafalla", q, activoDe(s)); log.push({ t: "bien", m: "Te apartas justo a tiempo: Grumm sale donde no hay nadie y pierde su próximo ataque." }); } }
+        trazar(s, "TEMPLE", log); contra = true;
         const e = vivos(s)[0];
         let d = s.ataque + cfg("bono_esquiva");
         d = critico(s, d, log);
@@ -2748,6 +2916,7 @@
     const c = s.combate;
     c.pjSilencio = 0;
     if (c.olvido) { c.olvido.t -= 1; if (c.olvido.t <= 0) { c.olvido = null; log.push({ t: "bien", m: "Vuelves a recordar tu habilidad." }); } }
+    if (c.seda > 0) { c.seda -= 1; if (!c.seda) log.push({ t: "bien", m: "La seda se deshace." }); }
     if (c.furia > 0) c.furia -= 1;
     if (c.sed > 0) c.sed -= 1;
     if (c.defCd > 0) c.defCd -= 1;
@@ -2761,6 +2930,7 @@
     if (brebYo(s, "CLARIDAD")) ganarEnergia(s, s.clase === "Berserker" ? cfg("breb_claridad_ira") : brebYo(s, "CLARIDAD"));
     s.inv.forEach((slot) => { if (slot && slot.cd > 0) slot.cd -= 1; });
     if (s.clase === "Mago") ganarEnergia(s, cfg("mente_arcana"));
+    if (rasgo(s, "ECO")) ganarEnergia(s, 8);
     // Accesorios que actuan cada 3 turnos
     if (c.turno % cfg("turnos_accesorio") === 0) {
       if (acc(s, "CREGEN") && s.vida < s.vidaMax) curar(s, acc(s, "CREGEN"), log, "Collar de Renovacion");
@@ -2822,7 +2992,7 @@
       if (c.veneno === 0) c.venAcum = 0;
     }
     if (c.quemado > 0 && c.queAcum > 0 && vivos(s).length) {
-      const d = cfg("dano_quemado") * c.queAcum;
+      const d = rasgo(s, "AGUA") ? Math.max(1, div(cfg("dano_quemado") * c.queAcum, 2)) : cfg("dano_quemado") * c.queAcum;
       fxTipo = "fuego";
       vivos(s).forEach((e) => danar(s, e, d, log, "estado"));
       fxTipo = null;
@@ -2855,6 +3025,7 @@
       if (s.clase === "Runista") golpe(conEco(s, div(s.ataque * valorCirculo(s, hc, "F"), 100)), "fuego", "Circulo de Fuego");
       if (s.clase === "Cantor") golpe(div(s.ataque * cancionEquipo(s, "REQUIEM"), 100), "luz", "Requiem");
     }, true);
+    lugarDelPiso(s, log);
     // Los atrapados se van soltando y la Senal de Caza se apaga
     c.enemigos.forEach((e) => {
       if (e.atrapado > 0) e.atrapado -= 1;
@@ -2995,11 +3166,14 @@
     const sil = c.hordaSil > 0;
     const n = nGrupo(s);
     const golpes = Array.from({ length: n }, () => ({ fis: 0, arq: 0, bomba: 0 }));
+    let eDano = 0, sDano = 0;
     // Bomba de Humo [Picaro]: protege a todo el grupo
     const humo = mejorDe(s, (hc, h) => (hc.humo > 0 ? humoPctDe(h) : 0));
     let fis = 0, arq = 0, nBase = 0, nCham = 0, cargado = 0;
     const unEnemigo = (e) => {
       e.turnos += 1;
+      const mazo = e.rey === "COLOSO" && c.mazo; if (mazo) c.mazo = 0;
+      const salta = e.gua === "CAVADOR" && c.hondo; if (salta) c.hondo = 0; if (e.gua === "CUARZO") c.espejo = 0;
       if (e.desarme > 0) {
         e.desarme -= 1;
         if (e.tipo === "B") nBase += 1;
@@ -3019,6 +3193,14 @@
         if (e.tipo === "C") nCham += 1;
         log.push({ t: "bien", m: `${e.nombre} ataca a ciegas entre el humo y falla.` });
         return;
+      }
+      if (salta) { /* sale de abajo: todo el golpe para el marcado; si ya cayo, para otro */
+        const v = vivosGrupo(s), i = v.includes(c.marcado) ? c.marcado : v[azar(v.length)]; fxHorda(s, "salta", e, i); golpes[i].fis += div(e.atk * SALTO, 100);
+        log.push({ t: "malo", m: `Grumm sale de abajo con las garras por delante${enGrupo(s) ? `, justo donde está ${nombreDe(s, i)}` : ""}.` }); return;
+      }
+      if (mazo) { /* los dos puños: a todo el grupo y a los espectros; la armadura si cuenta */
+        const d = div(e.atk * MAZO, 100); fxHorda(s, "mazo", e, -1); log.push({ t: "malo", m: "El Coloso descarga los dos puños: el piso entero salta." });
+        vivosGrupo(s).forEach((i) => { golpes[i].fis += d; }); if (enAlguno(s, (hc) => (hc.espectros || []).length > 0)) eDano += d; return;
       }
       if (e.tipo === "A") {
         if (e.estados.apunta) { arq += e.atk * 2; cargado = 1; e.estados.apunta = 0; log.push({ t: "enemigo", m: `${e.nombre} suelta su tiro cargado.` }); }
@@ -3047,7 +3229,6 @@
       if (e.estados.guardia) e.estados.guardia = 0;
       fis += e.atk;
     };
-    let eDano = 0, sDano = 0;
     vivos(s).forEach((e) => {
       const f0 = fis, a0 = arq;
       cargado = 0;
@@ -3139,18 +3320,7 @@
         }
       });
       const rey = c.enemigos.find((e) => e.tipo === "J" && e.hp > 0);
-      if (rey) {
-        c.turnoJefe += 1;
-        if (c.turnoJefe % 3 === 0 && vivos(s).length < 3) {
-          const nuevo = crearEnemigo(s, p, "B", false);
-          escalarEnemigo(s, nuevo);
-          descubrirEnemigo(s, nuevo);
-          nuevo.max = nuevo.hp = div(nuevo.max * 70, 100);
-          c.enemigos.push(nuevo);
-          fxHorda(s, "refuerzo", rey, c.enemigos.length - 1);
-          log.push({ t: "jefe", m: "Gorrash golpea su trono: un Orco acude a defenderlo." });
-        }
-      }
+      if (rey) turnoRey(s, rey, p, log);
       if (p.hab_piso === "V" && nBase && pct(cfg("prob_envenenar"))) {
         conHeroe(s, alAzarGrupo(s), () => {
           const hc = s.combate;
@@ -3174,7 +3344,9 @@
         }
       }
     }
-    if (!sil && c.extra === "guardian" && vivos(s).length) {
+    const deCueva = c.extra === "guardian" && vivos(s).find((e) => e.tipo === "W");
+    if (!sil && deCueva && deCueva.gua && deCueva.gua !== "GUARDIAN") turnoCueva(s, deCueva, log);
+    else if (!sil && c.extra === "guardian" && vivos(s).length) {
       conHeroe(s, alAzarGrupo(s), () => {
         if (s.combate.pjAturdido || !pct(cfg("prob_golpe_guardian"))) return;
         if (armadura(s, "casco", "LUCIDEZ")) log.push({ t: "info", m: "El Guardian te barre con la cola, pero tu casco te mantiene lucido." });
@@ -3227,8 +3399,8 @@
     return { tipo: "Q", nombre: "El Que Espera Abajo", hp, max: hp, atk: n(cfg("puerta_atk"), "atk"), spr: "Q", estados: {}, turnos: 0, desarme: 0, sang: 0, sangF: 0, afijo: null };
   }
   function llamarEco(s, log) {
-    const c = s.combate, d = c.enemigos[0], k = ["J", "W", "D"][azar(3)], hp = Math.max(1, div(d.max * cfg("puerta_eco_vida"), 100));
-    const e = { tipo: "Z", eco: k, nombre: { J: "Eco de Gorrash", W: "Eco del Guardian", D: "Eco de Ashkar" }[k], hp, max: hp, atk: div(d.atk * cfg("puerta_eco_atk"), 100), spr: { J: "RO", W: "W", D: "D" }[k], estados: {}, turnos: 0, desarme: 0, sang: 0, sangF: 0, afijo: null };
+    const c = s.combate, d = c.enemigos[0], k = ["J", "W", "D"][azar(3)], R = REYES[(s.reyes || []).slice(-1)[0]] || REYES.GORRASH, G = CUEVAS[(s.cuevas || []).slice(-1)[0]] || CUEVAS.GUARDIAN, hp = Math.max(1, div(d.max * cfg("puerta_eco_vida"), 100));
+    const e = { tipo: "Z", eco: k === "J" ? R.alma : k === "W" ? G.alma : k, nombre: { J: `Eco de ${R.corto}`.replace("de el ", "del "), W: G === CUEVAS.GUARDIAN ? "Eco del Guardian" : `Eco de ${G.corto}`, D: "Eco de Ashkar" }[k], hp, max: hp, atk: div(d.atk * cfg("puerta_eco_atk"), 100), spr: { J: R.spr, W: G.spr, D: "D" }[k], estados: {}, turnos: 0, desarme: 0, sang: 0, sangF: 0, afijo: null };
     c.enemigos = [d, ...c.enemigos.slice(1).filter((x) => x.hp > 0), e]; fxHorda(s, "eco", e, -1); log.push({ t: "jefe", m: `Algo que ya venciste vuelve a levantarse: ${e.nombre}.` });
   }
   function olvidar(s, log) {
@@ -3379,6 +3551,8 @@
     for (let i = 0; i < nGrupo(s); i++) sab = Math.max(sab, armadura(heroeDe(s, i), "casco", "SABIDURIA"));
     if (sab) xp = div(xp * (100 + sab), 100);
     if (COL.logros.bestias && !s.sinVentajas) xp = div(xp * 110, 100);
+    if (rasgo(s, "HUELLAS")) xp = div(xp * 115, 100);
+    if (rasgo(s, "VETA")) oroBase = div(oroBase * 140, 100);
     if (c.cant === 3) { logro("horda"); premiar(s, { t: "logro", v: "horda" }); }
     // El oro: cada heroe gana lo que ganaria solo [con su Codicia y su anillo de Fortuna]
     let oroPrimero = 0;
@@ -3386,7 +3560,7 @@
       let oro = oroBase;
       const extraOro = valorDe(s, "CODICIA") + acc(s, "RFORTUNA");
       if (extraOro) oro = div(oro * (100 + extraOro), 100);
-      s.oro += oro;
+      s.oro += oro; if (rasgo(s, "HAMBRE") && !s.caido && s.vida > 0) curar(s, div(s.vidaMax * 15, 100), log, "Tierra hambrienta");
       if (i === 0) oroPrimero = oro;
       s.recompensa = { oro, xp, elites: c.elites, extra: c.extra };
       // Botin al azar: 1 de cada 6 hordas suelta una pocion, un elixir o un antidoto
@@ -3443,10 +3617,10 @@
       if (pct(cfg("prob_pagina"))) encontrarPagina(s);
       cadaHeroe(s, (i) => {
         const k = ks[i];
-        s.cofre = generarCofre(s, 0, "tienda", "piso", k && k.ok ? 1 : 0);
+        const abre = () => generarCofre(s, 0, "tienda", "piso", (k && k.ok ? 1 : 0) + (rasgo(s, "TALLER") ? 1 : 0)); s.cofre = i ? fijo(s, `cofre h${i}`, abre) : abre(); /* en el desafio, el cofre del companero no depende de lo que saco el tuyo */
         s.cofre.contrato = k;
         s.cofre.resumen = { ...s.registroPiso, hordas: s.hordasTotal };
-        if (s.jura) s.cofre.resumen.honor = honorPorPiso(s.jura, s.dificultad);
+        if (s.jura) s.cofre.resumen.honor = honorPorPiso(s.jura, s.dificultad, s.semJ);
       });
       if (c.rastro) cadaHeroe(s, () => { const l = s.cofre; s.cofre = unirCofre(l, generarCofre(s, 1, "tienda", "piso")); s.cofre.contrato = l.contrato; s.cofre.resumen = l.resumen; });
       s.escena = "cofre";
@@ -3484,7 +3658,7 @@
     }
     s.vida = 0;
     s.caido = true;
-    if (c) { c.espectros = []; c.trampas = []; c.circulo = null; c.pjAturdido = 0; c.pjSilencio = 0; c.venenoPj = 0; c.venPjAcum = 0; c.breb = null; c.desafio = 0; }
+    if (c) { c.espectros = []; c.trampas = []; c.circulo = null; c.pjAturdido = 0; c.pjSilencio = 0; c.seda = 0; c.venenoPj = 0; c.venPjAcum = 0; c.breb = null; c.desafio = 0; }
     log.push({ t: "malo", m: "Caes. Un aliado puede levantarte con una Pocion [o con la Pocion de Campo]." });
     return false;
   }
@@ -3784,12 +3958,12 @@
 
   /* ------------------------------------------------------------ HAZANAS [0.30]: logros por como ganaste. Dan un titulo, no ventajas: el balance queda igual */
   const HAZANAS = {
-    SECO: { titulo: "sin una gota", nombre: "Sin una gota", como: "Vence a Gorrash sin beber pociones en ese piso" },
+    SECO: { titulo: "sin una gota", nombre: "Sin una gota", como: "Vence al jefe del piso 3 sin beber pociones en ese piso" },
     INTACTO: { titulo: "piel de granito", nombre: "Piel de granito", como: "Vence una horda de 3 sin perder vida" },
     FILO: { titulo: "en pie hasta el final", nombre: "Al filo", como: "Gana una pelea con 10% de vida o menos" },
     RAYO: { titulo: "manos de rayo", nombre: "Manos de rayo", como: "Vence una horda de 3 en 2 turnos" },
     ELITES: { titulo: "rompeélites", nombre: "Rompeélites", como: "Vence una horda con 2 élites o más" },
-    CUEVA: { titulo: "llave de la cueva", nombre: "La cueva vacía", como: "Vence al Guardián de la Cueva" },
+    CUEVA: { titulo: "llave de la cueva", nombre: "La cueva vacía", como: "Vence al jefe de la cueva del piso 4" },
     DIENTES: { titulo: "abrecofres", nombre: "No era un cofre", como: "Vence a un Mímico" },
     GOLPE: { titulo: "mano pesada", nombre: "Mano pesada", como: "Quita {n} de vida o más de un solo golpe" },
     PULMONES: { titulo: "pulmones de hierro", nombre: "Pulmones de hierro", como: "Vence a Ashkar sin que te toque su aliento" },
@@ -3804,11 +3978,15 @@
     CAMINOS: { titulo: "de los diez caminos", nombre: "Diez caminos", como: "Vence a Ashkar con las 10 clases" },
     TRIPLE: { titulo: "tres veces jurado", nombre: "Tres veces jurado", como: "Vence a Ashkar con 3 juramentos a la vez" },
     JURADO: { titulo: "guardián del yunque", nombre: "Ocho palabras cumplidas", como: "Vence a Ashkar al menos una vez con cada uno de los 8 juramentos" },
+    PALABRA: { titulo: "de palabra firme", nombre: "El juramento de la semana", como: "Vence a Ashkar con el juramento de la semana" },
+    CAVERNA: { titulo: "de la cueva honda", nombre: "Nadie duerme aquí", como: "Vence a los tres de la cueva: el Guardián, la Reina de Cuarzo y Grumm" },
+    TRONO: { titulo: "vaciatronos", nombre: "El trono vacío", como: "Vence a los tres dueños del trono de huesos: Gorrash, el Coloso y la Tejedora" },
     COMPAS: { titulo: "de un solo puño", nombre: "Un solo puño", como: "Descubre las 10 jugadas entre dos héroes" },
+    TRESVOCES: { titulo: "de tres voces", nombre: "Tres voces", como: "Descubre las 5 jugadas de tres héroes" },
     SEMANA: { titulo: "constancia enana", nombre: "Constancia enana", como: "Juega el desafío del día 7 días seguidos" },
   };
   const GOLPE_PESADO = 250; HAZANAS.GOLPE.como = HAZANAS.GOLPE.como.replace("{n}", GOLPE_PESADO);
-  function hazana(id) { const h = COL.hazanas || (COL.hazanas = {}); if (h[id]) return; h[id] = 1; COL.recientes.push({ tipo: "logro", txt: `Hazaña: ${HAZANAS[id].nombre}. Ganas el título "${HAZANAS[id].titulo}".` }); }
+  function hazana(id) { const h = COL.hazanas || (COL.hazanas = {}); if (h[id]) return; const k = id.slice(2), nuevo = APP && id[1] === "_" && ASPECTOS[k] && completo() && !tieneAspecto(k); h[id] = 1; if (nuevo) aviso(`Aspecto nuevo: ${ASPECTOS[k].nombre}. Póntelo en Tus héroes.`); COL.recientes.push({ tipo: "logro", txt: `Hazaña: ${HAZANAS[id].nombre}. Ganas el título "${HAZANAS[id].titulo}".` }); }
   const clasesVencedoras = () => CLASES.filter((k) => (COL.hazanas || {})["C_" + k]);
   /* se mira al ganar cada pelea, antes de repartir premios: primero el heroe de este celular; los invitados cobran las suyas en el de ellos */
   function mirarHazanas(s) {
@@ -3819,18 +3997,21 @@
     avanzarReto(l);
     l.forEach((id) => {
       if (id === "PUERTA") COL.paginas[16] = 1;
+      if (id.startsWith("D_")) { const k = id.slice(2), h = COL.hazanas || (COL.hazanas = {}); if (!CLASES.includes(k) || h[id]) return; const antes = tieneAspecto(k); h[id] = 1; if (!antes && tieneAspecto(k)) COL.recientes.push({ tipo: "logro", txt: `Aspecto nuevo para tu héroe: ${ASPECTOS[k].nombre}. Póntelo en Equipo.` }); return; }
+      if (id.startsWith("T_")) { const de = [[REYES, "TRONO"], [CUEVAS, "CAVERNA"]].find(([T]) => Object.keys(T).includes(id.slice(2))); if (!de) return; const h = COL.hazanas || (COL.hazanas = {}); h[id] = 1; if (Object.keys(de[0]).every((k) => h["T_" + k])) hazana(de[1]); return; }
       if (id.startsWith("C_")) { if (!CLASES.includes(id.slice(2))) return; (COL.hazanas = COL.hazanas || {})[id] = 1; if (clasesVencedoras().length === CLASES.length) hazana("CAMINOS"); } else if (Object.keys(HAZANAS).includes(id)) hazana(id);
     });
   }
   function hazanasDe(s, i) {
     const l = [], hazana = (id) => l.push(id), c = s.combate, h = heroeDe(s, i), z = haz(s, i), antes = i ? (c.recibidoG || [])[i] : c.recibidoAntes, jefe = (t) => c.enemigos.some((e) => e.tipo === t);
+    c.enemigos.forEach((e) => { if (e.tipo === "J") l.push("T_" + (REYES[e.rey] ? e.rey : "GORRASH")); if (e.tipo === "W") l.push("T_" + (CUEVAS[e.gua] ? e.gua : "GUARDIAN")); });
     if (jefe("J") && s.registroPiso && !s.registroPiso.pociones) hazana("SECO"); if (c.cant === 3 && !c.extra && antes !== undefined && z.recibido === antes) hazana("INTACTO"); if (c.cant === 3 && !c.extra && c.turno <= 1) hazana("RAYO");
     if (h.vida > 0 && h.vida * 10 <= h.vidaMax) hazana("FILO"); if (c.elites >= 2) hazana("ELITES"); if (c.extra === "guardian") hazana("CUEVA"); if (c.extra === "mimic") hazana("DIENTES"); if (z.mejor >= GOLPE_PESADO) hazana("GOLPE");
     if (c.extra === "puerta") hazana("PUERTA");
     if (!esFinal(s) || c.extra) return l;
     if (!c.quemo) hazana("PULMONES"); if (!(i ? (s.hazanas.comproG || {})[i] : s.hazanas.compro) && !s.hazanas.parcial) hazana("AUSTERO"); if (nGrupo(s) >= 3 && !c.cayo) hazana("JUNTOS"); if (s.sinVentajas) hazana("PURO"); if (s.dificultad >= 2) hazana("DURO"); if (s.dificultad >= 3) hazana("PESADILLA");
     if (["arma", "casco", "pechera", "botas"].some((p) => ((h[p] || {}).runa || {}).niv >= 4)) l.push("R_RUNA");
-    hazana("C_" + h.clase); return l;
+    if (s.dificultad >= 2) l.push("D_" + h.clase); hazana("C_" + h.clase); return l;
   }
   const gasto = (s) => { haz(s); const i = activoDe(s); if (i === 0) s.hazanas.compro = 1; else (s.hazanas.comproG = s.hazanas.comproG || {})[i] = 1; };
 
@@ -3841,7 +4022,7 @@
   let APP = false;
   const GRATIS = ["Guerrero", "Mago", "Picaro"], PISOS_GRATIS = 3, PRIMERA_DEL_DIA = 20;
   const RETOS = {
-    Paladin: { esq: 150, meta: 2, sena: "SECO", txt: "Vence a Gorrash sin beber pociones en ese piso, en 2 partidas" },
+    Paladin: { esq: 150, meta: 2, sena: "SECO", txt: "Vence al jefe del piso 3 sin beber pociones en ese piso, en 2 partidas" },
     Berserker: { esq: 150, meta: 1, sena: "DURO", txt: "Vence a Ashkar en Difícil o Pesadilla" },
     Cazadora: { esq: 220, meta: 3, sena: "CUEVA", txt: "Vence 3 veces al Guardián de la Cueva" },
     Alquimista: { esq: 220, meta: 4, sena: "R_RECETA", txt: "Forja 4 objetos combinados, sumando todas tus partidas" },
@@ -3875,6 +4056,27 @@
     const n = esquirlasPorPiso(s); s.esq = (s.esq || 0) + n; sumarEsquirlas(n); premiar(s, { t: "esq", v: n });
     if (s.piso === 10 && s.dificultad >= 2) { avanzarReto(["R_HONDO"]); premiar(s, { t: "hazanas", v: "R_HONDO" }); }
   }
+  /* ---- 0.41: ASPECTOS. Solo cambian como se ve el heroe. En la web completa estan todos; en la app se regala uno al comprar
+   * [COL.paso.asp] y los otros se ganan venciendo a Ashkar con ese heroe. Cual lleva puesto se guarda en los ajustes de cada celular */
+  const ASPECTOS = {
+    Guerrero: { nombre: "Piel de Lobo", txt: "Bajó con frío y subió con abrigo. Del lobo no quiere hablar." },
+    Mago: { nombre: "Luna Vieja", txt: "El aprendiz, sesenta años después. La luna del sombrero todavía crece y mengua." },
+    Picaro: { nombre: "Cráneo de Cuervo", txt: "La máscara la encontró en las Criptas. Las plumas llegaron solas." },
+    Paladin: { nombre: "Alba de Hierro", txt: "La armadura que usó el primer Paladín de Valdren, la noche en que no amaneció.", reto: 1 },
+    Berserker: { nombre: "Ceniza Roja", txt: "Se pintó con la ceniza de Ashkar. Todavía está tibia.", reto: 1 },
+    Cazadora: { nombre: "Reina del Musgo", txt: "El bosque de abajo la dejó pasar. Ella lo dejó crecer.", reto: 1 },
+    Alquimista: { nombre: "Doctor Cobre", txt: "Después de la tercera explosión, decidió trabajar con escafandra.", reto: 1 },
+    Nigromante: { nombre: "Novio de la Tumba", txt: "Llegó tarde a una boda, hace trescientos años. Sigue vestido.", reto: 1 },
+    Runista: { nombre: "Guardiana de Thrain", txt: "Las runas le subieron por los brazos y le encendieron el pelo.", reto: 1 },
+    Cantor: { nombre: "Coro de Invierno", txt: "Cantó tan hondo que el aliento se le quedó en la barba, helado.", reto: 1 },
+  };
+  /* reto = vencer a Ashkar con esa clase en Dificil o Pesadilla, tambien en la web. COL.hazanas["D_" + clase] */
+  const tieneAspecto = (k) => (ASPECTOS[k] || {}).reto ? completo() && !!(COL.hazanas || {})["D_" + k] : !!ASPECTOS[k] && (!APP || (!!paso().pago && (!!COL.fundador || paso().asp === k || !!(COL.hazanas || {})["C_" + k])));
+  const llevaAspecto = (k) => tieneAspecto(k) && !!((COL.ajustes || {}).aspectos || {})[k];
+  const ponerAspecto = (k, si) => { if (!tieneAspecto(k)) return false; const a = COL.ajustes.aspectos || (COL.ajustes.aspectos = {}); if (si) a[k] = 1; else delete a[k]; return true; };
+  const regalarAspecto = (k) => { const p = paso(); if (!p.pago || p.asp || !ASPECTOS[k] || ASPECTOS[k].reto || tieneAspecto(k)) return false; p.asp = k; ponerAspecto(k, true); return true; };
+  /* en plena partida. En una sala, el del invitado lo cambia quien manda */
+  const vestirHeroe = (s, si) => { if (+si && ASPECTOS[s.clase]) s.asp = 1; else delete s.asp; };
   const comprado = () => { paso().pago = 1; };
   const regalar = (k) => { const p = paso(); if (!p.pago || p.regalo || !RETOS[k] || abierta(k)) return false; p.regalo = k; if (p.busca === k) p.busca = ""; return true; };
   const buscar = (k) => { if (!completo() || !RETOS[k] || abierta(k)) return false; paso().busca = k; return true; };
@@ -3886,19 +4088,34 @@
   /* la clase cambia cada dia y no se repite hasta que pasan las 10; de lunes a viernes Normal, el fin de semana Dificil */
   function desafio(fecha = hoy()) {
     const n = numDia(fecha), vuelta = Math.floor(n / CLASES.length), o = { n: revuelve("orden" + vuelta) }, r = fila(o), l = CLASES.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
-    const obj = String(T.lista_obj_2).split(" "), sem = (n + 4) % 7; return { fecha, clase: l[n % CLASES.length], dificultad: sem === 0 || sem === 6 ? 2 : 1, regalo: obj[revuelve("regalo" + fecha) % obj.length] };
+    const obj = String(T.lista_obj_2).split(" "), sem = (n + 4) % 7; return { fecha, clase: l[n % CLASES.length], dificultad: sem === 0 || sem === 6 ? 2 : 1, regalo: obj[revuelve("regalo" + fecha) % obj.length], ...jugadaDelDia(fecha, l[n % CLASES.length]) };
+  }
+  /* 0.44: el desafio trae un companero IA y pide una jugada entre los dos. Solo entran las que salen con las dos primeras habilidades, para que
+   * se pueda hacer desde el piso 1. abre y remata = { clase, accion, op }: quien hace que. tuya = 1 si abres tu, 0 si rematas */
+  const JUGADA_PTS = 150, JUGADA_MAX = 5;
+  function maneras(tabla, clase, tipo) { const l = []; ["habilidad", "hab2"].forEach((a) => { const x = (tabla[clase] || {})[a]; if (x && typeof x === "object") Object.keys(x).forEach((op) => { if (tipo.includes(x[op])) l.push({ clase, accion: a, op }); }); else if (x && tipo.includes(x)) l.push({ clase, accion: a, op: "" }); }); return l; }
+  function jugadaDelDia(fecha, clase) {
+    const por = {}; Object.keys(JUGADAS).forEach((id) => { const j = JUGADAS[id], fin = j.remata.split(" ").filter((r) => r !== "DEFINITIVA"); CLASES.forEach((otra) => { if (otra === clase) return;
+      [[clase, otra, 1], [otra, clase, 0]].forEach(([a, b, tuya]) => { const x = maneras(ABRE, a, [j.abre])[0], y = maneras(REMATA, b, fin)[0]; if (x && y) (por[id] = por[id] || []).push({ jugada: id, socio: otra, abre: x, remata: y, tuya }); }); }); });
+    const ids = Object.keys(por), id = ids[revuelve("jugada" + fecha) % ids.length], l = por[id]; return l[revuelve("socio" + fecha) % l.length];
+  }
+  /* lo que le toca al companero para que la jugada del dia salga: null si no es turno de ayudar */
+  function parteDelSocio(s) { const d = s.diario; if (!d || !d.j || (d.hechas || 0) >= JUGADA_MAX || s.control !== "ia" || s.clase !== d.j.socio) return null; return d.j.tuya ? d.j.remata : d.j.abre; }
+  function anotarDelDia(s, id, log) {
+    const d = s.diario; if (!d || !d.j || d.j.jugada !== id || (d.hechas || 0) >= JUGADA_MAX) return; d.hechas = (d.hechas || 0) + 1;
+    log.push({ t: "jugada", m: `Jugada del día: ${d.hechas} de ${JUGADA_MAX}. +${JUGADA_PTS} puntos.`, h: null });
   }
   const dias = () => (COL.diario || (COL.diario = {}));
   /* el primer intento del dia es el que cuenta; los demas son practica */
   function nuevoDiario(fecha = hoy()) {
-    const d = desafio(fecha), s = nuevaPartida(d.clase, d.dificultad, false, true, null); s.diario = { fecha, fila: { n: revuelve("pelea" + fecha) }, cuenta: !dias()[fecha] };
+    const d = desafio(fecha), s = nuevaPartida(d.clase, d.dificultad, false, true, [{ clase: d.socio, control: "ia" }]); s.diario = { fecha, fila: { n: revuelve("pelea" + fecha) }, cuenta: !dias()[fecha], j: { jugada: d.jugada, socio: d.socio, abre: d.abre, remata: d.remata, tuya: d.tuya }, hechas: 0 };
     if (s.diario.cuenta) dias()[fecha] = { p: 0, piso: 1, clase: d.clase, dif: d.dificultad, sigue: 1 };
     darObjeto(s, d.regalo); recalcular(s); s.vida = s.vidaMax; if (s.clase !== "Berserker") s.energia = s.energiaMax; const l = Object.keys(dias()).sort(); while (l.length > 40) delete dias()[l.shift()]; return s;
   }
-  /* 1000 por piso superado, 25 por enemigo, y cada turno resta 5: gana quien baja mas, y a igual piso, quien pelea mejor */
-  const puntosDiario = (s) => (s.diario && s.diario.puntos !== undefined ? s.diario.puntos : Math.max(0, (s.piso - 1 + (s.escena === "victoria_final" ? 1 : 0)) * 1000 + (s.sellada ? 2000 : 0) + s.estadisticas.enemigos * 25 - haz(s, 0).turnos * 5));
+  /* 1000 por piso superado, 25 por enemigo, 150 por cada jugada del dia [hasta 5], y cada turno resta 5: gana quien baja mas, y a igual piso, quien pelea mejor */
+  const puntosDiario = (s) => (s.diario && s.diario.puntos !== undefined ? s.diario.puntos : Math.max(0, (s.piso - 1 + (s.escena === "victoria_final" ? 1 : 0)) * 1000 + (s.sellada ? 2000 : 0) + s.estadisticas.enemigos * 25 + (s.diario && s.diario.hechas || 0) * JUGADA_PTS - haz(s, 0).turnos * 5));
   function cerrarDiario(s, acabo = true) {
-    if (!s.diario) return; delete s.diario.puntos; const total = puntosDiario(s); if (acabo) s.diario.puntos = total; if (!s.diario.cuenta) return; const d = dias()[s.diario.fecha] || {}; dias()[s.diario.fecha] = { ...d, p: total, piso: s.piso, clase: s.clase, dif: s.dificultad, gano: d.gano || (s.piso > 5 || s.escena === "victoria_final" ? 1 : 0), sigue: acabo ? 0 : 1 };
+    if (!s.diario) return; delete s.diario.puntos; const total = puntosDiario(s); if (acabo) s.diario.puntos = total; if (!s.diario.cuenta) return; const d = dias()[s.diario.fecha] || {}; dias()[s.diario.fecha] = { ...d, p: total, piso: s.piso, clase: s.clase, dif: s.dificultad, j: s.diario.hechas || 0, gano: d.gano || (s.piso > 5 || s.escena === "victoria_final" ? 1 : 0), sigue: acabo ? 0 : 1 };
     if (rachaDiaria() >= 7) hazana("SEMANA");
   }
   function rachaDiaria(fecha = hoy()) { const v = new Set(Object.keys(dias()).filter((f) => dias()[f].p > 0 || !dias()[f].sigue).map(numDia)); let n = numDia(fecha), r = 0; if (!v.has(n)) n--; while (v.has(n)) { r++; n--; } return r; }
@@ -4121,7 +4338,8 @@
     const orden = s.clase === "Alquimista" ? ["def", "a3", "hab", "pas", "a2", "attr"]
       : s.clase === "Nigromante" ? ["def", "hab", "a3", "pas", "a2", "attr"]
         : ["Cazadora", "Runista", "Cantor"].includes(s.clase) ? ["def", "a2", "hab", "pas", "a3", "attr"] : IA_PUNTOS;
-    const o = orden.map((id) => ops.find((x) => x.id === id)).find(Boolean) || ops.find((x) => x.id === "attr") || ops[0];
+    const parte = parteDelSocio(s), id1 = parte ? (parte.accion === "hab2" ? "a2" : "hab") : ""; /* primero, lo que pide la jugada del dia */
+    const o = (id1 && !s[id1 + "R"] ? [id1] : []).concat(orden).map((id) => ops.find((x) => x.id === id)).find(Boolean) || ops.find((x) => x.id === "attr") || ops[0];
     elegirPunto(s, o.id);
   }
   function iaNigromante(s, a) {
@@ -4131,7 +4349,7 @@
     if (a === "atacar" && !c.espectros.length && puedeHabilidad(s)) a = "habilidad";
     if (a === "habilidad" && c.espectros.length >= (s.tal.legion ? 2 : 1) && c.espectros[0].t > 1) a = "atacar";
     if (a !== "habilidad") return a;
-    const pref = s.vida < s.vidaMax * 0.5 ? ["C3", "C1", "N4", "N2", "B4"] : jefe ? ["J", "W", "X", "A4", "A2", "B3", "B4"] : vivos(s).length >= 3 ? ["B1", "B3", "J", "A4", "A2"] : ["J", "X", "A4", "A2", "B3", "B4", "N4"];
+    const pref = s.vida < s.vidaMax * 0.5 ? ["C3", "C1", "N4", "N2", "JC", "WR", "B4"] : jefe ? ["J", "JC", "JT", "W", "WG", "X", "WR", "A4", "A2", "B3", "B4"] : vivos(s).length >= 3 ? ["B1", "B3", "J", "JT", "JC", "WG", "A4", "A2"] : ["J", "JC", "JT", "WG", "X", "WR", "A4", "A2", "B3", "B4", "N4"];
     for (const k of pref) { const i = s.almas.indexOf(k); if (i >= 0) return "habilidad:" + i; }
     return s.almas.length >= maxAlmas(s) ? "habilidad:0" : "habilidad:ESQ";
   }
@@ -4238,6 +4456,15 @@
       const j = jugadasListas(s).filter((x) => x.ok && x.accion !== "definitiva" && (s.clase !== "Berserker" || s.vida > s.vidaMax * 0.3)).sort((x, y) => y.n - x.n)[0];
       if (j && (a !== "definitiva" || heroeDe(s, j.de).control !== "ia")) a = j.accion + (j.op ? ":" + j.op : "");
     }
+    const parte = parteDelSocio(s); /* 0.44: el companero abre la jugada del dia si no hay otra abertura suya esperando, o la remata si ya le abriste */
+    if (parte && !/^(pocion|campo|frasco|activo)/.test(a) && (habilidades(s).find((h) => h.accion === parte.accion) || {}).ok) {
+      const mia = (s.combate.abre || {})[activoDe(s)], lista = jugadaCon(s, parte.accion, parte.op), op = parte.op ? ":" + parte.op : s.clase === "Nigromante" && parte.accion === "habilidad" ? ":ESQ" : "";
+      if (s.diario.j.tuya ? lista && lista.id === s.diario.j.jugada : !mia || s.combate.turno - mia.r > 1) a = parte.accion + op;
+    }
+    if (s.combate.espejo && a === "atacar") a = "esquivar"; /* 0.45: ante los espejos no se golpea; el marcado por Grumm se aparta */
+    if (s.combate.hondo && s.combate.marcado === activoDe(s) && !/^(pocion|campo|frasco)/.test(a)) a = "esquivar";
+    if (s.combate.mazo && !/^(pocion|campo|frasco)/.test(a)) a = "esquivar"; /* 0.44 */
+    else if (s.combate.seda > 1 && /^(atacar|hab|def)/.test(a)) a = "esquivar";
     if (pd(s) === 5 && s.combate.cargando) a = "esquivar"; // 0.20: tambien los dragones del Abismo [pisos 10, 15...]
     return a;
   }
@@ -4330,6 +4557,9 @@
     CLASES, INFO_CLASE, DIFICULTAD, AFIJOS,
     talento, talentoPendiente, elegirTalento, salirIntro, decidirContrato, decidirGuardian, textoContrato,
     crearEvento, resolverEvento, comprarNell, cerrarEvento, pocionPasillo, comprarFragmento, compararObjeto, compararReceta, objetoReceta,
+    ASPECTOS, tieneAspecto, llevaAspecto, ponerAspecto, regalarAspecto, vestirHeroe,
+    RASGOS, fijarRasgo, TRIOS,
+    REYES, reyDe, fijarRey, CUEVAS, cuevaDe, fijarCueva, ESPEJO, juraSemana, JUGADA_PTS, JUGADA_MAX, SEDA,
     JUGADAS, ABERTURAS, REMATES, ABRE, REMATA, CADENA_MAX, aberturas, jugadaCon, jugadasListas, usarJugadas,
     usarEdicion, esApp, completo, abierta, porGanar, saldoEsq, heroeListo, paso, RETOS, GRATIS, PISOS_GRATIS, PRIMERA_DEL_DIA, esquirlasPorPiso, comprado, regalar, buscar, liberar,
     cobrarPremios, usarColeccion, coleccion: () => COL, contarColeccion, LOGROS, descubrir, encontrarPagina, registrarRecord,

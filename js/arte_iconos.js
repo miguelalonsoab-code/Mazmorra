@@ -57,6 +57,66 @@
       hab2: ["rojo", "..p....p....|...pw...pw..|....pw...pw.|....ppw..ppw|.....pw...pw|.....pw...pw|.....pw...pw|....ppw..ppw|....pw...pw.|...pw...pw..|..p....p....|............"],
       hab3: ["gris", "pppppppppppp|pPPPPPPPPPPp|pPPPPyyyPPPp|pPPPPyPyPPPp|pPPPPyPPPPPp|pPPPPyPPPPPp|.pPyyyPPPPp.|.pPyyyPPPPp.|..pPyPPPPp..|...pPPPPp...|....pPPp....|.....pp....."],
       definitiva: ["lila", "y....yy....y|.y...yy...y.|.....yyw....|.....yywww..|.....yy.ww..|yy...yy..w.y|.....yy.....|..yyyyy.....|.yywyyy.....|.yyyyyy...y.|..yyyy.....y|y....pp....."] },
+    /* 0.42: los rasgos del piso */
+    Rasgo: {
+      AGUA: ["mar", "............|............|..cc....cc..|.cwwc..cwwc.|cwCCwccwCCwc|wCCCCwwCCCCw|CCCCCCCCCCCC|.cc....cc...|cwwc..cwwc.c|CCCwccwCCwcw|CCCCwwCCCCwC|CCCCCCCCCCCC"],
+      ESPORAS: ["verde", "..g......g..|......g.....|.g..gggg..g.|...gGGGGg...|..gGwGGwGg..|.gGGGGGGGGg.|.gGwGGwGGGg.|..gggggggg..|....nnnn....|....nNNn....|....nNNn....|...nnNNnn..."],
+      DERRUMBE: ["gris", "WWWWWWWWWWWW|ssWsssWssWss|.s..ss...s..|............|..WWs.......|..Wsss...W..|...ss...WWs.|.......Wsss.|.....s..sss.|..W.........|.Wss....WWs.|WssssWWsssss"],
+      VETA: ["oro", "ss....y...ss|sss..ywy..ss|ssss..y..sss|..sssyyssss.|...syowyss..|..ssyyoyss..|.sssyyyysss.|ssyyssyyosss|sywyo.ssyyss|syyo...syoys|ss.y....sy.s|s.ywy....s.."],
+      PENUMBRA: ["lila", ".....W......|.....s......|....ss......|...s........|...ss.......|.....s......|....kkkk....|....mmmm....|.....mm.....|.....mm.....|.....mM.....|.....MM....."],
+      TAMBORES: ["rojo", ".n........n.|..n......n..|...n....n...|..nnnnnnnn..|.nNNNNNNNNn.|.rnnnnnnnnr.|.ryrryrryrr.|.rryrryrryr.|.ryrryrryrr.|.rryrryrryr.|..rrrrrrrr..|............"],
+      ECO: ["naranja", "....y..y....|..y..oo..y..|.....oy.....|WWWWWWWWWW..|WssssssssWWW|.ssssssssss.|...ssssss...|....ssss....|....ssss....|...ssssss...|..WWWWWWWW..|..ssssssss.."],
+      HAMBRE: ["rojo", "............|..w.w..w.w..|.nwnwnnwnwn.|nrrrrrrrrrrn|nrRRRRRRRRrn|rRkkkkkkkkRr|rRkkkkkkkkRr|nrRRRRRRRRrn|nrrrrrrrrrrn|.nwnwnnwnwn.|..w.w..w.w..|............"],
+      HUELLAS: ["hueso", ".k..k..k....|.k..k..k....|.kk.k.kk....|..kkkkk.....|..kkkkk.k..k|...kkk..k..k|........kk.k|.........kkk|.........kkk|..k..k....k.|..k..k......|..kkkk......"],
+      TALLER: ["azul", "..WWWWWW....|..WssssWW...|..WssssWWW..|..WWWWWW....|....mm......|....mm...yy.|....mm..yoy.|....mm.yoy..|....mm..y...|....mM......|....MM......|.nnnnnnnnnn."] },
+    /* 0.42: los rasgos del piso */
+    Rasgo: {
+      AGUA: ["mar", "............|............|..cc....cc..|.cwwc..cwwc.|cwCCwccwCCwc|wCCCCwwCCCCw|CCCCCCCCCCCC|.cc....cc...|cwwc..cwwc.c|CCCwccwCCwcw|CCCCwwCCCCwC|CCCCCCCCCCCC"],
+      ESPORAS: ["verde", "..g......g..|......g.....|.g..gggg..g.|...gGGGGg...|..gGwGGwGg..|.gGGGGGGGGg.|.gGwGGwGGGg.|..gggggggg..|....nnnn....|....nNNn....|....nNNn....|...nnNNnn..."],
+      DERRUMBE: ["gris", "WWWWWWWWWWWW|ssWsssWssWss|.s..ss...s..|............|..WWs.......|..Wsss...W..|...ss...WWs.|.......Wsss.|.....s..sss.|..W.........|.Wss....WWs.|WssssWWsssss"],
+      VETA: ["oro", "ss....y...ss|sss..ywy..ss|ssss..y..sss|..sssyyssss.|...syowyss..|..ssyyoyss..|.sssyyyysss.|ssyyssyyosss|sywyo.ssyyss|syyo...syoys|ss.y....sy.s|s.ywy....s.."],
+      PENUMBRA: ["lila", ".....W......|.....s......|....ss......|...s........|...ss.......|.....s......|....kkkk....|....mmmm....|.....mm.....|.....mm.....|.....mM.....|.....MM....."],
+      TAMBORES: ["rojo", ".n........n.|..n......n..|...n....n...|..nnnnnnnn..|.nNNNNNNNNn.|.rnnnnnnnnr.|.ryrryrryrr.|.rryrryrryr.|.ryrryrryrr.|.rryrryrryr.|..rrrrrrrr..|............"],
+      ECO: ["naranja", "....y..y....|..y..oo..y..|.....oy.....|WWWWWWWWWW..|WssssssssWWW|.ssssssssss.|...ssssss...|....ssss....|....ssss....|...ssssss...|..WWWWWWWW..|..ssssssss.."],
+      HAMBRE: ["rojo", "............|..w.w..w.w..|.nwnwnnwnwn.|nrrrrrrrrrrn|nrRRRRRRRRrn|rRkkkkkkkkRr|rRkkkkkkkkRr|nrRRRRRRRRrn|nrrrrrrrrrrn|.nwnwnnwnwn.|..w.w..w.w..|............"],
+      HUELLAS: ["hueso", ".k..k..k....|.k..k..k....|.kk.k.kk....|..kkkkk.....|..kkkkk.k..k|...kkk..k..k|........kk.k|.........kkk|.........kkk|..k..k....k.|..k..k......|..kkkk......"],
+      TALLER: ["azul", "..WWWWWW....|..WssssWW...|..WssssWWW..|..WWWWWW....|....mm......|....mm...yy.|....mm..yoy.|....mm.yoy..|....mm..y...|....mM......|....MM......|.nnnnnnnnnn."] },
+    /* 0.42: los rasgos del piso */
+    Rasgo: {
+      AGUA: ["mar", "............|............|..cc....cc..|.cwwc..cwwc.|cwCCwccwCCwc|wCCCCwwCCCCw|CCCCCCCCCCCC|.cc....cc...|cwwc..cwwc.c|CCCwccwCCwcw|CCCCwwCCCCwC|CCCCCCCCCCCC"],
+      ESPORAS: ["verde", "..g......g..|......g.....|.g..gggg..g.|...gGGGGg...|..gGwGGwGg..|.gGGGGGGGGg.|.gGwGGwGGGg.|..gggggggg..|....nnnn....|....nNNn....|....nNNn....|...nnNNnn..."],
+      DERRUMBE: ["gris", "WWWWWWWWWWWW|ssWsssWssWss|.s..ss...s..|............|..WWs.......|..Wsss...W..|...ss...WWs.|.......Wsss.|.....s..sss.|..W.........|.Wss....WWs.|WssssWWsssss"],
+      VETA: ["oro", "ss....y...ss|sss..ywy..ss|ssss..y..sss|..sssyyssss.|...syowyss..|..ssyyoyss..|.sssyyyysss.|ssyyssyyosss|sywyo.ssyyss|syyo...syoys|ss.y....sy.s|s.ywy....s.."],
+      PENUMBRA: ["lila", ".....W......|.....s......|....ss......|...s........|...ss.......|.....s......|....kkkk....|....mmmm....|.....mm.....|.....mm.....|.....mM.....|.....MM....."],
+      TAMBORES: ["rojo", ".n........n.|..n......n..|...n....n...|..nnnnnnnn..|.nNNNNNNNNn.|.rnnnnnnnnr.|.ryrryrryrr.|.rryrryrryr.|.ryrryrryrr.|.rryrryrryr.|..rrrrrrrr..|............"],
+      ECO: ["naranja", "....y..y....|..y..oo..y..|.....oy.....|WWWWWWWWWW..|WssssssssWWW|.ssssssssss.|...ssssss...|....ssss....|....ssss....|...ssssss...|..WWWWWWWW..|..ssssssss.."],
+      HAMBRE: ["rojo", "............|..w.w..w.w..|.nwnwnnwnwn.|nrrrrrrrrrrn|nrRRRRRRRRrn|rRkkkkkkkkRr|rRkkkkkkkkRr|nrRRRRRRRRrn|nrrrrrrrrrrn|.nwnwnnwnwn.|..w.w..w.w..|............"],
+      HUELLAS: ["hueso", ".k..k..k....|.k..k..k....|.kk.k.kk....|..kkkkk.....|..kkkkk.k..k|...kkk..k..k|........kk.k|.........kkk|.........kkk|..k..k....k.|..k..k......|..kkkk......"],
+      TALLER: ["azul", "..WWWWWW....|..WssssWW...|..WssssWWW..|..WWWWWW....|....mm......|....mm...yy.|....mm..yoy.|....mm.yoy..|....mm..y...|....mM......|....MM......|.nnnnnnnnnn."] },
+    /* 0.42: los rasgos del piso */
+    Rasgo: {
+      AGUA: ["mar", "............|............|..cc....cc..|.cwwc..cwwc.|cwCCwccwCCwc|wCCCCwwCCCCw|CCCCCCCCCCCC|.cc....cc...|cwwc..cwwc.c|CCCwccwCCwcw|CCCCwwCCCCwC|CCCCCCCCCCCC"],
+      ESPORAS: ["verde", "..g......g..|......g.....|.g..gggg..g.|...gGGGGg...|..gGwGGwGg..|.gGGGGGGGGg.|.gGwGGwGGGg.|..gggggggg..|....nnnn....|....nNNn....|....nNNn....|...nnNNnn..."],
+      DERRUMBE: ["gris", "WWWWWWWWWWWW|ssWsssWssWss|.s..ss...s..|............|..WWs.......|..Wsss...W..|...ss...WWs.|.......Wsss.|.....s..sss.|..W.........|.Wss....WWs.|WssssWWsssss"],
+      VETA: ["oro", "ss....y...ss|sss..ywy..ss|ssss..y..sss|..sssyyssss.|...syowyss..|..ssyyoyss..|.sssyyyysss.|ssyyssyyosss|sywyo.ssyyss|syyo...syoys|ss.y....sy.s|s.ywy....s.."],
+      PENUMBRA: ["lila", ".....W......|.....s......|....ss......|...s........|...ss.......|.....s......|....kkkk....|....mmmm....|.....mm.....|.....mm.....|.....mM.....|.....MM....."],
+      TAMBORES: ["rojo", ".n........n.|..n......n..|...n....n...|..nnnnnnnn..|.nNNNNNNNNn.|.rnnnnnnnnr.|.ryrryrryrr.|.rryrryrryr.|.ryrryrryrr.|.rryrryrryr.|..rrrrrrrr..|............"],
+      ECO: ["naranja", "....y..y....|..y..oo..y..|.....oy.....|WWWWWWWWWW..|WssssssssWWW|.ssssssssss.|...ssssss...|....ssss....|....ssss....|...ssssss...|..WWWWWWWW..|..ssssssss.."],
+      HAMBRE: ["rojo", "............|..w.w..w.w..|.nwnwnnwnwn.|nrrrrrrrrrrn|nrRRRRRRRRrn|rRkkkkkkkkRr|rRkkkkkkkkRr|nrRRRRRRRRrn|nrrrrrrrrrrn|.nwnwnnwnwn.|..w.w..w.w..|............"],
+      HUELLAS: ["hueso", ".k..k..k....|.k..k..k....|.kk.k.kk....|..kkkkk.....|..kkkkk.k..k|...kkk..k..k|........kk.k|.........kkk|.........kkk|..k..k....k.|..k..k......|..kkkk......"],
+      TALLER: ["azul", "..WWWWWW....|..WssssWW...|..WssssWWW..|..WWWWWW....|....mm......|....mm...yy.|....mm..yoy.|....mm.yoy..|....mm..y...|....mM......|....MM......|.nnnnnnnnnn."] },
+    /* 0.42: los rasgos del piso */
+    Rasgo: {
+      AGUA: ["mar", "............|............|..cc....cc..|.cwwc..cwwc.|cwCCwccwCCwc|wCCCCwwCCCCw|CCCCCCCCCCCC|.cc....cc...|cwwc..cwwc.c|CCCwccwCCwcw|CCCCwwCCCCwC|CCCCCCCCCCCC"],
+      ESPORAS: ["verde", "..g......g..|......g.....|.g..gggg..g.|...gGGGGg...|..gGwGGwGg..|.gGGGGGGGGg.|.gGwGGwGGGg.|..gggggggg..|....nnnn....|....nNNn....|....nNNn....|...nnNNnn..."],
+      DERRUMBE: ["gris", "WWWWWWWWWWWW|ssWsssWssWss|.s..ss...s..|............|..WWs.......|..Wsss...W..|...ss...WWs.|.......Wsss.|.....s..sss.|..W.........|.Wss....WWs.|WssssWWsssss"],
+      VETA: ["oro", "ss....y...ss|sss..ywy..ss|ssss..y..sss|..sssyyssss.|...syowyss..|..ssyyoyss..|.sssyyyysss.|ssyyssyyosss|sywyo.ssyyss|syyo...syoys|ss.y....sy.s|s.ywy....s.."],
+      PENUMBRA: ["lila", ".....W......|.....s......|....ss......|...s........|...ss.......|.....s......|....kkkk....|....mmmm....|.....mm.....|.....mm.....|.....mM.....|.....MM....."],
+      TAMBORES: ["rojo", ".n........n.|..n......n..|...n....n...|..nnnnnnnn..|.nNNNNNNNNn.|.rnnnnnnnnr.|.ryrryrryrr.|.rryrryrryr.|.ryrryrryrr.|.rryrryrryr.|..rrrrrrrr..|............"],
+      ECO: ["naranja", "....y..y....|..y..oo..y..|.....oy.....|WWWWWWWWWW..|WssssssssWWW|.ssssssssss.|...ssssss...|....ssss....|....ssss....|...ssssss...|..WWWWWWWW..|..ssssssss.."],
+      HAMBRE: ["rojo", "............|..w.w..w.w..|.nwnwnnwnwn.|nrrrrrrrrrrn|nrRRRRRRRRrn|rRkkkkkkkkRr|rRkkkkkkkkRr|nrRRRRRRRRrn|nrrrrrrrrrrn|.nwnwnnwnwn.|..w.w..w.w..|............"],
+      HUELLAS: ["hueso", ".k..k..k....|.k..k..k....|.kk.k.kk....|..kkkkk.....|..kkkkk.k..k|...kkk..k..k|........kk.k|.........kkk|.........kkk|..k..k....k.|..k..k......|..kkkk......"],
+      TALLER: ["azul", "..WWWWWW....|..WssssWW...|..WssssWWW..|..WWWWWW....|....mm......|....mm...yy.|....mm..yoy.|....mm.yoy..|....mm..y...|....mM......|....MM......|.nnnnnnnnnn."] },
     /* 0.36: los caminos del mapa */
     Camino: {
       elite: ["rojo", "o..........o|oo........oo|.oonnnnnnoo.|..nnnnnnnn..|..nnnnnnnn..|..nkknnkkn..|..nkrnnrkn..|..nnnkknnn..|...nnnnnn...|...nknknk...|...nnnnnn...|............"],

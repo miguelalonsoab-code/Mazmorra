@@ -717,6 +717,10 @@ window.MD_DATOS = {
   "alma_nom_A4": "Arquero Oscuro",
   "alma_nom_N4": "Nigromante Oscuro",
   "alma_nom_J": "Gorrash",
+  "alma_nom_JC": "Coloso de la Forja",
+  "alma_nom_JT": "Tejedora",
+  "alma_nom_WR": "Reina de Cuarzo",
+  "alma_nom_WG": "Grumm, el Cavador",
   "alma_nom_W": "Guardian de la Cueva",
   "alma_nom_X": "Mimic",
   "alma_txt_ESQ": "solo golpea",
@@ -733,6 +737,10 @@ window.MD_DATOS = {
   "alma_txt_A4": "tiro doble: golpea dos veces",
   "alma_txt_N4": "drena: te cura la mitad del dano que hace",
   "alma_txt_J": "rey de la horda: golpe x2 y tu dano +25%",
+  "alma_txt_JC": "horno con piernas: golpe x2 y recibes menos daño",
+  "alma_txt_JT": "colmillos: golpe x2 y envenena a la horda en cada mordida",
+  "alma_txt_WR": "espejos: recibes menos daño y dura 1 turno más",
+  "alma_txt_WG": "garras: golpe x2 y a veces desarma",
   "alma_txt_W": "cola: aturde a la horda al aparecer y dura 1 turno mas",
   "alma_txt_X": "mordida: golpe x2 al enemigo con mas vida",
   "bes_B1": "GOBLIN",
@@ -808,6 +816,18 @@ window.MD_DATOS = {
   "spr_RO_1": "    \\/\\/\\/\\/    ",
   "spr_RO_2": "  ((  O  O  ))  ",
   "spr_RO_3": "   \\_^^__^^_/   ",
+  "spr_CO_1": "   _/=\\__||_||_   ",
+  "spr_CO_2": " [##] |=O=O=| [##]",
+  "spr_CO_3": " [##] |(###)| [##]",
+  "spr_TE_1": "  /\\/\\ .oOOo. /\\ ",
+  "spr_TE_2": " / /\\ (@)(@)  )\\ \\",
+  "spr_TE_3": "/ /  \\_vVVv__/ \\ \\",
+  "spr_RC_1": "   /\\ |^^| /\\ /\\",
+  "spr_RC_2": "  <>  (-_-)  \\/ ",
+  "spr_RC_3": " /\\/\\_/##\\_/\\/\\",
+  "spr_GR_1": "    _[o]__--._  ",
+  "spr_GR_2": " *=( oo  )    ) ",
+  "spr_GR_3": " \\\\\\_VV__)\\\\\\_) ",
   "spr_W_1": "   _/\\____/\\_   ",
   "spr_W_2": "  ( O  ==  O )  ",
   "spr_W_3": "   \\_/WWWW\\_/   ",
@@ -2629,6 +2649,28 @@ window.MD_DATOS = {
    ],
    "fuente": "Registro del Gremio de Aventureros"
   },
+  "BES_COLOSO": {
+   "nombre": "Coloso de la Forja",
+   "texto": [
+    "Los enanos lo encendieron para cargar vigas y nadie",
+    "bajó a apagarlo. Lleva tres siglos cumpliendo la",
+    "última orden: que nadie cruce los Salones.",
+    "En combate: cada 3 turnos abre el horno y levanta los",
+    "puños. Mientras tanto recibe más daño. Esquiva."
+   ],
+   "fuente": "Runas de Thrain"
+  },
+  "BES_TEJEDORA": {
+   "nombre": "Ysra, la Tejedora",
+   "texto": [
+    "Llegó siguiendo el olor de los que nadie bajó a",
+    "buscar. La diadema que lleva era de una reina, y",
+    "dicen que todavía responde si la llaman por su nombre.",
+    "En combate: envenena, y cada 3 turnos te envuelve en",
+    "seda: golpeas menos hasta que intentas esquivar."
+   ],
+   "fuente": "Tobías el Tuerto"
+  },
   "BES_MIMIC": {
    "nombre": "Mimic",
    "texto": [
@@ -2648,6 +2690,28 @@ window.MD_DATOS = {
     "En combate: su cola puede aturdirte."
    ],
    "fuente": "Runas de Thrain"
+  },
+  "BES_CUARZO": {
+   "nombre": "Reina de Cuarzo",
+   "texto": [
+    "Se sentó a esperar a su rey en la cueva más profunda.",
+    "Él no volvió, y la piedra creció con ella. Todavía",
+    "lleva la corona, pero ya nadie sabe dónde termina.",
+    "En combate: cada 3 turnos levanta sus espejos y el",
+    "daño directo te vuelve. Es buen momento para curarte."
+   ],
+   "fuente": "Runas de Thrain"
+  },
+  "BES_CAVADOR": {
+   "nombre": "Grumm, el Cavador",
+   "texto": [
+    "Tres cuadrillas bajaron a cavar por aquí. Los cascos",
+    "que lleva son suyos, y los colecciona por orden.",
+    "Escucha los pasos: si tiemblas, sabe dónde estás.",
+    "En combate: cada 3 turnos se hunde y marca a uno.",
+    "El marcado debe esquivar; los demás, prepararse."
+   ],
+   "fuente": "Tobías el Tuerto"
   },
   "BES_ASHKAR": {
    "nombre": "Ashkar",

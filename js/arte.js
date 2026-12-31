@@ -51,9 +51,11 @@ window.MD_ARTE = (() => {
   }
 
   /* ---------- 32 bits: Nigromante. Mira a la derecha. Pies en y=55, eje en x=24 ---------- */
+  let NOVIO; /* 0.42: su aspecto, dibujado en arte_heroes.js */
   function nigromante(o = {}) {
     const { b = 0, sway = 0, inclina = 0, mano = [36, 33], punta = [38, 9], pie = [35, 54], llama = 0, paso = 0, ojos = true } = o;
     const g = Object.assign(new Rejilla(96, 88), { dx: 14, dy: 26 }).vestir(o.eq), Q = window.MD_ARTE_EQUIPO, L = inclina, u = b;
+    if (o.asp) NOVIO[0](g, L, u, sway);
     /* capa de atras, con el borde comido */
     g.poli([[15 + L, 22 + u], [27 + L, 21 + u], [31, 36], [31, 52], [28, 50], [25, 54], [21, 51], [17, 55], [14, 51], [9 - sway, 54], [6 - sway, 48], [10, 34]], "b");
     g.tono([[15 + L, 22 + u], [18 + L, 22 + u], [13, 38], [10 - sway, 53], [6 - sway, 48], [10, 34]], 1);
@@ -89,6 +91,7 @@ window.MD_ARTE = (() => {
     if (ojos) g.mapa(25 + L, 12 + u, ["yy..y", ".y..y"]); else g.linea(25 + L, 13 + u, 30 + L, 13 + u, "i");
     /* marca del simbolo arrancado */
     g.mapa(16 + L, 6 + u, ["a.a", ".a.", "a.a"]);
+    if (o.asp) NOVIO[1](g, L, u);
     /* baston de hueso astillado */
     const [mx, my] = mano, [px, py] = punta, [qx, qy] = pie;
     if (g.eq[0]) Q.ARMAS.Nigromante(g.z(1), px, py, qx, qy, g.eq[0]); else {
@@ -348,17 +351,21 @@ window.MD_ARTE = (() => {
   /* figura: [funcion, poses, hacia donde mira]. Las claves de enemigos son las de sus sprites en el .bat */
   const FIG = { Nigromante: [nigromante, NIG, 1], G: [goblin, GOB, -1], GC: [goblin, CHA, -1], L: [slime, SLI, -1], LS: [slime, de(SLI, { chico: true }), -1], S: [esqueleto, ESQ, -1], SA: [esqueleto, ARQ, -1, { abcd: "#5a6a52" }], N: [cultista, CUL, -1, { abcd: "#4a4458", efgh: "#6a2f34", 9: "#ff9a4a" }], M: [mimico, MIM, -1], Tobias: [tobias, TOB, -1] };
   FIG.NO = [cultista, de(CUL, { sumo: 1 }), -1, { abcd: "#5a2430", efgh: "#2d2a38", 1234: "#d0973a", 9: "#ff7a2e" }]; /* Nigromante Oscuro, piso 4 */
-  Object.entries(window.MD_ARTE_HEROES(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, 1, h.mat]; });
+  const DIBUJADOS = window.MD_ARTE_HEROES(Rejilla); NOVIO = DIBUJADOS.novio; delete DIBUJADOS.novio;
+  FIG["Nigromante*"] = [nigromante, NIG, 1, { abcd: "#3a3344", efgh: "#4a4252", qrst: "#2b2533", EFGH: "#dcd8cc", 9: "#d8385a", 0: "#8a1f3a" }];
+  Object.entries(DIBUJADOS).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, 1, h.mat]; });
   if (window.MD_ARTE_SALONES) Object.entries(window.MD_ARTE_SALONES(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
+  if (window.MD_ARTE_CUEVA) Object.entries(window.MD_ARTE_CUEVA(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
+  if (window.MD_ARTE_REYES) Object.entries(window.MD_ARTE_REYES(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
   if (window.MD_ARTE_CIUDADELA) Object.entries(window.MD_ARTE_CIUDADELA(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
   if (window.MD_ARTE_ASHKAR) Object.entries(window.MD_ARTE_ASHKAR(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
   if (window.MD_ARTE_PUERTA) Object.entries(window.MD_ARTE_PUERTA(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
   if (window.MD_ARTE_PASILLO) Object.entries(window.MD_ARTE_PASILLO(Rejilla)).forEach(([k, h]) => { FIG[k] = [h.fn, h.poses, -1, h.mat]; });
   const cache = {};
   function sprite(quien, pose = "quieto", n = 0, estilo = "clasico", modo = "", aura = "") {
-    const [base, traje, runa] = quien.split("|"), [fn, poses, luz, mat] = FIG[base] || FIG.S, eq = traje ? [...traje].map(Number) : null, F = poses[pose] || poses.carga || poses.quieto; n = ((n % F.length) + F.length) % F.length; if (runa && eq && !eq[0]) eq[0] = 1; /* un arma con runa siempre deja ver el filo */
+    const [base, traje, runa, asp] = quien.split("|"), otro = asp && FIG[base + "*"] ? 1 : 0, [fn, poses, luz, mat] = FIG[otro ? base + "*" : base] || FIG.S, eq = traje ? [...traje].map(Number) : null, F = poses[pose] || poses.carga || poses.quieto; n = ((n % F.length) + F.length) % F.length; if (runa && eq && !eq[0]) eq[0] = 1; /* un arma con runa siempre deja ver el filo */
     const k = [quien, pose, n, estilo, modo, aura].join(); if (cache[k]) return cache[k];
-    return (cache[k] = lienzo(fn(eq ? { ...F[n], eq } : F[n]), estilo, modo, luz, mat || "", aura, n, runa ? runa.split("+").map((r) => window.MD_ARTE_EQUIPO.RUNAS[r]).filter(Boolean) : null));
+    return (cache[k] = lienzo(fn(eq ? { ...F[n], eq, asp: otro } : F[n]), estilo, modo, luz, mat || "", aura, n, runa ? runa.split("+").map((r) => window.MD_ARTE_EQUIPO.RUNAS[r]).filter(Boolean) : null));
   }
   const tiene = (q) => !!FIG[q.split("|")[0]];
   return { sprite, tiene, Rejilla, hex, mez };
