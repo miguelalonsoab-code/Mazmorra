@@ -1254,3 +1254,57 @@ p.grabado { text-align: center; margin: 0; }
 .rango-h::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; background: currentColor; transform: rotate(45deg); }
 .rango-h.r2, .rango-h.r3 { color: #7ff0d0; }
 .rango-h.r4, .rango-h.r5 { color: var(--oro); }
+
+/* ---------------------------------------------------------------- 0.46: galeria de jefes */
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s2); margin: var(--s3) 0; }
+.jefe { background: var(--basalto); border: 1px solid var(--veta); display: grid; align-content: end; }
+.jefe summary, .jefe.falta { display: grid; justify-items: center; align-content: end; gap: 2px; padding: var(--s2); text-align: center; line-height: 1.25; }
+.jefe summary { cursor: pointer; list-style: none; }
+.jefe summary::-webkit-details-marker { display: none; }
+.jefe summary:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+.jefe:not(.falta) { border-color: var(--oro); }
+.jefe[open] { grid-column: 1 / -1; }
+.jefe[open] > p { margin: 0; padding: 0 var(--s3) var(--s3); }
+.jefe .retrato { display: grid; place-items: end center; height: 104px; width: 100%; }
+.jefe .retrato canvas { width: auto; height: auto; max-width: 100%; max-height: 104px; }
+.jefe[open] .retrato { height: auto; }
+.jefe[open] .retrato canvas { width: auto; height: 176px; max-height: none; object-fit: contain; }
+.jefe.falta { border-style: dashed; }
+.jefe.falta .retrato canvas { filter: brightness(0) drop-shadow(0 0 1px #8b96a3) drop-shadow(0 0 1px #8b96a3); }
+
+/* ---------------------------------------------------------------- 0.47: Compendio de las Fauces */
+.pestanas.capitulos { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--s2) 0 var(--s3); }
+.pestanas.capitulos .pestana { padding-inline: 2px; min-height: 48px; }
+.medallas { display: inline-flex; gap: 6px; }
+.medallas i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #5a6672; background: transparent; }
+.medallas .bronce { background: #b8743c; border-color: #e2a068; }
+.medallas .plata { background: #a9b6c2; border-color: #eef4f9; }
+.medallas .oro { background: #e2a43b; border-color: #ffe08a; }
+.jefe summary .medallas { margin-top: 4px; }
+.jefe.m1 { border-color: #96663c; } .jefe.m2 { border-color: #a9b6c2; } .jefe.m3 { border-color: #ffe08a; box-shadow: inset 0 0 0 1px #e2a43b; }
+.jefe.nuevo { border-color: var(--veta); }
+.sellos { list-style: none; margin: 0; padding: 0 var(--s3) var(--s3); display: grid; gap: var(--s2); }
+.sellos li { display: grid; grid-template-columns: 22px 1fr; gap: var(--s2); line-height: 1.4; color: var(--tenue, #a9b0b8); }
+.sellos li.ganada { color: inherit; }
+.sellos .medallas { margin-top: 2px; }
+.marcas-jefe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); margin: 0; padding: 0 var(--s3) var(--s3); }
+.marcas-jefe div { display: flex; flex-direction: column-reverse; justify-content: flex-end; background: #2b333d; padding: var(--s2) 4px; text-align: center; }
+.marcas-jefe dt { font-size: 0.82rem; } .marcas-jefe dd { margin: 0; font-weight: 700; }
+.pie-jefe { padding: 0 var(--s3) var(--s3); }
+.galeria.chica .retrato canvas { height: 100px; image-rendering: pixelated; }
+.galeria.chica .jefe[open] .retrato canvas { height: 150px; }
+.estrella { font-size: 64px; line-height: 104px; color: var(--oro); } .falta .estrella { color: #000; text-shadow: 0 0 2px #8b96a3, 0 0 2px #8b96a3; }
+.heroe.dorado { outline: 2px solid #e2a43b; outline-offset: -2px; box-shadow: inset 0 0 0 4px #14181f, inset 0 0 0 5px #ffe08a; }
+.ficha.dorado { border-color: #e2a43b; box-shadow: inset 0 0 0 1px #ffe08a; }
+
+/* ---------------------------------------------------------------- 0.48: medallas en la tabla de amigos */
+.pestanas.de-tabla { grid-template-columns: repeat(4, auto); } .pestanas.de-tabla .pestana { padding-inline: 4px; }
+.ranking li.con-detalle { display: block; padding: 0; }
+.con-detalle summary { display: flex; align-items: center; gap: 12px; padding: 8px 12px; min-height: 48px; cursor: pointer; list-style: none; }
+.con-detalle summary::-webkit-details-marker { display: none; }
+.con-detalle summary:focus-visible { outline: 2px solid var(--oro); outline-offset: -2px; }
+.cuenta-med { display: flex; align-items: center; gap: 6px; } .cuenta-med b { margin-right: 8px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.cuenta-med .medallas i { width: 14px; height: 14px; }
+.ranking .jefes-amigo { list-style: none; margin: 0; padding: 0 12px 8px; display: grid; }
+.ranking .jefes-amigo li, .ranking .jefes-amigo li:first-child { background: none; padding: 6px 0; border-top: 1px solid var(--veta); justify-content: space-between; }
+.jefes-amigo .cifra { display: block; } .jefes-amigo .medallas i { width: 14px; height: 14px; } .jefes-amigo .medallas { flex: none; }

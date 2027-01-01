@@ -6,6 +6,37 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.48: las medallas en la tabla de amigos
+
+- **Pestaña "Medallas"** en la tabla de amigos: cuántas tiene cada uno y, al tocar un nombre, la comparación jefe por jefe contigo. Los jefes que nadie venció salen como "???".
+- **Requiere publicar `firebase-reglas.json`.** Sin eso la tabla sigue funcionando y la pestaña avisa.
+- **Arreglo: la plata del Guardián era imposible con compañeros de la IA.** Contaban sus definitivas. Ahora cada héroe responde solo por lo que hace él (Guardián y Tejedora).
+- En una sala, todos necesitan la 0.48.
+- Código: `traerMedallas` en `js/tabla.js`, `codigoMedallas` en `js/motor.js` y `filaMedallas` en `js/ui.js`. Prueba: `probar_tabla_medallas.py`.
+
+## Versión 0.47: el Compendio de las Fauces
+
+- **Un solo lugar para coleccionar.** El Códice y la Galería de jefes pasan al Compendio, con cuatro capítulos: Jefes, Criaturas, Héroes y Objetos.
+- **Medallas por habilidad, 33 en total.** Bronce por vencer a un jefe, plata por hacerlo cumpliendo su prueba, oro por la misma prueba en Difícil o Pesadilla. La prueba se anuncia al empezar la pelea y la crónica avisa si la pierdes. En grupo, cada héroe gana la suya.
+- **Marcas de cada jefe:** victorias, victoria más rápida y tu mejor héroe.
+- **Premios sin ventajas:** título con las 11 platas; título y marco dorado con los 11 oros. En una sala, tus amigos ven el marco. Hazañas en total: 29.
+- **Arreglo: los espejos de la Reina de Cuarzo.** Compartían variable con el objeto Espejo de Plata. En grupo solo alcanzaban a un héroe, y usar el objeto contra ella te hacía daño a ti. Ahora alcanzan a todo el grupo (`c.reina`), y la Reina ya no lleva el 2% extra por compañero.
+- **Arreglo: victorias en la nube.** La cuenta de la 0.46 subía a la nube, pero no bajaba a otro celular.
+- Lo vencido antes de la 0.47 vale bronce. En una sala, todos necesitan la 0.47.
+- Código: `PRUEBAS`, `fallar`, `gastar`, `ponerMedalla` y `medalla` en `js/motor.js`; `compendio` en `js/ui.js`. Pruebas: `probar_compendio.js` y `.py`.
+
+## Versión 0.46: tres dragones para el Abismo y la galería de jefes
+
+- **Tres carceleros del Abismo.** El dragón de los pisos 10, 15, 20... puede ser el Dragón del Abismo, Nevara o Korvath. La primera vez sale el Dragón del Abismo; después, al azar y sin repetir hasta verlos todos. En el piso 5 siempre es Ashkar.
+  - **Nevara, la Helada:** su aliento hace 25% menos de daño, pero quien lo recibe queda helado: 30% menos de daño por 2 turnos. El fuego de los estados (quemaduras y Círculo de Fuego) le hace 50% más.
+  - **Korvath, el que No Descansa:** al caer se vuelve a armar una sola vez, con 30% de su vida. El Asesinato del Pícaro tampoco se salta esa segunda vida.
+  - Los dragones del Abismo tienen más vida (entre 1.75 y 2.3 veces la de antes) y toman aire en su segundo turno. Antes caían en 2 o 3 rondas, sin llegar a soplar.
+- **Galería de jefes.** En el menú: los 11 jefes con su dibujo y cuántas veces venciste a cada uno. El que falta se ve en sombra, con el piso donde sale. La cuenta se guarda en la nube.
+- Hazaña nueva: "Tres nidos fríos". Son 27 en total.
+- El logro del Bestiario no pide a Nevara, a Korvath ni a El Que Espera Abajo.
+- En una sala, todos necesitan la 0.46.
+- Código: `DRAGONES`, `sortearDragon`, `seLevanta`, `JEFES` y `vencido` en `js/motor.js`; dibujos en `js/arte_ashkar.js`; `galeria` en `js/ui.js`. Pruebas: `probar_dragones.js` y `.py`.
+
 ## Versión 0.45: tres jefes para la cueva y el Honor en la tabla de amigos
 
 - **Los tres de la cueva** (pelea opcional de los pisos 4, 9, 14...). Los pisos conservan todas sus hordas. La primera vez sale el Guardián; después salen los tres al azar, sin repetir hasta verlos todos.

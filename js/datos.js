@@ -2642,7 +2642,7 @@ window.MD_DATOS = {
   "BES_GORRASH": {
    "nombre": "Gorrash el Rey Orco",
    "texto": [
-    "Se corono sobre un trono de huesos enanos en los",
+    "Se coronó sobre un trono de huesos enanos en los",
     "Salones de Guerra. Es mas listo de lo que parece y",
     "mucho mas fuerte de lo que dice.",
     "En combate: cada 3 turnos llama a un orco."
@@ -2733,6 +2733,28 @@ window.MD_DATOS = {
    ],
    "fuente": "Runas de Thrain"
   },
+  "BES_NEVARA": {
+   "nombre": "Nevara, la Helada",
+   "texto": [
+    "Su pedazo de la grieta se apagó hace mil años. Ella",
+    "se quedó igual, y el frío se quedó con ella. Cuida",
+    "algo que ya nadie recuerda por qué hay que cuidar.",
+    "En combate: su aliento quema menos, pero te congela",
+    "y pegas más débil. El fuego le hace daño de más."
+   ],
+   "fuente": "Runas de Thrain"
+  },
+  "BES_KORVATH": {
+   "nombre": "Korvath, el que No Descansa",
+   "texto": [
+    "Murió en su puesto. La grieta no tenía a quién más",
+    "poner, así que lo volvió a levantar. En las costillas",
+    "todavía le late una luz verde que no es suya.",
+    "En combate: cuando cae, sus huesos se juntan y se",
+    "levanta una vez más. Guarda algo para el segundo."
+   ],
+   "fuente": "Tobías el Tuerto"
+  },
   "BES_PUERTA": {
    "nombre": "El Que Espera Abajo",
    "texto": [
@@ -2744,7 +2766,7 @@ window.MD_DATOS = {
    "fuente": "Ultima pagina del Diario"
   },
   "BES_ELITES": {
-   "nombre": "Elites de las Fauces",
+   "nombre": "Élites de las Fauces",
    "texto": [
     "Algunos monstruos bebieron de la grieta y cambiaron:",
     "blindados, vampiricos, furiosos o llenos de espinas.",

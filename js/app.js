@@ -40,7 +40,7 @@
   let canta = null, siguiendo = 0; // 0.29: cancion abierta en el Cancionero
   let coleccionVista = null;    // cronicas | codice | logros [encima de la portada o de la partida]
   let volverA = "portada";
-  let categoria = "Guerrero";
+  let categoria = "Guerrero", capitulo = "jefes"; /* 0.47: capitulo abierto del Compendio */
   let avisosVisibles = [];
   let relojAvisos = null;
   let sinVentajas = false;
@@ -50,7 +50,7 @@
   let compas = [];              // companeros IA elegidos para una partida sin conexion
 
   /* ------------------------------------------------------------ COOPERATIVO ONLINE [estado de la sesion] */
-  const VERSION_RED = "0.45"; /* 0.45: jefes distintos en la cueva */
+  const VERSION_RED = "0.48"; /* 0.48: cada heroe responde por su propia medalla */
   let red = null;               // transporte [MD_RED]
   let uid = null;
   let sala = null;              // { codigo, rol: anfitrion | invitado, ... }
@@ -263,7 +263,7 @@
   }
   /* 0.32: tabla de amigos del desafio del dia */
   const redLocal = /[?&]red=local\b/.test(location.search); let tablaVer = "hoy", tablaSale = false;
-  window.MD_TABLA.usar({ dias: () => M.diasDiario(), hoy: () => M.hoy(), fecha: (d) => M.hoy(d), honor: () => M.honor().total || 0, alCambiar() { if (pantalla === "diario" && !coleccionVista) { const a = document.activeElement, k = a && a.dataset && a.dataset.campo; dibujar(); if (k) { const n = document.querySelector(`[data-campo="${k}"]`); if (n) n.focus(); } } } });
+  window.MD_TABLA.usar({ dias: () => M.diasDiario(), hoy: () => M.hoy(), fecha: (d) => M.hoy(d), honor: () => M.honor().total || 0, medallas: () => M.codigoMedallas(), alCambiar() { if (pantalla === "diario" && !coleccionVista) { const a = document.activeElement, k = a && a.dataset && a.dataset.campo; dibujar(); if (k) { const n = document.querySelector(`[data-campo="${k}"]`); if (n) n.focus(); } } } });
   const conTabla = () => (hayNube || redLocal) && !ED.prueba && window.MD_TABLA.activa();
   function iniciarNube() {
     if (!hayNube) return;
@@ -271,7 +271,7 @@
       partida: () => { try { return localStorage.getItem(CLAVE) || ""; } catch (e) { return ""; } },
       ponerPartida(t) { try { if (t) localStorage.setItem(CLAVE, t); else localStorage.removeItem(CLAVE); } catch (e) { /* sin almacenamiento */ } },
       coleccion: () => M.coleccion(),
-      ponerColeccion(c) { const col = M.coleccion(); ["vistos", "paginas", "logros", "records", "marcas", "hazanas", "diario", "carceleros", "honor", "paso", "fundador", "jugadas"].forEach((k) => { if (c[k]) col[k] = c[k]; }); },
+      ponerColeccion(c) { const col = M.coleccion(); ["vistos", "paginas", "logros", "records", "marcas", "hazanas", "diario", "carceleros", "honor", "paso", "fundador", "jugadas", "trofeos", "medallas"].forEach((k) => { if (c[k]) col[k] = c[k]; }); },
       jugando: () => pantalla === "juego" && !!s && !s.diario && !s.aparte && !esInvitado(),
       resumen: (t) => { try { return textoDe(JSON.parse(t)); } catch (e) { return ""; } },
       alCambiar() {
@@ -309,7 +309,7 @@
     if (s && pantalla === "juego") M.activar(s, yo);
     const cx = ctx();
     if (coleccionVista === "cronicas") html = UI.cronicas(volverA);
-    else if (coleccionVista === "codice") html = UI.codice(categoria, volverA);
+    else if (coleccionVista === "compendio") html = UI.compendio(capitulo, categoria, volverA);
     else if (coleccionVista === "logros") html = UI.logros(volverA);
     else if (coleccionVista === "muro") html = UI.muro(volverA);
     else if (coleccionVista === "canciones") html = UI.canciones(canta, volverA);
@@ -890,6 +890,9 @@
     volver() { coleccionVista = null; canta = null; SON.cantar(null); clearInterval(siguiendo); window.scrollTo(0, 0); },
     cantar(id) { const abre = canta !== id; canta = abre ? id : null; if (abre) { const a = M.coleccion().ajustes; if (a.silencio) { a.silencio = false; ponerSonido(); } } SON.cantar(canta); clearInterval(siguiendo); if (canta) siguiendo = setInterval(seguir, 150); setTimeout(() => { const n = document.querySelector(".canto-fila.abierta"); if (n) n.scrollIntoView({ block: "start", behavior: quieto() ? "auto" : "smooth" }); }, 30); },
     categoria(v) { categoria = v; },
+    capitulo(v) { capitulo = v; },
+    arsenal(v) { capitulo = "objetos"; categoria = v; window.scrollTo(0, 0); },
+    marco(v) { M.coleccion().ajustes.marco = v === "si"; guardarColeccion(); if (s && pantalla === "juego" && !esInvitado() && M.activoDe(s) === M.duenoDe(s)) { if (M.llevaMarco()) s.marco = 1; else delete s.marco; } },
     vibracion(v) {
       M.coleccion().ajustes.vibrar = v === "si";
       if (v === "si" && navigator.vibrate) navigator.vibrate(40);
@@ -1139,7 +1142,7 @@
     if (!sala) return;
     const d = datosSala();
     if (1 + d.jugadores.length + d.ia.length < 2 || !d.jugadores.every((j) => j.presente)) return;
-    const comp = d.jugadores.map((j) => ({ clase: j.clase, nom: j.nombre, control: "remoto", uid: j.uid, logros: (sala.jugadoresRaw[j.uid] || {}).logros || {}, asp: (sala.jugadoresRaw[j.uid] || {}).asp ? 1 : 0 }))
+    const comp = d.jugadores.map((j) => ({ clase: j.clase, nom: j.nombre, control: "remoto", uid: j.uid, logros: (sala.jugadoresRaw[j.uid] || {}).logros || {}, asp: (sala.jugadoresRaw[j.uid] || {}).asp ? 1 : 0, marco: (sala.jugadoresRaw[j.uid] || {}).marco ? 1 : 0 }))
       .concat(d.ia.map((c) => ({ clase: c, control: "ia" }))).slice(0, M.MAX_GRUPO - 1);
     s = M.nuevaPartida(sala.clase, sala.dif, false, sinVentajas, comp, campos.nombre, juras);
     yo = 0;
@@ -1223,7 +1226,7 @@
     sala = { codigo, rol: "invitado", clase: claseInv, puesto, anfitrion: info.nombre, anfitrionUid: manda, anfitrionPresente: true,
       dif: info.dif, ia: info.ia || [], info, jugadoresRaw: {}, presencias: {}, estadoSala: info.estado };
     const L = M.coleccion().logros || {};
-    sala.ficha = { nombre: campos.nombre, clase: claseInv, puesto, asp: M.llevaAspecto(claseInv) ? 1 : 0,
+    sala.ficha = { nombre: campos.nombre, clase: claseInv, puesto, asp: M.llevaAspecto(claseInv) ? 1 : 0, marco: M.llevaMarco() ? 1 : 0,
       logros: { horda: !!L.horda, legendario: !!L.legendario, nivel: !!L.nivel, dragon: !!L.dragon, codice: !!L.codice } };
     if (!esMia) await red.escribir(ruta(`jugadores/${uid}`), sala.ficha);
     quitarInvitacion();
