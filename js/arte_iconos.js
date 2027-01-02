@@ -129,6 +129,56 @@
       tobias: ["oro", "............|....yyyy....|..yyoooowy..|..yoyyyyoy..|.yoyynnyyoy.|.yoynyyyyoy.|.yoyynnyyoy.|.yoyyyynyoy.|.yoyynnyyoy.|..yoyyyyoy..|..yyooooyy..|....yyyy...."] },
   };
   const hechos = {};
+  /* 0.53: la pasiva de cada clase y los atributos */
+  const PASIVAS = {
+    Guerrero: ["azul", "..WW..|.WwwWW|WwwwwW|WwWwwW|Ws.WwW|Ws.WwW|...WwW|...WWW|...WsW|...WsW|...WWW|......"],
+    Mago: ["mar", "......|CCCCCC|CcCCCC|CcCCCw|CcCCwc|CcCwcc|CcCwcc|.CcCwc|.CcCCw|..CcCC|...CcC|....CC"],
+    Picaro: ["lila", "...kkk|..kkkk|.kkkkk|.kkkkk|kkwwkk|kkkwwk|kkkkkk|.kkkkk|.krrrr|..krrr|...kkk|......"],
+    Paladin: ["oro", "....yy|....yw|....yw|.yyyyw|.ywwww|.yyyyw|....yw|....yw|....yw|....yw|....yy|......"],
+    Berserker: ["rojo", ".....r|....ro|...roo|..rooy|.rooyy|rrrroy|...roy|...roy|......|...roy|......|...roy"],
+    Alquimista: ["verde", "....mm|....WW|....Ww|...Www|..Wrrr|.Wrrrr|Wrrrww|Wrrwww|Wrrrww|.WRRRR|..WWWW|......"],
+    Nigromante: ["gris", "...WWWW.....|.WWwwwWW....|WWw....wW...|Ww......W...|.........W..|........mm..|.......mm...|......mm....|.....mm.....|....mm......|...mm.......|..mm........"],
+    Cazadora: ["naranja", "......|...nn.|...nn.|nn.nn.|nnn...|.nn.nn|...nnn|..nnnn|..nnnn|..nnnn|...nn.|......"],
+    Runista: ["mar", "...ttt|..t...|.t..tt|t..t..|t.t..w|t.t.ww|t.t.ww|t.t..w|t..t..|.t..tt|..t...|...ttt"],
+    Cantor: ["azul", "......yyyy..|.....yyyy...|....yyyy....|...yyyy.....|..yyyyyyy...|.....yyyy...|....yyyy....|....yyy.....|...yyy......|...yy.......|..yy........|..y........."]
+  };
+  Object.entries(PASIVAS).forEach(([k, v]) => { I[k].pasiva = v; I[k].atributos = ["naranja", "......|.....y|....yy|...yyw|..yyyw|.yyyyw|...yyw|...yyw|...yyw|...ooo|......|......"]; });
+  /* 0.54: los objetos del taller y de la mochila */
+  I.Objeto = {
+    C_FUE: ["rojo", "......|..WWWW|.WwWWW|.WWWyy|.WWWyo|.WWWyy|.WwWWW|.WwWWW|..WWWW|..mmmm|..mMMM|......"],
+    C_AGI: ["verde", "............|..mm.m.m....|..mm.m.m.m..|..mm.m.m.m..|..mmmmmmmm..|.mmmmmmmmm..|mmmmmmmmmm..|mmmmmmmmm...|.mmmmmmmm...|..yyyyyyy...|..yMyMyMy...|..MMMMMMM..."],
+    C_INT: ["lila", "............|.PPPPPPPPP..|.PpppppppPn.|.PppyyyppPn.|.PpyPPPypPn.|.PpyPwPypPn.|.PpyPPPypPn.|.PppyyyppPn.|.PpppppppPn.|.PPPPPPPPPn.|..nnnnnnnnn.|............"],
+    C_ATK: ["gris", "............|............|....WWWWW...|...WwwwwWs..|..WwwwwwWss.|.WwwwwwWsss.|.WWWWWWWsss.|.sssssssss..|.ssssssss...|..mmmmmmm...|..MMMMMMM...|............"],
+    C_DEF: ["azul", "......|WWWWWW|WmmmmW|WmmWmm|WmmmmW|WmWmmy|WmmmyW|.Wmmmm|.WmWmm|..Wmmm|...WWm|.....W"],
+    C_VIDA: ["naranja", "......|.rrr..|rrwrr.|rwrrrr|rrrrrr|rrrrrr|rrrrrr|.rrrrr|..rrrr|...rrr|....rr|.....r"],
+    C_RUNA: ["gris", "....ssss....|...sWWsss...|..sWssssss..|..ssstssss..|.sssstts.ss.|.ssstststss.|.ssstsststs.|.sssttttsss.|.ssstsssss..|..sstssssk..|..sssssskk..|....kkkk...."],
+    P_VAMP: ["rojo", "...yyyyyy...|..yMyyyyMy..|...wwwwww...|...wwwwWW...|...wwwwWW...|...wwwWW....|....wwWW....|....wwWW....|.....wWW....|.....wW..r..|......W..r..|.........rr."],
+    P_CRIT: ["hielo", "..........ww|.........wcw|........wccw|.......wcccw|......wcccw.|.....wcccw..|....wcccw...|..y.wccw....|..yywcw.....|...yyw......|..m.yyy.....|.mm........."],
+    P_REGEN: ["verde", "......|.ggg..|ggwgg.|gwgggg|ggggwg|gggwww|ggggwg|.ggggg|..gggg|...ggg|....gg|.....g"],
+    P_SOBRE: ["naranja", "............|...WW.WW....|..WwWWwWWW..|..WwWWwWWwW.|..WWWWWWWwW.|.WWWWWWWWWW.|WwWWWWWWWW..|WWWWWWWWWW..|.WWWWWWWW...|..yyyyyyy...|..WWWWWWW...|..ssssssss.."],
+    A_INMUNE: ["azul", ".....y|...CCy|..CCCC|..CcCC|.CCcCC|.CcCCC|.CcCCC|CCcCCw|CcCCCw|CcCCCC|CCC.CC|C...C."],
+    A_CALIZ: ["rojo", "......|.yyyyy|.yrrrr|.yyrrr|..yyyy|..yyyw|...yyy|....yy|.....y|.....y|...yyy|..yyyy"],
+    A_BOMBA: ["naranja", ".....y|....o.|..mmmm|.mMmmm|.WWWWW|.mMmmm|.mMmkk|.mMmkk|.mMmmm|.WWWWW|.mMmmm|..mmmm"],
+    A_PURGA: ["mar", "....mm|....WW|....Ww|...Www|..Wccc|.Wcccw|.Wccww|.Wcccw|.WcccC|.WCCCC|..WWWW|......"],
+    R_TITAN: ["rojo", "............|............|............|mmmmyyyymmmm|mnmmyooymmnm|mmmmyowymmmm|mmmmyowymmmm|mnmmyooymmnm|mmmmyyyymmmm|............|............|............"],
+    R_HOJA: ["hielo", "..........ww|.........wcw|........wcw.|.......wcw..|......wyw...|.....wcw....|.y..wyw.....|..ywcw......|...yw.......|..m.yy......|.mm...y.....|mm.........."],
+    R_CETRO: ["lila", "........yyy.|.......yppwy|.......ypPpy|.......yPPpy|........yyy.|.......mm...|......mm....|.....mm.....|....yy......|...mm.......|..mm........|.yy........."],
+    R_BALUARTE: ["oro", ".yyyyy|yWWWWW|yWwwwW|yWwrrr|yWwrwr|yWwrrr|yWwwrr|yWWwwr|.yWWww|..yWWW|...yyW|.....y"],
+    P_RELOJ: ["oro", ".mmmmm|..wwww|..wyyy|..wwyy|...wwy|....wy|....wy|...w.y|..w..y|..w.yy|..wyyy|.mmmmm"],
+    P_FOCO: ["lila", ".....y|....yy|...yyp|..yypp|.yypwp|yyppwk|yyppwk|.yypwp|..yypp|...yyp|....yy|.....y"],
+    P_CLARO: ["hielo", "...yyy|..ywww|.ywwwW|ywwwwW|ywwwww|ywWWWw|ywwwww|.ywwwW|..ywww|...yyy|..rr.r|..r..r"],
+    A_SILENCIO: ["gris", ".....W|....WW|...WWw|..WWww|..WWww|..WWWw|..WWWw|.WWWWw|WWWWWW|ssssss|....pp|....pp"],
+    A_DESARME: ["verde", "............|....WWWW....|...WwwWWW...|..Ww...WW...|..W.....W...|........W...|.......WW...|......WW....|......mm....|......mm....|......mm....|......yy...."],
+    A_ESPEJO: ["azul", "...WWW|..Wccc|.Wccww|.Wcwwc|.Wcwcc|.Wcccc|..Wccc|...WWW|....WW|.....m|.....m|.....m"],
+    A_TAMBOR: ["rojo", "..nnnn|.nnnnn|ynnnnn|yyyyyy|mymmmy|mmymym|mmmymm|mmymym|mymmmy|yyyyyy|.mmmmm|..MMMM"],
+    A_CAMPANARIO: ["mar", ".....y|....yy|...yyw|..yyww|..yyww|..yyyw|..yyyw|.yyyyw|yyyyyy|MMMMMM|....oo|....oo"],
+    A_CLEPSIDRA: ["mar", "yyyyyy|.yPyyy|..wccc|..wwcc|...wwc|....wp|....wp|...w.c|..w.cc|..wccc|.yPyyy|yyyyyy"],
+    A_GARRA: ["gris", "..w...w...w.|..w...w...w.|.ww..ww..ww.|.wW..wW..wW.|.wW..wW..wW.|.WW..WW..WW.|.WWWWWWWWWW.|..WyWWWWyW..|..WWWWWWWW..|...mmmmmm...|...mMMMMm...|...mmmmmm..."],
+    A_REINA: ["lila", ".y.y.y|..yyyp|.yyccc|.yccww|.ycwwc|.ycwcc|.ycccc|.yyccc|..yyyy|....yp|....yy|....yy"],
+    P_RELICARIO: ["oro", ".....y|....yy|..yyyy|.yyyyy|ymmmmm|ymrrrr|ymrwwr|ymrwwr|ymrrrr|ymmmmm|yyyyyy|.y...."],
+    P_ECO: ["mar", "............|.t........t.|t..ssss..t..|t.sWWsss..t.|.sWsssssst..|.ssstttsss..|.ssttssssss.|.ssstttssst.|t.sssssss..t|t..sssss..t.|.t........t.|............"],
+    CORONA: ["lila", "......|y....y|yy...y|yoy.yy|yoyyyo|yoooyo|yocooy|yooorr|yyyyyy|MyMyMy|yyyyyy|......"]
+  };
   function url(clase, pieza) {
     const k = clase + pieza; if (hechos[k]) return hechos[k]; const d = I[clase] && I[clase][pieza]; if (!d) return "";
     const f = d[1].split("|").map((r) => (r.length === 6 ? r + [...r].reverse().join("") : r)), cv = document.createElement("canvas"), x = cv.getContext("2d"), [a, b] = FONDO[d[0]], p = (c, i, j, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(i, j, w, h); }, hay = (i, j) => f[j] && f[j][i] && f[j][i] !== ".";

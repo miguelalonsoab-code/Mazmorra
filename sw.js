@@ -1,7 +1,7 @@
 /*! La Mazmorra del Dragón. © 2026 miguelalonsoab-code. Todos los derechos reservados. Ver LICENSE. */
 /* Service worker: guarda el juego en el celular para que funcione sin internet.
  * Al publicar una version nueva, cambia CACHE para que los celulares la descarguen. */
-const CACHE = "mazmorra-web-0.48";
+const CACHE = "mazmorra-web-0.57";
 // las canciones pesan: se guardan la primera vez que suenan y no se borran al cambiar de version
 const CANCIONES = "mazmorra-canciones-1";
 const ARCHIVOS = [
@@ -9,6 +9,7 @@ const ARCHIVOS = [
   "index.html",
   "manifest.webmanifest",
   "css/estilos.css",
+  "css/piedra.css",
   "js/datos.js",
   "js/edicion.js",
   "js/firebase-config.js",
@@ -25,6 +26,8 @@ const ARCHIVOS = [
   "js/arte_pasillo.js",
   "js/arte_ocho.js",
   "js/arte.js",
+  "js/cuadros.js",
+  "js/arte_objetos.js",
   "js/arte_iconos.js",
   "js/letras.js",
   "js/musica.js",

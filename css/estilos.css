@@ -1298,7 +1298,7 @@ p.grabado { text-align: center; margin: 0; }
 .ficha.dorado { border-color: #e2a43b; box-shadow: inset 0 0 0 1px #ffe08a; }
 
 /* ---------------------------------------------------------------- 0.48: medallas en la tabla de amigos */
-.pestanas.de-tabla { grid-template-columns: repeat(4, auto); } .pestanas.de-tabla .pestana { padding-inline: 4px; }
+.pestanas.de-tabla { grid-template-columns: repeat(5, auto); } .pestanas.de-reto { grid-template-columns: repeat(2, 1fr); } .pestanas.de-tabla .pestana { padding-inline: 4px; }
 .ranking li.con-detalle { display: block; padding: 0; }
 .con-detalle summary { display: flex; align-items: center; gap: 12px; padding: 8px 12px; min-height: 48px; cursor: pointer; list-style: none; }
 .con-detalle summary::-webkit-details-marker { display: none; }
@@ -1308,3 +1308,8 @@ p.grabado { text-align: center; margin: 0; }
 .ranking .jefes-amigo { list-style: none; margin: 0; padding: 0 12px 8px; display: grid; }
 .ranking .jefes-amigo li, .ranking .jefes-amigo li:first-child { background: none; padding: 6px 0; border-top: 1px solid var(--veta); justify-content: space-between; }
 .jefes-amigo .cifra { display: block; } .jefes-amigo .medallas i { width: 14px; height: 14px; } .jefes-amigo .medallas { flex: none; }
+
+/* ------------------------------------------------------------ 0.57: tacticas de horda. Sirve en los dos disenos */
+.tc { display: inline-block; flex: none; width: 15px; height: 13px; margin-right: 5px; vertical-align: -1px; background: #f3c65a; clip-path: polygon(0 15%, 20% 45%, 35% 0, 50% 40%, 65% 0, 80% 45%, 100% 15%, 92% 100%, 8% 100%); } .tc-fre { width: 13px; height: 15px; vertical-align: -2px; background: linear-gradient(90deg, #cfe0ee 50%, #8aa5bb 50%); clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%); }
+.tira .ch-tac { color: #ffb9a6; border-color: #a5483f; } .h-tac .h-quien { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 0; } .h-tac .h-quien .tc { transform: scale(1.5); margin-right: 10px; } .h-tac h3, .h-tac .boton { text-align: center; } .h-tac .consejo b { display: block; margin-bottom: 2px; } .h-tac .boton b, .h-tac .boton { justify-content: center; }
+.enemigo.p-cub .etiquetas { color: #a9bccb; } .enemigo.p-cap .etiquetas { color: #f3c65a; } .piedra .peleando .losas .enemigo.p-cap { background: #2e2413; } .piedra .peleando .losas .enemigo.p-fre { background: #20303d; }

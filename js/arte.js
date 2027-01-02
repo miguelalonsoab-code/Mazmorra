@@ -368,5 +368,5 @@ window.MD_ARTE = (() => {
     return (cache[k] = lienzo(fn(eq ? { ...F[n], eq, asp: otro } : F[n]), estilo, modo, luz, mat || "", aura, n, runa ? runa.split("+").map((r) => window.MD_ARTE_EQUIPO.RUNAS[r]).filter(Boolean) : null));
   }
   const tiene = (q) => !!FIG[q.split("|")[0]];
-  return { sprite, tiene, Rejilla, hex, mez };
+  return { sprite, tiene, Rejilla, hex, mez, lienzo, figura: (q) => FIG[q] }; /* lienzo y figura: para js/arte_objetos.js */
 })();

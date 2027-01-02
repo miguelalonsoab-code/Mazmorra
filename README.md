@@ -6,6 +6,92 @@ Versión para celular del RPG por turnos que nació en CMD. El juego `.bat` sigu
 la versión principal y la **fuente de los datos**: clases, enemigos, precios, sprites y
 lore salen de ahí, así que el balance es el mismo en las dos versiones.
 
+## Versión 0.57
+
+- **Tácticas de horda, solo en Difícil y Pesadilla:** emboscada (el primer turno pegan más, pero reciben más daño), formación (el del frente cubre a los demás) y capitán (aguanta más y manda; si cae, el resto pierde su turno). En Difícil las trae cerca de la mitad de las hordas. En Pesadilla, tres de cada cuatro, con números más altos y a veces dos juntas.
+- La primera vez que sale cada una, una hoja explica qué hace y cómo vencerla. En la pelea se ve con un escudo al frente, un estandarte en el capitán, su icono junto al nombre y un aviso arriba.
+- Normal, los jefes, el Mímico y la primera horda del piso 1 no cambian. El Desafío del día en Difícil también las trae.
+- Código: bloque `TACTICAS DE HORDA` en `js/motor.js` (`TACTICA` tiene todos los números), `hojaTactica` y `papelDe` en `js/ui.js`, `insignia` en `js/escena.js`. Compatible en cooperativo desde la 0.49: manda el celular de quien crea la sala.
+- Pruebas: `pruebas/probar_tactica.js` y `.py`. Medición: `pruebas/simular_tactica.js`. `simular_habil.js` ahora también esquiva y elige objetivo.
+
+## Versión 0.56
+
+- **Jefe de la semana:** cada lunes toca otro de los 11 jefes, igual para todos, con una regla distinta. Todos pelean en nivel 10 y con el mismo equipo. Se intenta las veces que quieras y vale el mejor puntaje: 5000 por vencerlo, 100 por cada ronda que sobre de 40 y 20 por cada 1% de vida que quede; si caes, hasta 3000 según el daño hecho. Va aparte: no da oro, medallas, logros ni récords, y no toca la partida guardada.
+- **Desafío del día:** los dos héroes de hoy en la entrada, la jugada del día con sus iconos y el puntaje explicado en una lista que se abre.
+- **Tabla de amigos:** tiene su propia pantalla, con podio y cinco pestañas: Hoy, Semana, Jefe, Honor y Medallas.
+- Con esto todas las pantallas tienen el diseño Piedra y Oro.
+- **Hay que publicar `firebase-reglas.json`:** tiene un nodo nuevo, `tablas/<código>/jefes`. Sin publicarlo todo lo demás funciona y la pestaña Jefe avisa que faltan las reglas.
+- Código: `jefeSemana`, `nuevoReto`, `puntosReto` y `cerrarReto` en `js/motor.js`; `diarioP`, `tablaP`, `retoP` y `retoFinP` en `js/ui.js`; `pareja` y `podio` en `js/cuadros.js`; `traerJefe` en `js/tabla.js`. El cooperativo no cambia: compatible desde la 0.49.
+- Equilibrio: `PESO_SEM`, `PESO_REGLA` y `PAREJO`, buscados con `herramientas/calibra_semana.js` y medidos con `pruebas/simular_semana.js` y `pruebas/simular_semana_habil.js`.
+- Pruebas: `pruebas/probar_semana.js` y `pruebas/probar_semana.py`.
+
+## Versión 0.55
+
+- **Entrada del piso:** el mapa es lo principal. Se toca un cruce para ver qué hay antes de bajar, y al final se ve al jefe. El nido y los pisos con dragón abren con una escena.
+- **Eventos del pasillo:** una escena grande y debajo cada decisión con lo que pierdes y lo que ganas. El altar avisa antes si no sobrevivirías.
+- **Juramentos:** una lista con su icono, y abajo el Honor que dan en cada dificultad.
+- **El mismo diseño para todo lo que faltaba:** pasillo entre hordas, tablón del gremio, cuevas, la última puerta, finales, espera del grupo, Crónicas, Logros (ahora en cuatro pestañas), Muro, Cancionero, nube y las pantallas de la app.
+- Falta elegir el diseño del Desafío del día y de la tabla de amigos: siguen como en la 0.54.
+- Código: `escP`, `hojaP`, `eventoP`, `introP`, `mapaP`, `juramentosP`, `logrosP` y las demás en `js/ui.js`; `umbral` en `js/cuadros.js`; `deCerca` en `js/escena.js`. Las reglas no cambian: compatible en cooperativo desde la 0.49. El diseño anterior y el modo Texto siguen igual.
+- Pruebas: `pruebas/probar_escenas.py`.
+
+## Versión 0.54
+
+- **Compañeros:** una sola pantalla. Tus compañeros se paran contigo en la entrada; se suman por su cara y se quitan tocándolos. Sin nadie, el botón dorado dice "Bajar solo". Ya no hay una pantalla aparte para elegir entre solo o acompañado.
+- **Equipo a pantalla completa:** tu héroe en un nicho con sus seis piezas alrededor. Se toca una para ver su rareza, su valor y sus runas. También se ve así el equipo de los demás.
+- **Taller:** lista de recetas con lo que mejora cada una (primero lo que puedes forjar) y abajo las piezas que pide y un solo botón dorado. Piezas, mochila y runas funcionan igual. 33 iconos nuevos de objetos (`herramientas/piedra/iconos54.js`).
+- **Silencio Arcano (Mago):** el rango 3 no daba nada sobre el 2. Ahora, desde el rango 3, cuesta 30 de energía en vez de 40.
+- Código: `compasP`, `equipoP` y `tallerP` en `js/ui.js`; `acompana` en `js/cuadros.js`; `SILENCIO_MENOS` en `js/motor.js`. En cooperativo es compatible desde la 0.49. Con el diseño anterior o el modo Texto, las pantallas siguen como antes.
+- Pruebas: `pruebas/probar_taller.py`.
+
+## Versión 0.53
+
+- **Dificultad:** tres franjas, cada vez más hondo. Se toca una para ver qué cambia y se baja con el botón dorado. Recuerda la última. Aspecto, juramentos y ventajas van debajo.
+- **Cofre:** se abre, sale luz del color de la rareza y el objeto flota encima. Armas y cascos son los mismos dibujos que lleva el héroe; pecheras, botas, anillos y collares son nuevos (`js/arte_objetos.js`).
+- **Subir de nivel y talentos:** se ve lo de hoy y lo que ganas en cada habilidad. Primero se toca y después se confirma. Los números salen de `mejora` en `js/motor.js`, con las mismas fórmulas de la pelea.
+- Iconos nuevos: la pasiva de cada clase y los atributos.
+- Las reglas no cambian: compatible en cooperativo desde la 0.49. Con el diseño anterior o el modo Texto, todo sigue como antes.
+- Pruebas: `pruebas/probar_tres.py` y `pruebas/probar_mejora.js`.
+
+## Versión 0.52
+
+- **Sala del cooperativo alrededor del fuego:** cada héroe se sienta junto a la hoguera con su nombre y su clase; si alguien pierde la conexión, se ve ahí mismo. El código va en cuatro losas y al lado está "Invitar".
+- **Lugar libre = "Sumar IA":** se toca el hueco y se elige al compañero por su cara. Quien crea la sala puede quitarlo.
+- El invitado ve la misma escena y se reconoce como "Tú". "Crear o entrar" y "Unirse" tienen el mismo diseño.
+- Código: `hoguera` en `js/cuadros.js`; `salaAnfitrionP`, `salaInvitadoP`, `onlineP` y `unirseP` en `js/ui.js`. Las reglas no cambian: compatible en cooperativo desde la 0.49.
+- Prueba: `pruebas/probar_sala.py`.
+
+## Versión 0.51
+
+- **Elegir héroe:** los diez esperan en la entrada; al tocar a uno da un paso al frente y hace su ataque con el sonido de su arma. "Don" y cada habilidad se leen con un toque. Recuerda el último héroe con el que bajaste.
+- **Victoria y derrota con escena:** tu grupo celebra frente a Ashkar; al caer se ve quién te venció, con su zona de fondo. El resto de la partida está en "Ver toda la partida".
+- **Tobías opina** según quién te venció (`TOBIAS` en `js/ui.js`).
+- **Medallas con yunque:** un golpe por metal (`medalla` en `js/sonido.js`).
+- En hordas, si un enemigo tiene más de un estado, su losa dice cuántos faltan ("atrapado +1").
+- Archivo nuevo: `js/cuadros.js` (dibuja las tres escenas). Las reglas no cambian: compatible con la 0.49 y la 0.50 en cooperativo.
+- Prueba: `pruebas/probar_cuadros.py`.
+
+## Versión 0.50
+
+- Diseño "Piedra y Oro": botones de piedra, un solo botón dorado por pantalla, orden de turnos con caras, aviso de peligro en celeste, tienda con "Te conviene" y caminos que se leen sin tocar.
+- Cada zona tiene su marco (galerías, criptas, salones, ciudadela, nido, hielo, huesos y Abismo).
+- La placa del jefe se agrieta al 50% y al 25% de su vida.
+- Al ganar una medalla sale una animación; se cierra con un toque o sola a los 3,6 segundos.
+- Se cambia en el menú ("Ver el diseño anterior") o en Logros > Diseño. Se guarda en `ajustes.diseno`. El modo Texto conserva el diseño anterior.
+- Archivos: `css/piedra.css` (todo bajo `.piedra`), funciones nuevas al final de `js/ui.js`. Las reglas del juego no cambian: sigue siendo compatible con la 0.49 en cooperativo.
+- Prueba: `pruebas/probar_piedra.py`.
+
+## Versión 0.49: hordas que duelen en Difícil y Pesadilla
+
+- **Solo cambian las hordas comunes.** Jefes, dragones, cueva, Mímico y la puerta pelean igual que antes. Normal tampoco cambia.
+- **Nunca viene uno solo:** 2 enemigos o más por horda. El refuerzo no da oro ni XP de más, para que el oro siga escaso.
+- **Golpes con filo:** parte de cada golpe atraviesa tu defensa, 30% en Difícil y 45% en Pesadilla. Antes la defensa paraba casi la mitad del daño.
+- **Rabia:** por cada enemigo que cae, los demás pegan 20% más fuerte en Difícil y 30% en Pesadilla. Un Ladrón que huye no cuenta. Se ve en la tira de estados.
+- **Difícil:** las hordas comunes pegan además 10% más.
+- Medido con un bot que ensaya cada turno, en solitario, hasta vencer a Ashkar: Difícil baja de 92% a 75% de victorias y Pesadilla de 42% a cerca de 20%.
+- En una sala, todos necesitan la 0.49.
+- Código: `HORDA_DURA`, `esDura` y `rabiaDe` en `js/motor.js`. Pruebas: `probar_hordas.js` y `.py`; medición: `simular_habil.js`.
+
 ## Versión 0.48: las medallas en la tabla de amigos
 
 - **Pestaña "Medallas"** en la tabla de amigos: cuántas tiene cada uno y, al tocar un nombre, la comparación jefe por jefe contigo. Los jefes que nadie venció salen como "???".

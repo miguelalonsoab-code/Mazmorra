@@ -83,6 +83,39 @@
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
           }
         },
+        "jefes": {
+          "$semana": {
+            ".read": "auth != null && root.child('tablas').child($cod).child('miembros').child(auth.uid).exists()",
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('tablas').child($cod).child('miembros').child(auth.uid).exists() && (!data.exists() || !newData.exists() || newData.child('p').val() > data.child('p').val())",
+              ".validate": "$semana.matches(/^[0-9]{4}$/) && newData.hasChildren(['nom', 'p', 'clase', 'rondas', 'vida', 'gano', 'hora'])",
+              "nom": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+              },
+              "p": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 11000 && newData.val() % 1 === 0"
+              },
+              "clase": {
+                ".validate": "newData.isString() && newData.val().length <= 20"
+              },
+              "rondas": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999"
+              },
+              "vida": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+              },
+              "gano": {
+                ".validate": "newData.isNumber()"
+              },
+              "hora": {
+                ".validate": "newData.val() === now"
+              },
+              "$otro": {
+                ".validate": false
+              }
+            }
+          }
+        },
         "dias": {
           "$dia": {
             ".read": "auth != null && root.child('tablas').child($cod).child('miembros').child(auth.uid).exists()",

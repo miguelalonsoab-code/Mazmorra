@@ -55,7 +55,7 @@
       don: "Mente Arcana", donTxt: "+10 de energia cada turno.",
       hab: "Meteoros", habTxt: "Dano a toda la horda y le suma fuego x2.",
       a2: "Lanza de Escarcha", a2Txt: "Golpe x1.8 a un enemigo y escarcha x1 a la horda [x2 en rango 4].",
-      a3: "Silencio Arcano", a3Txt: "La horda no usa habilidades 1/2/2/3 turnos [jefes 1].",
+      a3: "Silencio Arcano", a3Txt: "La horda no usa habilidades 1/2/2/3 turnos [jefes 1]. Desde el rango 3 cuesta 10 de energia menos.",
       pas: "Escudo de Mana", pasTxt: "Tu energia absorbe 15/20/25% del dano que recibes.",
       def: "Congelar", defTxt: "Dano a toda la horda, pierde 2 turnos y queda hecha hielo.",
     },
@@ -63,7 +63,7 @@
       rol: "Golpea primero, envenena y roba oro.",
       don: "Evasion Instintiva", donTxt: "10% de evitar un ataque por completo.",
       hab: "Danza de Dagas", habTxt: "Dano a toda la horda, veneno x2 y robas oro.",
-      a2: "Punalada", a2Txt: "Golpe x1.4 a un enemigo; si esta envenenado, es critico seguro.",
+      a2: "Punalada", a2Txt: "Golpe x1.4 a un enemigo; si está envenenado, es critico seguro.",
       a3: "Bomba de Humo", a3Txt: "La horda falla 25/30/35/40% de sus ataques durante 3 turnos.",
       pas: "Golpe Furtivo", pasTxt: "Tu primer golpe de cada horda es critico y tus criticos hacen +5/10/15%.",
       def: "Asesinato", defTxt: "Mata al objetivo si tiene menos del 30% de vida; si no, dano x2.",
@@ -98,7 +98,7 @@
     Nigromante: {
       rol: "Guarda las almas de los caídos y las levanta para que peleen a su lado.",
       don: "Saco de Almas", donTxt: "Guardas el alma de cada enemigo que muere, hasta 3. Se quedan entre hordas y pisos.",
-      hab: "Levantar Alma", habTxt: "Eliges un alma [o un esqueleto comun] y su espectro pelea 3 turnos con la habilidad de ese enemigo. Golpea con el 80/90/100/110% de tu ataque; tiene vida y la horda tambien lo ataca.",
+      hab: "Levantar Alma", habTxt: "Eliges un alma [o un esqueleto común] y su espectro pelea 3 turnos con la habilidad de ese enemigo. Golpea con el 80/90/100/110% de tu ataque; tiene vida y la horda tambien lo ataca.",
       a2: "Drenar Vida", a2Txt: "Golpe x1.4 a un enemigo y te curas la mitad del dano. Tu espectro dura 1 turno mas.",
       a3: "Estallido de Huesos", a3Txt: "Tu espectro explota y golpea a toda la horda con el 90/120/150/180% de tu ataque. Necesita un espectro.",
       pas: "Cosecha", pasTxt: "Cada enemigo que muere te cura 4/6/8% de tu vida y te da 5/10/15 de energia.",
@@ -109,7 +109,7 @@
       don: "Terreno Preparado", donTxt: "Empiezas cada pelea con un Cepo ya puesto.",
       hab: "Poner Trampa", habTxt: "Eliges una trampa y la dejas en el suelo. Salta una por turno, antes de que la horda ataque. Caben 2 [3 en rango 4]. Rango 1: Cepo, Mina y Abrojos. Rango 2: Red. Rango 3: Trampa de Escarcha. Rango 4: Senuelo.",
       a2: "Disparo Certero", a2Txt: "Golpe x1.6 a un enemigo. Si esta atrapado o marcado, es critico seguro.",
-      a3: "Senal de Caza", a3Txt: "Marcas a un enemigo 3 turnos y no gasta tu turno: recibe 20/25/30/35% mas dano de todos y tus trampas lo eligen a el.",
+      a3: "Senal de Caza", a3Txt: "Marcas a un enemigo 3 turnos y no gasta tu turno: recibe 20/25/30/35% mas dano de todos y tus trampas lo eligen a él.",
       pas: "Instinto de Presa", pasTxt: "+15/30/45% de dano contra enemigos atrapados o que sangran.",
       def: "Campo Minado", defTxt: "Todas tus trampas saltan a la vez con +50% de efecto. Sin trampas, siembras dos Minas que explotan al instante.",
     },
@@ -120,16 +120,16 @@
       a2: "Conjuro Runico", a2Txt: "Gasta las dos runas mas viejas. Dos Fuegos: Incendio. Dos Hielos: Alud. Dos Truenos: Relampago. Fuego y Hielo: Vapor, que cura al grupo. Fuego y Trueno: Tormenta de Brasas. Hielo y Trueno: Prision de Hielo, que atrapa.",
       a3: "Circulo Runico", a3Txt: "Gasta una runa y la dibuja en el suelo 3 turnos. Fuego: la horda sufre 35/45/55/65% de tu ataque por turno. Hielo: el grupo recibe 20/25/30/35% menos dano. Trueno: la horda recibe 20/25/30/35% mas dano.",
       pas: "Eco de la Piedra", pasTxt: "Todo el dano de tus runas sube 10/20/30%.",
-      def: "Palabra de la Montana", defTxt: "Golpe a toda la horda, mas fuerte por cada runa de la tablilla, con el efecto de cada elemento. Despues la tablilla se llena.",
+      def: "Palabra de la Montana", defTxt: "Golpe a toda la horda, mas fuerte por cada runa de la tablilla, con el efecto de cada elemento. Después la tablilla se llena.",
     },
     Cantor: {
       rol: "Siempre canta: su cancion ayuda a todo el grupo y crece con el Ritmo hasta el Gran Final.",
       don: "La Cancion No Para", donTxt: "Siempre suena una de tus canciones. Ganas 1 de Ritmo por turno [hasta 5] y cada Ritmo te da +4% de dano y hace mas fuerte la cancion.",
-      hab: "Entonar", habTxt: "Golpeas a toda la horda y eliges que cancion suena. Repetir la que suena da 2 de Ritmo; cambiarla deja el Ritmo a la mitad. Rango 1: Marcha, Balada e Himno. Rango 2: Forja. Rango 3: Requiem. Rango 4: Copla.",
+      hab: "Entonar", habTxt: "Golpeas a toda la horda y eliges qué canción suena. Repetir la que suena da 2 de Ritmo; cambiarla deja el Ritmo a la mitad. Rango 1: Marcha, Balada e Himno. Rango 2: Forja. Rango 3: Requiem. Rango 4: Copla.",
       a2: "Acorde Cortante", a2Txt: "Golpe x1.4 a un enemigo, +12% por cada Ritmo, y ganas 1 de Ritmo.",
       a3: "Contrapunto", a3Txt: "La horda pega 20/25/30/35% menos durante 2 turnos y se le quita el veneno a todo el grupo.",
       pas: "Voz de Trueno", pasTxt: "Tus canciones hacen +10/20/30% de efecto.",
-      def: "Gran Final", defTxt: "Gastas todo el Ritmo en un golpe a toda la horda y un remate para el grupo segun la cancion: Marcha, +50% de dano 2 turnos; Balada, cura; Himno, la horda pega 40% menos 2 turnos; Forja, energia; Requiem, x1.5 de dano; Copla, critico seguro.",
+      def: "Gran Final", defTxt: "Gastas todo el Ritmo en un golpe a toda la horda y un remate para el grupo según la cancion: Marcha, +50% de dano 2 turnos; Balada, cura; Himno, la horda pega 40% menos 2 turnos; Forja, energia; Requiem, x1.5 de dano; Copla, critico seguro.",
     },
   };
 
@@ -240,6 +240,52 @@
   /* La horda crece con el grupo: % de vida y de ataque de cada enemigo segun cuantos heroes son */
   const ESCALA_GRUPO = { vida: [100, 214, 355, 575, 830], /* 0.40: 210, 330, 470 y 640 antes de las jugadas */ atk: [100, 195, 170, 225, 205], golpes: [1, 1, 2, 2, 3],
     dificil: [100, 109, 110, 109, 108] /* 0.43: en Dificil, % de vida y ataque sobre lo anterior. Miguel pidio que un grupo gane cerca del 77% */ };
+  /* 0.49: las hordas de Dificil y Pesadilla. La DEF paraba casi la mitad de cada golpe y muchas hordas eran de un solo enemigo.
+     minimo: enemigos por horda. filo: % del golpe que la DEF no para. rabia: % de ataque que ganan los que quedan por cada companero caido.
+     Solo cuenta en hordas comunes: jefes, cueva, Mimic, puerta y dragones pelean igual que antes. */
+  const HORDA_DURA = { 2: { minimo: 2, filo: 30, rabia: 20, atk: 110 }, 3: { minimo: 2, filo: 45, rabia: 30, atk: 100 } };
+  const esDura = (s) => (s.combate && s.combate.dura ? HORDA_DURA[s.dificultad] : null);
+  /* ------------------------------------------------------------ TACTICAS DE HORDA [0.57]
+   * Solo en Dificil y Pesadilla. Cada una se puede vencer pensando:
+   *   EMBOSCADA  la primera ronda pegan mas, pero vienen sin cubrirse y reciben mas dano: o te cuidas, o aprovechas.
+   *   FORMACION  mientras el del frente siga en pie, los demas reciben menos de un golpe directo y pegan mas. El area, los estados, los espectros y las trampas la ignoran; aturdir a la horda la abre.
+   *   CAPITAN    aguanta mas y hace pegar mas al resto. Si cae, los demas pierden su turno y ya no entran en rabia.
+   * prob: de cada 100 hordas. dos: de cada 100 de esas, cuantas traen dos tacticas. c.tac = lista; e.frente y e.cap marcan a esos enemigos. */
+  const TACTICA = { 2: { prob: 45, dos: 0, salto: 50, abre: 25, cubre: 50, fondo: 20, vida: 40, manda: 20 }, 3: { prob: 75, dos: 35, salto: 80, abre: 25, cubre: 65, fondo: 25, vida: 45, manda: 25 } };
+  const TACTICAS = { EMBOSCADA: "Emboscada", FORMACION: "En formación", CAPITAN: "Con capitán" }, CAP_BONO = 15;
+  let TACTICA_FIJA; /* solo para pruebas: "CAPITAN", "EMBOSCADA CAPITAN" o "" para jugar sin tacticas */
+  const fijarTactica = (k) => { TACTICA_FIJA = k; };
+  const tactica = (s, k) => !!(s.combate && s.combate.tac && s.combate.tac.includes(k));
+  const numTac = (s) => TACTICA[s.dificultad] || TACTICA[2];
+  const frenteDe = (s) => (tactica(s, "FORMACION") && !(s.combate.aturdido > 0) ? s.combate.enemigos.find((e) => e.frente && e.hp > 0) : null);
+  const capitanDe = (s) => (tactica(s, "CAPITAN") ? s.combate.enemigos.find((e) => e.cap && e.hp > 0) : null);
+  const enEmboscada = (s) => tactica(s, "EMBOSCADA") && s.combate.turno === 0;
+  const cubierto = (s, e) => { const f = frenteDe(s); return !!f && f !== e; };
+  /* cuanto % mas pega este enemigo por la tactica */
+  function masPorTactica(s, e) {
+    const n = numTac(s), k = capitanDe(s); return (tactica(s, "EMBOSCADA") && s.combate.turno === 1 ? n.salto : 0) + (cubierto(s, e) ? n.fondo : 0) + (k && k !== e ? n.manda : 0);
+  }
+  function danoPorTactica(s, e, d, origen, log) {
+    const n = numTac(s); if (enEmboscada(s)) d = div(d * (100 + n.abre), 100);
+    if (origen === "jugador" && cubierto(s, e)) { d = Math.max(1, div(d * (100 - n.cubre), 100)); if (!s.combate.avisoCubre) { s.combate.avisoCubre = 1; log.push({ t: "info", m: `El ${frenteDe(s).nombre} para parte del golpe: está al frente de la formación.` }); } }
+    return d;
+  }
+  /* se sortea con la horda ya armada. Un ladron nunca manda: se va corriendo */
+  function sortearTactica(s, log) {
+    const c = s.combate, n = TACTICA[s.dificultad], E = c.enemigos, ks = Object.keys(TACTICAS); if (!n || !c.dura || E.length < 2) return; let l;
+    if (TACTICA_FIJA !== undefined) l = TACTICA_FIJA.split(" ").filter((k) => TACTICAS[k]);
+    else { if (s.piso === 1 && s.horda === 1) return; if (!pct(n.prob)) { s.tacU = ""; return; } const op = ks.filter((k) => k !== s.tacU), a = op[azar(op.length)]; l = [a]; if (pct(n.dos)) { const q = ks.filter((k) => k !== a); l.push(q[azar(q.length)]); } s.tacU = a; }
+    const manda = E.filter((e, i) => e.tipo !== "R" && (i || !l.includes("FORMACION"))); if (!manda.length) l = l.filter((k) => k !== "CAPITAN"); if (!l.length) return; c.tac = ks.filter((k) => l.includes(k));
+    if (tactica(s, "FORMACION")) { E[0].frente = 1; log.push({ t: "malo", m: `En formación: el ${E[0].nombre} va al frente. Mientras siga en pie, los demás reciben ${n.cubre}% menos de tus golpes y pegan ${n.fondo}% más.` }); }
+    if (tactica(s, "CAPITAN")) { const k = manda.find((e) => e.afijo) || manda[manda.length - 1]; k.cap = 1; k.max = div(k.max * (100 + n.vida), 100); k.hp = k.max; log.push({ t: "malo", m: `Con capitán: manda el ${k.nombre} y los demás pegan ${n.manda}% más. Si cae, pierden su turno.` }); }
+    if (tactica(s, "EMBOSCADA")) log.push({ t: "malo", m: `¡Emboscada! Este turno pegan ${n.salto}% más, pero no se cubren: les haces ${n.abre}% más de daño.` });
+  }
+  function caeDeTactica(s, e, log) {
+    const c = s.combate, quedan = vivos(s).length; if (!c.tac || !quedan) return;
+    if (e.frente && tactica(s, "FORMACION")) log.push({ t: "bien", m: "Cae el del frente: la formación se abre." });
+    if (e.cap && !c.capCayo) { c.capCayo = 1; c.susto = 1; log.push({ t: "bien", m: "Cae el capitán: los demás se miran sin saber qué hacer y pierden su próximo turno." }); }
+  }
+  const rabiaDe = (s) => { const r = esDura(s), c = s.combate; return r ? c.capCayo ? 0 : r.rabia * c.enemigos.filter((e) => e.hp <= 0 && !e.huyo).length : 0; };
   /* Bonos de equipo que no estan en el .bat [solo existen en el grupo de la web] */
   const EQUIPO = { furia: 2 };
 
@@ -469,8 +515,9 @@
     COL.logros[id] = 1;
     COL.recientes.push({ tipo: "logro", txt: `Logro: ${LOGROS[id].nombre}. ${LOGROS[id].premio}.` });
   }
+  let mudo = false; /* 0.56: mientras se arma el jefe de la semana no se descubre nada */
   function descubrir(clave) {
-    if (!clave || !D.lore[clave] || COL.vistos[clave]) return;
+    if (mudo || !clave || !D.lore[clave] || COL.vistos[clave]) return;
     COL.vistos[clave] = 1;
     COL.recientes.push({ tipo: clave.startsWith("BES_") ? "bestiario" : "codice", txt: D.lore[clave].nombre });
     const n = contarColeccion();
@@ -642,7 +689,7 @@
   };
   const MAX_JURA = 3, SED_ORO = 15;
   const RANGOS_HONOR = [[0, "aprendiz del yunque"], [10, "de palabra"], [40, "palabra de hierro"], [100, "voz del yunque"], [250, "juramento vivo"], [600, "leyenda de Valdren"]];
-  const jura = (s, k) => !!s.jura && s.jura.includes(k);
+  const jura = (s, k) => (!!s.jura && s.jura.includes(k)) || (!!s.reto && s.reto.jura === k); /* 0.56: la regla del jefe de la semana puede ser un juramento, pero no da Honor */
   const limpiarJura = (l) => [...new Set(Array.isArray(l) ? l : [])].filter((k) => JURAMENTOS[k]).slice(0, MAX_JURA);
   const pesoJura = (l) => limpiarJura(l).reduce((a, k) => a + JURAMENTOS[k].peso, 0);
   /* 0.44: cada semana, de lunes a domingo, un juramento da el doble de Honor. Sale de la fecha: es el mismo para todos, sin servidor.
@@ -818,6 +865,7 @@
     [s[pieza].runa, s[pieza].runa2].forEach((r) => { if (r && r.cod !== "NADA" && !r.cod.startsWith("LEG_")) descubrir("ENC_" + r.cod); });
   }
   function descubrirEquipo(s) {
+    if (s.reto) return;
     ["arma", "casco", "pechera", "botas"].forEach((p) => descubrirPieza(s, p));
     ["anillo", "collar"].forEach((p) => { if (s[p]) descubrir("ACC_" + s[p].cod); });
     s.inv.forEach((x) => { if (x) descubrir("OBJ_" + x.cod); });
@@ -960,13 +1008,14 @@
   const rondas = (c) => Math.max(1, c.turno + (c.cierre ? 0 : 1));
   /* el heroe i rompe la prueba de su jefe. Avisa una sola vez */
   function fallar(s, i, log) {
+    if (s.reto) return; /* el jefe de la semana no da medallas */
     const c = s.combate; if (!c || (c.falla || {})[i]) return; (c.falla = c.falla || {})[i] = 1;
     if (heroeDe(s, i).control === "ia") return; /* de los companeros de la IA no se avisa */
     log.push({ t: "info", m: enGrupo(s) ? `${nombreDe(s, i)} pierde la medalla en esta pelea.` : "Pierdes la medalla en esta pelea.", h: null });
   }
   /* lo que el heroe del turno no debe hacer contra ese jefe: beber [Tejedora] o usar su definitiva [Guardian] */
   function gastar(s, k, log) { if (s.combate && s.combate.enemigos.some((e) => jefeDe(s, e) === k)) fallar(s, activoDe(s), log); }
-  function anunciarPrueba(s, log) { const k = s.combate && s.combate.enemigos.map((e) => jefeDe(s, e)).find(Boolean); if (k && Array.isArray(log)) log.push({ t: "info", m: `Medalla de ${s.dificultad >= 2 ? "oro" : "plata"}: ${PRUEBAS[k].txt[0].toLowerCase() + PRUEBAS[k].txt.slice(1)}.`, h: null }); }
+  function anunciarPrueba(s, log) { if (s.reto) return; const k = s.combate && s.combate.enemigos.map((e) => jefeDe(s, e)).find(Boolean); if (k && Array.isArray(log)) log.push({ t: "info", m: `Medalla de ${s.dificultad >= 2 ? "oro" : "plata"}: ${PRUEBAS[k].txt[0].toLowerCase() + PRUEBAS[k].txt.slice(1)}.`, h: null }); }
   /* COL.medallas[jefe] = { m: medalla mas alta, r: rondas de la victoria mas rapida, h: { clase: victorias } } */
   function medalla(k) { const x = (COL.medallas || {})[k]; return Math.max((x && x.m) || 0, vencido(k) ? 1 : 0); }
   /* 0.48: las medallas en una cifra por jefe, para la tabla de amigos */
@@ -978,7 +1027,7 @@
     if (!Object.keys(JEFES).includes(k) || !(nivel >= 1 && nivel <= 3)) return;
     const T = COL.medallas || (COL.medallas = {}), x = T[k] || (T[k] = { m: 0, r: 0, h: {} }), antes = Math.max(x.m, vencido(k) > 1 ? 1 : 0);
     if (r > 0 && (!x.r || r < x.r)) x.r = r; if (CLASES.includes(clase)) x.h[clase] = (x.h[clase] || 0) + 1; x.m = Math.max(x.m, nivel);
-    if (nivel > antes) COL.recientes.push({ tipo: "logro", txt: `Medalla de ${["bronce", "plata", "oro"][nivel - 1]}: ${D.lore["BES_" + JEFES[k].bes].nombre}.` });
+    if (nivel > antes) COL.recientes.push({ tipo: "logro", med: [k, nivel], txt: `Medalla de ${["bronce", "plata", "oro"][nivel - 1]}: ${D.lore["BES_" + JEFES[k].bes].nombre}.` });
     const todas = (n) => Object.keys(JEFES).every((q) => medalla(q) >= n); if (todas(2)) hazana("PLATAS"); if (todas(3)) hazana("OROS");
   }
   /* el marco dorado: se gana con los 11 oros. No cambia nada del juego */
@@ -991,6 +1040,7 @@
   }
 
   function descubrirEnemigo(s, e) {
+    if (s.reto) return; /* lo que ves en el jefe de la semana no entra al Bestiario */
     let k = T["bes_" + e.tipo + pd(s)];
     if (e.tipo === "D") k = dragonDe(s).bes;
     if (e.tipo === "J") k = REYES[e.rey] ? e.rey : "GORRASH";
@@ -1168,6 +1218,7 @@
     return true;
   }
 
+  const SILENCIO_MENOS = 10;
   function recalcular(s) {
     const b = T["base6_" + s.clase].split(" ").map(Number);
     const itm = sumarObjetos(s);
@@ -1200,7 +1251,7 @@
     s.costoHab = Math.max(0, s.costoHab);
     s.costoDef = cfg("def_" + s.clase);
     s.costoA2 = Math.max(0, cfg("a2_" + s.clase) - (s.clase === "Berserker" ? 0 : tal.A2COSTO) - tal.BREBCOSTO - tal.CERTCOSTO);
-    s.costoA3 = cfg("a3_" + s.clase);
+    s.costoA3 = cfg("a3_" + s.clase) - (s.clase === "Mago" && s.a3R >= 3 ? SILENCIO_MENOS : 0); /* 0.54: el rango 3 daba los mismos 2 turnos que el 2 */
     s.ganaAtk = cfg("engana_" + s.clase) + tal.GANA;
     s.probEsquiva = D.clases[s.clase].prob_esquiva + armadura(s, "botas", "EVASION") + tal.ESQ;
     if (s.vida > s.vidaMax) s.vida = s.vidaMax;
@@ -1461,7 +1512,7 @@
   function armarHorda(s, extra = null) {
     if (!extra) s.horda += 1;
     const p = datosPiso(s);
-    let enemigos = [];
+    let enemigos = [], pagan = 0; /* 0.49: los que se pagan; el refuerzo de Dificil no da oro ni XP de mas */
     const log = nuevoLog();
     const orig = activoDe(s);
     activar(s, 0);
@@ -1488,7 +1539,8 @@
         estados: {}, turnos: 0, desarme: 0, sang: 0, sangF: 0, afijo: null });
       log.push({ t: "jefe", m: Z.sale });
     } else {
-      const cant = jura(s, "LLENA") ? 3 : azar(3) + 1;
+      const sale = jura(s, "LLENA") ? 3 : azar(3) + 1, dura = HORDA_DURA[s.dificultad], cant = Math.max(sale, dura ? dura.minimo : 1);
+      pagan = sale;
       for (let i = 0; i < cant; i++) {
         let tipo = "B";
         if (i > 0 && pct(cfg("prob_especial") + multDif(s).especial)) tipo = pct(cfg("prob_especial2")) ? "E2" : "E";
@@ -1521,6 +1573,7 @@
       ...combateHeroeBase(s),
     };
     const c = s.combate;
+    if (pagan && enemigos[0].tipo !== "J") { c.pagan = pagan; if (HORDA_DURA[s.dificultad]) { c.dura = 1; enemigos.forEach((e) => { e.atk = div(e.atk * HORDA_DURA[s.dificultad].atk, 100); }); } }
     if (!extra) s.rastro = 0;
     if (enemigos[0].tipo === "D" && s.piso > 5) c.turnoJefe = 1;
     if (extra === "puerta") { c.puerta = { fase: 1, trazos: 0, pide: "", espera: 0, hecho: 0, tj: 0 }; pedirTrazo(c.puerta); }
@@ -1528,6 +1581,8 @@
     if (c.runa === "REGEN") c.runaTurnos = cfg("runa_regen_turnos");
     if (c.runa === "INVIS") c.invisible = 1;
     if (c.runa) log.push({ t: "bien", m: `La runa del pasillo despierta: ${{ DOBLE: "haces dano x2", REGEN: "te regeneras", INVIS: "la horda no te encuentra" }[c.runa]}.` });
+    if (c.dura && s.horda === 1) log.push({ t: "malo", m: `Aquí las hordas pelean en serio: ${HORDA_DURA[s.dificultad].filo}% de cada golpe atraviesa tu defensa.` });
+    sortearTactica(s, log);
     s.runaActiva = null;
     cadaHeroe(s, () => { if (s.clase === "Berserker") s.energia = Math.max(s.energia, cfg("ira_inicial")); });
     c.turnoDe = vivosGrupo(s)[0] || 0;
@@ -1610,6 +1665,7 @@
       if (s.clase === "Cazadora" && s.pasR > 0 && (e.atrapado > 0 || e.sang > 0)) d = div(d * (100 + pasiva(s, "presa")), 100);
     }
     if (e.estados && e.estados.guardia && origen !== "estado") d = div(d, 2);
+    if (s.combate && s.combate.tac && origen !== "estado") d = danoPorTactica(s, e, d, origen, log);
     if (e.gua === "CAVADOR" && s.combate && s.combate.hondo && origen !== "estado") d = Math.max(1, div(d * (100 - HONDO), 100));
     if (s.combate && origen !== "estado") { if (e.rey === "COLOSO" && s.combate.mazo) d = div(d * (100 + HORNO), 100); if (s.combate.seda > 0) d = Math.max(1, div(d * (100 - SEDA), 100)); if (s.combate.helado > 0) d = Math.max(1, div(d * (100 - HELADO), 100)); }
     if (e.dra === "NEVARA" && fxTipo === "fuego") d = div(d * (100 + FUEGO_NEVARA), 100);
@@ -1653,7 +1709,7 @@
   function alMorir(s, e, log) {
     s.estadisticas.enemigos += 1; if (jefeDe(s, e) === "GORRASH") s.combate.reyR = rondas(s.combate);
     haz(s).bajas += 1; if (["J", "W", "D", "Q"].includes(e.tipo)) s.hazanas.jefes.push(e.nombre); if (e.tipo === "Q") s.combate.enemigos.forEach((x) => { if (x !== e) x.hp = 0; });
-    log.push({ t: "muerte", m: `${e.nombre} cae.` });
+    log.push({ t: "muerte", m: `${e.nombre} cae.` }); caeDeTactica(s, e, log);
     // El Saco de Almas guarda cualquier muerte, la haga quien la haga
     if (!enGrupo(s)) { if (s.clase === "Nigromante") { capturarAlma(s, e, log); cosecha(s, log); } }
     else cadaHeroe(s, () => { if (s.clase === "Nigromante") { capturarAlma(s, e, log); cosecha(s, log); } }, true);
@@ -3151,6 +3207,10 @@
       cadaHeroe(s, () => tickJugador(s, log), true);
       return revisarCaidas(s, log, false) || { log };
     }
+    if (c.susto) { /* 0.57: cayo el capitan */
+      c.susto = 0; vivos(s).forEach((e) => { e.estados.apunta = 0; e.estados.guardia = 0; }); if (c.hordaSil > 0) c.hordaSil -= 1;
+      log.push({ t: "bien", m: "Sin capitán, la horda duda y pierde su turno." }); cadaHeroe(s, () => tickJugador(s, log), true); return revisarCaidas(s, log, false) || { log };
+    }
     // Trampas de la Cazadora: salta una por turno, la mas vieja, antes de que la horda ataque
     cadaHeroe(s, () => { const hc = s.combate; if (hc.trampas.length && vivos(s).length) saltarTrampa(s, hc.trampas.shift(), log); }, true);
     if (!vivos(s).length) return victoria(s, log);
@@ -3312,7 +3372,7 @@
         if (e.turnos >= cfg("ladron_turnos")) {
           e.hp = 0;
           fxHorda(s, "huye", e, -1);
-          log.push({ t: "malo", m: `El Ladron huye con ${e.botin} de oro.` });
+          e.huyo = 1; log.push({ t: "malo", m: `El Ladron huye con ${e.botin} de oro.` });
           return;
         }
       }
@@ -3321,12 +3381,15 @@
       if (e.estados.guardia) e.estados.guardia = 0;
       fis += e.atk;
     };
+    const rabia = rabiaDe(s), dura = esDura(s);
+    if (rabia > (c.rabia || 0) && vivos(s).length) log.push({ t: "malo", m: `La horda ve caer a los suyos y entra en rabia: pega ${rabia}% mas fuerte.` });
+    c.rabia = rabia;
     vivos(s).forEach((e) => {
       const f0 = fis, a0 = arq;
       cargado = 0;
       unEnemigo(e);
       if (fis !== f0 || arq !== a0) {
-        const df = fis - f0, da = arq - a0;
+        const rab = 100 + rabia + masPorTactica(s, e), df = div((fis - f0) * rab, 100), da = div((arq - a0) * rab, 100);
         fis = f0; arq = a0;
         blancosHorda(s).forEach((b) => {
           fxHorda(s, "ataca", e, b, cargado ? { c: 1 } : null);
@@ -3373,7 +3436,8 @@
       if (!(g.fis > 0 || g.arq > 0 || g.bomba > 0)) return;
       conHeroe(s, i, () => {
         let dano = 0;
-        if (g.fis > 0) dano = Math.max(2, g.fis - s.defensa);
+        const filo = dura ? div(g.fis * dura.filo, 100) : 0;
+        if (g.fis > 0) dano = Math.max(2, g.fis - filo - s.defensa) + filo;
         dano += g.arq + g.bomba;
         if (dano > 0) golpearJugador(s, dano, log, "La horda te golpea: pierdes {d} HP.");
       });
@@ -3612,7 +3676,7 @@
     viejo.total += nuevo.total;
     return viejo;
   }
-  function victoria(s, log) { mirarHazanas(s); const r = fijo(s, `botin${s.horda}${s.combate.extra || ""}`, () => ganar(s, log)); if (s.escena === "victoria_final" || s.escena === "puerta_final") cerrarDiario(s); return r; }
+  function victoria(s, log) { if (s.reto) return cerrarReto(s, log, true); mirarHazanas(s); const r = fijo(s, `botin${s.horda}${s.combate.extra || ""}`, () => ganar(s, log)); if (s.escena === "victoria_final" || s.escena === "puerta_final") cerrarDiario(s); return r; }
   function ganar(s, log) {
     LOGH = null;
     const c = s.combate;
@@ -3625,12 +3689,13 @@
       log.push({ t: "jefe", m: "Ashkar cae. Por primera vez en tres siglos, la grieta queda en silencio." });
       return { log, fin: "victoria_final" };
     }
-    const pagan = jura(s, "LLENA") ? Math.min(2, c.cant) : c.cant; /* 0.35: Nadie viene solo */
+    const pagan = jura(s, "LLENA") ? Math.min(2, c.cant) : Math.min(c.cant, c.pagan || c.cant); /* 0.35: Nadie viene solo */
     let oroBase = div(div(p.xp_drop, 2) * pagan * cfg("factor_oro"), 100);
     let xp = div(p.xp_drop * pagan * cfg("factor_xp"), 100);
     let bono = 100 + (jura(s, "ELITES") ? 0 : c.elites) * cfg("elite_recompensa");
     if (c.enemigos.some((e) => e.tipo === "J")) bono += 100;
     if (c.extra === "mimic") bono += 100;
+    if (c.enemigos.some((e) => e.cap)) bono += CAP_BONO;
     if (c.extra === "guardian") bono += 200;
     if (s.registroPiso) {
       s.registroPiso.elites += c.elites;
@@ -3766,6 +3831,7 @@
     return derrotaFinal(s, log);
   }
   function derrotaFinal(s, log) {
+    if (s.reto) return cerrarReto(s, log, false);
     LOGH = null;
     activar(s, duenoDe(s));
     cerrarDiario(s);
@@ -3791,6 +3857,45 @@
   const NIVEL_RANGO = { hab: (r) => 2 * r - 1, a2: (r) => 2 * r, a3: (r) => 2 * r + 1, pas: (r) => 2 * r, def: (r) => 3 * r };
   const MAX_RANGO = { hab: 4, a2: 4, a3: 4, pas: 3, def: 3 };
   const CAMPO_RANGO = { hab: "habR", a2: "a2R", a3: "a3R", pas: "pasR", def: "defR" };
+  /* ------------------------------------------------------------ QUE GANAS CON UN PUNTO [0.53] */
+  /* Solo lee: calcula lo de hoy y lo del rango siguiente con las mismas formulas de la pelea, sin buffs.
+     Devuelve { ahora, luego, nuevo }: nuevo es lo que se aprende o cambia en ese rango */
+  function mejora(s, id) {
+    if (id === "attr") { /* se prueba en una copia: solo importa lo que de verdad sube */
+      const h = { ...s }, c = { ...s, bonusAttr: s.bonusAttr + cfg("attr_por_punto") }; recalcular(h); recalcular(c);
+      const L = [["vidaMax", "vida"], ["ataque", "ataque"], ["defensa", "defensa"], ["energiaMax", "energía"], ["critico", "crítico"]].map(([q, nom]) => [c[q] - h[q], nom]).filter(([v]) => v > 0);
+      return { ahora: `+${cfg("attr_por_punto")} a los tres`, luego: L.slice(0, 3).map(([v, nom]) => `+${v} ${nom}`).join(", "), nuevo: "" };
+    }
+    const campo = CAMPO_RANGO[id], r = s[campo], k = s.clase, x = (n) => ({ ...s, [campo]: n, combate: null });
+    const a = (h, p) => div(h.ataque * p, 100), hab = (h, d) => `Daño ${modHab(h, d)}`, act = (h, d) => `Daño ${modA(h, h.a2R, d)}`, def = (h, d) => `Daño ${modDef(h, d)}`;
+    const V = {
+      hab: {
+        Guerrero: (h) => hab(h, h.ataque), Mago: (h) => hab(h, h.ataque + 8), Picaro: (h) => hab(h, h.ataque - 2), Paladin: (h) => hab(h, div(h.ataque * 3, 2)), Berserker: (h) => `Daño desde ${modHab(h, div(h.ataque * 22, 10))}`,
+        Alquimista: (h) => hab(h, a(h, cfg("frasco"))), Nigromante: (h) => `El espectro pega ${espDano(h)}`, Cazadora: (h) => `Mina ${danoTrampaDe(h, cfg("mina"))}, cepo ${danoTrampaDe(h, cfg("cepo"))}`,
+        Runista: (h) => `Daño ${conEco(h, modHab(h, a(h, cfg("grabar"))))}`, Cantor: (h) => hab(h, a(h, cfg("entonar"))) },
+      a2: {
+        Guerrero: (h) => act(h, a(h, cfg("golpe_escudo"))), Mago: (h) => act(h, a(h, cfg("lanza"))), Picaro: (h) => act(h, a(h, cfg("punalada"))), Paladin: (h) => `Cura ${cfg("luz_base") + h.a2R * cfg("luz_rango") + h.tal.a2pct}% de la vida`,
+        Berserker: (h) => `Daño desde ${modA(h, h.a2R, a(h, cfg("tajo")))}`, Alquimista: (h) => `Furia +${valorBreb("FURIA", h.a2R)}%, Piel -${valorBreb("PIEL", h.a2R)}%`, Nigromante: (h) => act(h, a(h, cfg("drenar"))), Cazadora: (h) => act(h, a(h, cfg("certero"))),
+        Runista: (h) => `Incendio ${div(conEco(h, modA(h, h.a2R, a(h, cfg("conj_FF")))) * (100 + h.tal.conjuro), 100)}`, Cantor: (h) => act(h, a(h, cfg("acorde") + h.tal.acorde)) },
+      a3: {
+        Guerrero: (h) => `Recibes ${cfg("desafio_base") + h.a3R * cfg("desafio_rango")}% menos`, Mago: (h) => { const t = 1 + div(h.a3R, 2) + h.tal.a3dur; return `${t} turno${t > 1 ? "s" : ""}, ${cfg("a3_Mago") - (h.a3R >= 3 ? SILENCIO_MENOS : 0)} de energía`; }, Picaro: (h) => `Fallan el ${humoPct(h)}%`,
+        Paladin: (h) => `${consagrarDano(h)} de daño por turno`, Berserker: (h) => `Pegan ${rugidoPct(h)}% menos`, Alquimista: (h) => `${a(h, pctCatal(h))} por acumulación`, Nigromante: (h) => `Daño ${a(h, cfg("estallido_base") + h.a3R * cfg("estallido_rango"))}`,
+        Cazadora: (h) => `Recibe ${cfg("senal_base") + h.a3R * cfg("senal_rango")}% más`, Runista: (h) => `Fuego ${cfg("circ_F_base") + h.a3R * cfg("circ_F_rango")}%, Hielo ${cfg("circ_H_base") + h.a3R * cfg("circ_H_rango")}%`, Cantor: (h) => `Pegan ${contraPctDe(h)}% menos` },
+      pas: {
+        Guerrero: (h) => `Recibes ${pasiva(h, "piel")}% menos`, Mago: (h) => `Absorbe ${pasiva(h, "mana")}%`, Picaro: (h) => `Críticos +${h.pasR * cfg("furtivo_rango")}%`, Paladin: (h) => `${pasiva(h, "fe")} HP por turno`, Berserker: (h) => `Hasta +${pasiva(h, "furia") + h.tal.paspct}% de daño`,
+        Alquimista: (h) => `Pociones +${pasiva(h, "destil")}%`, Nigromante: (h) => `${cfg("cosecha_vida_base") + h.pasR * cfg("cosecha_vida_rango")}% de vida, ${h.pasR * cfg("cosecha_en_rango")} de energía`, Cazadora: (h) => `+${pasiva(h, "presa")}% de daño`, Runista: (h) => `Runas +${pasiva(h, "eco")}%`, Cantor: (h) => `Canciones +${pasiva(h, "voz")}%` },
+      def: {
+        Guerrero: (h) => def(h, div(h.ataque * 3, 2)), /* su propio grito ya lo sube x1.5 */ Mago: (h) => def(h, div(h.ataque, 2)), Picaro: (h) => `Si resiste, ${modDef(h, h.ataque * 2)}`, Paladin: (h) => `${def(h, h.ataque)}, cura ${div(cfg("juicio_cura") * (100 + (h.defR - 1) * cfg("def_por_rango")), 100)}%`, Berserker: (h) => def(h, h.ataque),
+        Alquimista: (h) => def(h, a(h, cfg("mezcla"))), Nigromante: (h) => `Cada alma ${modDef(h, a(h, cfg("marea")))}`, Cazadora: (h) => `Trampas +${modDef(h, cfg("campo") + h.tal.campo) - 100}%`, Runista: (h) => `Daño ${conEco(h, modDef(h, a(h, cfg("palabra") + 3 * cfg("palabra_runa"))))} con 3 runas`, Cantor: (h) => def(h, a(h, cfg("final"))) },
+    }[id][k];
+    const sig = r + 1, lleno = r >= MAX_RANGO[id], de = (L) => L.filter((q) => q.rango === sig).map((q) => q.nombre).join(", ");
+    const nuevo = lleno || r < 1 ? "" : id === "hab" ? { Cazadora: de(TRAMPAS) + (sig === 4 ? " y una trampa más en el suelo" : ""), Cantor: de(CANCIONES), Nigromante: sig === 4 ? "el espectro dura 1 turno más" : "", Alquimista: sig === 4 ? "el estado se pone x2" : "" }[k] || ""
+      : id === "a2" ? k === "Alquimista" ? de(BREBAJES) : sig === 4 ? { Guerrero: "desarma 1 turno más", Mago: "la escarcha se pone x2", Berserker: "el sangrado se pone x2", Runista: "la Prisión de Hielo dura 2 turnos" }[k] || "" : ""
+      : id === "pas" && k === "Guerrero" && sig === 3 ? "una vez por pelea sobrevives con 1 HP" : "";
+    return { ahora: r < 1 ? "Sin aprender" : V(x(r)), luego: lleno ? "" : r > 0 && V(x(r)) === V(x(sig)) ? "igual hasta el siguiente" : V(x(sig)), nuevo };
+  }
+  const danoTrampaDe = (h, p) => div(modHab(h, div(h.ataque * p, 100)) * (100 + h.tal.trampdmg + (h.fragmento ? cfg("trampa_frag") : 0)), 100);
+
   function opcionesPunto(s) {
     const i = INFO_CLASE[s.clase];
     const nombre = { hab: i.hab, a2: i.a2, a3: i.a3, pas: i.pas, def: i.def };
@@ -4033,7 +4138,7 @@
   /* Lo que le toca hacer a este heroe ahora [en grupo, cada uno abre su cofre y vive su evento] */
   function escenaDe(s) {
     const e = s.escena;
-    if (e === "combate" || e === "derrota" || e === "victoria_final" || e === "intro_piso" || e === "contrato" || e === "guardian" || e === "puerta" || e === "puerta_final" || e === "epilogo") return e;
+    if (e === "combate" || e === "reto_fin" || e === "derrota" || e === "victoria_final" || e === "intro_piso" || e === "contrato" || e === "guardian" || e === "puerta" || e === "puerta_final" || e === "epilogo") return e;
     if (s.cofre) return "cofre";
     if (s.evento) return "evento";
     if (e === "cofre" || e === "evento") return "espera";
@@ -4217,6 +4322,65 @@
     if (rachaDiaria() >= 7) hazana("SEMANA");
   }
   function rachaDiaria(fecha = hoy()) { const v = new Set(Object.keys(dias()).filter((f) => dias()[f].p > 0 || !dias()[f].sigue).map(numDia)); let n = numDia(fecha), r = 0; if (!v.has(n)) n--; while (v.has(n)) { r++; n--; } return r; }
+
+  /* ------------------------------------------------------------ EL JEFE DE LA SEMANA [0.56]
+   * Cada lunes toca otro de los 11 jefes, con una regla distinta. Sale de la fecha: es igual para todos, sin servidor.
+   * Todos pelean con el mismo nivel y el mismo equipo. Se intenta las veces que quieras y vale el mejor puntaje.
+   * No da oro, medallas, logros ni records: va aparte, en COL.jefeSem[semana] = { p, k, clase, rondas, vida, gano, veces }.
+   * s.reto = { n, k, regla, jura, fin }. Si la regla es un juramento va en s.reto.jura [asi no cuenta para el Honor]; si es un rasgo de piso, en s.rasgo. */
+  const REGLAS_SEM = {
+    SED: { nombre: "Garganta seca", jura: 1, txt: "No puedes beber Pociones de Vida" },
+    ECO: { nombre: "Eco de la forja", txt: "Recuperas 8 de energía cada turno, pero el jefe tiene 14% más de vida" },
+    CRISTAL: { nombre: "Huesos de cristal", jura: 1, txt: "Tienes 30% menos de vida" },
+    PENUMBRA: { nombre: "Sin antorchas", txt: "Tienes 15% más de golpe crítico, pero el jefe pega 7% más" },
+    RELOJ: { nombre: "La hora de Durgan", jura: 1, txt: "Desde el turno 5, el jefe pega 20% más fuerte cada turno" },
+    ESPORAS: { nombre: "Esporas", txt: "Cada turno el jefe pierde 2% de su vida y tú 3%, aunque eso nunca te mata" },
+    TAMBORES: { nombre: "Tambores", txt: "El jefe tiene 12% menos de vida, pero pega 14% más" },
+    DERRUMBE: { nombre: "Techo flojo", txt: "Cada 3 turnos caen piedras: 6% de vida al jefe y 8% a ti" },
+  };
+  const NIVEL_SEM = 10, EQUIPO_SEM = { arma: 18, casco: 5, pechera: 7, botas: 5, pociones: 2, elixires: 1, antidotos: 1 };
+  /* [% de vida, % de ataque] sobre el jefe de siempre en Dificil, para que los 11 cuesten parecido con ese equipo. Medido con pruebas/simular_semana.js */
+  const PESO_SEM = { GORRASH: [440, 322], COLOSO: [363, 265], TEJEDORA: [364, 271], GUARDIAN: [222, 215], CUARZO: [229, 204], CAVADOR: [283, 189], ASHKAR: [388, 149], ABISAL: [70, 68], NEVARA: [66, 73], KORVATH: [63, 63], PUERTA: [22, 19] };
+  /* lo mismo segun la regla, para que una semana no sea el doble de dificil que otra */
+  const PESO_REGLA = { SED: [108, 108], ECO: [104, 104], CRISTAL: [94, 94], PENUMBRA: [102, 102], RELOJ: [85, 85], ESPORAS: [106, 106], TAMBORES: [103, 103], DERRUMBE: [107, 107] };
+  /* [vida, ataque] de mas para los heroes que con el mismo equipo salen peor parados. La pantalla lo dice */
+  const PAREJO = { Mago: [35, 13], Picaro: [40, 8], Paladin: [22, 10], Berserker: [25, 0], Alquimista: [38, 9], Runista: [22, 6], Cazadora: [-20, -4] };
+  const PISO_SEM = { ASHKAR: 5, ABISAL: 10, NEVARA: 10, KORVATH: 10, PUERTA: 15 };
+  function jefeSemana(fecha = hoy()) {
+    const n = Math.floor((numDia(fecha) + 3) / 7), ks = Object.keys(JEFES), rs = Object.keys(REGLAS_SEM), regla = rs[(n * 3 + 2) % rs.length];
+    return { n, k: ks[(n * 7 + 5) % ks.length], regla, ...REGLAS_SEM[regla], faltan: 7 - ((numDia(fecha) + 3) % 7) };
+  }
+  const semanasJefe = () => COL.jefeSem || (COL.jefeSem = {});
+  const marcaSemana = (n = jefeSemana().n) => (COL.jefeSem || {})[n] || null;
+  const pisoReto = (k) => PISO_SEM[k] || (CUEVAS[k] ? 4 : 3);
+  const nombreJefe = (k) => D.lore["BES_" + JEFES[k].bes].nombre;
+  /* su nombre dentro de una frase: "el Coloso de la Forja"; con a = true, "al Coloso de la Forja" */
+  const jefeEnFrase = (k, a = false) => { const n = nombreJefe(k), x = k === "GUARDIAN" ? n.replace(/^El /, "el ") : { COLOSO: "el ", ABISAL: "el ", CUARZO: "la " }[k] ? { COLOSO: "el ", ABISAL: "el ", CUARZO: "la " }[k] + n : n; return a ? `a ${x}`.replace(/^a el /, "al ") : x; };
+  /* el heroe de la semana: mismo nivel, mismos puntos y mismas piezas para todos. dado: los talentos y los puntos no se sortean */
+  function nuevoReto(clase, que = jefeSemana()) { mudo = true; try { return armarReto(clase, que); } finally { mudo = false; } } /* mudo: nada de esto entra a tu Codice */
+  function armarReto(clase, que) {
+    const s = nuevaPartida(clase, 2, false, true), R = REGLAS_SEM[que.regla], E = EQUIPO_SEM, k = que.k; delete s.jura; delete s.semJ; delete s.semN;
+    s.reto = { n: que.n, k, regla: que.regla, ...(R.jura ? { jura: que.regla } : {}) }; s.nivel = NIVEL_SEM; s.xpSig = 100 + 60 * (NIVEL_SEM - 1);
+    s.arma = { nombre: `${ARMA_COFRE[clase]} Raro`, dano: D.clases[clase].arma_dano + E.arma, runa: sinRuna() }; [["casco", "Casco"], ["pechera", "Armadura"], ["botas", "Botas"]].forEach(([p, n]) => { s[p] = { nombre: `${n} Raro de ${clase}`, def: E[p], runa: sinRuna() }; });
+    Object.assign(s, { pociones: que.regla === "SED" ? 0 : E.pociones, elixires: E.elixires, antidotos: E.antidotos, oro: 0 }); if (PAREJO[clase]) [s.bonusVida, s.bonusAtk] = PAREJO[clase]; recalcular(s);
+    s.puntosPendientes = NIVEL_SEM - 1; while (s.puntosPendientes > 0) iaGastarPunto(s); [3, 5, 7].forEach((n) => elegirTalento(s, n, 1)); if (clase === "Nigromante") s.almas = ["A2", "N2"];
+    recalcular(s); s.vida = s.vidaMax; s.energia = clase === "Berserker" ? cfg("ira_inicial") : s.energiaMax;
+    s.piso = pisoReto(k); s.abismo = s.piso > 5; abrirPiso(s); s.oferta = null; s.mapa = null; s.contrato = null; delete s.rasgo;
+    if (REYES[k]) s.rey = k; if (CUEVAS[k]) s.cueva = k; if (DRAGONES[k] && k !== "ASHKAR") s.dragon = k; s.horda = s.hordasTotal - 1;
+    s.reto.log = nuevaHorda(s, CUEVAS[k] ? "guardian" : k === "PUERTA" ? "puerta" : null); if (!R.jura) s.rasgo = que.regla;
+    const e = s.combate.enemigos[0], [v, a] = PESO_SEM[k], [rv, ra] = PESO_REGLA[que.regla], q = (!R.jura && RASGOS[que.regla]) || {}; s.combate.enemigos.length = 1; s.combate.cant = 1; s.combate.pagan = 0;
+    e.max = e.hp = Math.max(1, Math.round(e.max * v * rv * (100 + (q.vida || 0)) / 1e6)); e.atk = Math.max(1, Math.round(e.atk * a * ra * (100 + (q.atk || 0)) / 1e6)); s.reto.log.push({ t: "info", m: `Regla de la semana, ${R.nombre}: ${R.txt[0].toLowerCase() + R.txt.slice(1)}.` }); return s;
+  }
+  /* ganar vale 5000, mas 100 por cada ronda que te sobre de 40 y 20 por cada 1% de vida que te quede. Si caes, hasta 3000 segun lo que le quitaste */
+  const PTS_SEM = { gana: 5000, tope: 40, ronda: 100, vida: 20, cae: 3000 };
+  function puntosReto(gano, rondas, vida, quitado) { const P = PTS_SEM; return gano ? P.gana + Math.max(0, P.tope - rondas) * P.ronda + Math.round(vida) * P.vida : Math.max(0, Math.min(P.cae - 1, Math.floor(P.cae * quitado))); }
+  function cerrarReto(s, log, gano) {
+    LOGH = null; const c = s.combate, e = c.enemigos[0], r = rondas(c), vida = gano ? Math.max(1, Math.round((s.vida * 100) / s.vidaMax)) : 0, parte = 1 - Math.max(0, e.hp) / e.max, quitado = e.dra === "KORVATH" ? (c.levanto ? 0.7 + 0.3 * (1 - Math.max(0, e.hp) / (e.max * LEVANTA / 100)) : 0.7 * parte) : parte;
+    const p = puntosReto(gano, r, vida, Math.max(0, Math.min(1, quitado))), T = semanasJefe(), x = T[s.reto.n], mejor = !x || p > x.p;
+    T[s.reto.n] = mejor ? { p, k: s.reto.k, clase: s.clase, rondas: r, vida, gano: gano ? 1 : 0, veces: (x ? x.veces : 0) + 1 } : { ...x, veces: x.veces + 1 }; const l = Object.keys(T).map(Number).sort((a, b) => a - b); while (l.length > 30) delete T[l.shift()];
+    s.reto.fin = { gano: gano ? 1 : 0, p, rondas: r, vida, quitado: Math.round(Math.max(0, Math.min(1, quitado)) * 100), mejor: mejor ? 1 : 0, antes: x ? x.p : 0 }; s.escena = "reto_fin"; if (gano) s.combate = null;
+    log.push(gano ? { t: "jefe", m: `${nombreJefe(s.reto.k)} cae en ${r} ${r > 1 ? "rondas" : "ronda"}. ${p} puntos.` } : { t: "dano", m: `Caes frente ${jefeEnFrase(s.reto.k, true)}. ${p} puntos.` }); return { log, fin: gano ? "victoria" : "derrota" };
+  }
 
   /* ------------------------------------------------------------ EVENTOS DE PASILLO */
   // v7.1: el Cofre solitario sale el doble que los demas eventos
@@ -4522,6 +4686,7 @@
   }
   /* A que enemigo apunta la IA [la Cazadora elige; las demas, el primero] */
   function iaObjetivo(s, a) {
+    if (s.combate.tac && (s.clase !== "Cazadora" || (a !== "hab2" && a !== "hab3"))) return Math.max(0, s.combate.enemigos.indexOf(frenteDe(s) || capitanDe(s))); /* primero el del frente; despues, el que manda */
     if (s.clase !== "Cazadora" || (a !== "hab2" && a !== "hab3")) return 0;
     return iaCazadora(s, a).i;
   }
@@ -4664,15 +4829,16 @@
     JURAMENTOS, MAX_JURA, RANGOS_HONOR, jura, limpiarJura, pesoJura, honorPorPiso, honor, rangoHonor,
     CAMINOS_MAPA, HOGUERA_VIDA, HOGUERA_ATK, tramoPendiente, carriles, elegirCamino, iaCamino, seVota, faltanVotos, votarCamino, contarVotos,
     haz, marcarHazanas, descenderAbismo, terminarPartida, presionAbismo, COMPANEROS, tipoPiso: pd, esFinal,
-    MAX_GRUPO, ESCALA_GRUPO, nGrupo, enGrupo, heroeDe, combateDe, nombreDe, activar, grupo, vivosGrupo, escenaDe, pendientes,
+    TACTICA, TACTICAS, fijarTactica, tactica, frenteDe, capitanDe, enEmboscada, cubierto, CAP_BONO, HORDA_DURA, rabiaDe, esDura, MAX_GRUPO, ESCALA_GRUPO, nGrupo, enGrupo, heroeDe, combateDe, nombreDe, activar, grupo, vivosGrupo, escenaDe, pendientes,
     TRAMPAS, RUNAS_R, CONJUROS, CANCIONES, nombreTrampa, nombreCancion, trampasDisponibles, trampasMax, tablillaMax, claveConjuro,
     textoCirculo, textoCancion, cancionesDisponibles, cancionEquipo, contarRuna, iaObjetivo,
     aspecto, nivelVisible, cancelarListo, como: conHeroe, vistaDe, indiceDe, duenoDe, tomarMando, iaAccion, iaFuera, iaGrupoFuera, jugarIA, iaGastarPunto, iaCofre, iaTienda,
     nuevaPartida, migrar, recalcular, atributos, precios, datosPiso, entrarPiso, nuevaHorda, vivos,
     accionJugador: (s, a, i) => conDados(s, () => accionJugador(s, a, i)), fxSeguir,
     PEDIDOS, TRAZOS, jefePuerta, cruzarPuerta, volverPuerta, entrarPuerta, elegirFinal, olvidada,
+    REGLAS_SEM, NIVEL_SEM, EQUIPO_SEM, PESO_SEM, PESO_REGLA, PAREJO, PTS_SEM, jefeSemana, marcaSemana, nombreJefe, jefeEnFrase, pisoReto, nuevoReto, puntosReto,
     HAZANAS, clasesVencedoras, desafio, nuevoDiario, puntosDiario, rachaDiaria, cerrarDiario, hoy, diasDiario: dias, puedeHabilidad, puedeDefinitiva, costoSalvaje, habilidadNecesitaObjetivo, definitivaNecesitaObjetivo,
-    opcionesPunto, elegirPunto, resolverCofre, comprar, avanzarPiso,
+    opcionesPunto, mejora, elegirPunto, resolverCofre, comprar, avanzarPiso,
     objeto, recetas, componentesTienda, estadoReceta, forjarReceta, desarmarObjeto, venderObjeto, comprarComponente,
     puedeGrabar, grabarRuna, valorRuna, textoRuna, textoAccesorio, darObjeto,
     cfg,
